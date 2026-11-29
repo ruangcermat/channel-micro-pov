@@ -1,9 +1,20 @@
 {
-  "source": "plugin-img2glb (trellis-community/TRELLIS) + plugin-character (18-bone geodesic rig)",
+  "source": "tencent/Hunyuan3D-2mv (multi-view 384^3 sculpt) + xatlas 2K matte polymer-clay bake + 3D articulated facial rig + plugin-character 18-bone geodesic rig",
   "glb_path": "/home/antigravity/ruangcermat/channel-micro-pov/03_pipeline/threejs_studio/assets/mas_dimas/mas_dimas.glb",
-  "bytes": 2515640,
+  "bytes": 3637480,
   "meshes": 1,
   "bones": 18,
-  "total_verts": 14812,
-  "total_tris": 22702
+  "morph_targets": [
+    "mouthFrown",
+    "mouthOpen"
+  ],
+  "total_verts": 28465,
+  "total_tris": 46000,
+  "facial_landmarks_world_m": {
+    "head_bone_y": 1.335,
+    "eye_x": 0.055,
+    "eye_y": 1.466,
+    "lip_y": 1.363,
+    "nose_y": 1.402
+  }
 }

@@ -34,7 +34,7 @@
     renderer.setSize(W, H, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -43,36 +43,36 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.28;
+    scene.environmentIntensity = 0.20;
 
     const camera = new THREE.PerspectiveCamera(32, W / H, 0.02, 20);
 
     // Clean studio floor receiving soft contact shadow
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
-      new THREE.ShadowMaterial({ opacity: 0.22 })
+      new THREE.ShadowMaterial({ opacity: 0.24 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Luminous warm 3-point matte-clay studio lighting (matches reference brightness 1:1!)
-    scene.add(new THREE.HemisphereLight('#FFFDF9', '#D6CCC0', 0.92));
+    // Rich tactile studio 3-point polymer-clay lighting (matches mas_dimas_fullbody.jpg contrast 1:1!)
+    scene.add(new THREE.HemisphereLight('#FFFDF8', '#BEB2A4', 0.62));
 
-    const key = new THREE.DirectionalLight('#FFF9F0', 2.25);
-    key.position.set(1.6, 3.2, 2.8);
+    const key = new THREE.DirectionalLight('#FFF7EC', 2.05);
+    key.position.set(1.7, 3.1, 2.7);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.015;
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight('#FFF1E2', 0.85);
-    fill.position.set(-2.2, 1.4, 2.4);
+    const fill = new THREE.DirectionalLight('#F3E6D8', 0.52);
+    fill.position.set(-2.3, 1.5, 2.2);
     scene.add(fill);
 
-    const rim = new THREE.DirectionalLight('#DCEBFF', 1.15);
-    rim.position.set(-1.6, 2.4, -2.4);
+    const rim = new THREE.DirectionalLight('#E2EEFF', 0.85);
+    rim.position.set(-1.5, 2.5, -2.5);
     scene.add(rim);
 
     const masDimas = await loadMasDimasGLB();
