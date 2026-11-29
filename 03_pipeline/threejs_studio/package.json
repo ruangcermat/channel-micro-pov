@@ -1,0 +1,15 @@
+{
+  "name": "jadiapa-threejs-studio",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Code-First 3D Micro-POV Studio Engine (Three.js r186 + Playwright Headless Chromium + FFmpeg)",
+  "scripts": {
+    "storyboard": "node core/render_frames.mjs --storyboard",
+    "final": "node core/render_frames.mjs --final"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0",
+    "three": "0.186.0"
+  }
+}

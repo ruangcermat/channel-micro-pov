@@ -1,27 +1,26 @@
-# CHANNEL BIBLE — JADI APA (MOBILE-FIRST 3D MICRO-POV INDONESIA, v4.2)
+# CHANNEL BIBLE — JADI APA (CODE-FIRST 3D MICRO-POV STUDIO, v5.0)
 
-## 1. Identitas & Konsep Inti (RESMI DIKUNCI — v4.2)
+## 1. Identitas & Konsep Inti (RESMI DIKUNCI — v5.0)
 - **Nama Channel:** **Jadi Apa** (handle cadangan: **@jadiapa3d**)
-- **Unified Look-Dev (1 Bahasa Visual Tunggal):** **Tactile Matte Clay / Vinyl Diorama 3D** — estetika miniatur *stop-motion* premium berbahan *matte polymer clay* / *vinyl* taktil dengan tekstur mikro halus (sidik tekstur tanah liat halus, permukaan semi-matte lembut), pencahayaan sinematik kontras tinggi, dan **macro tilt-shift DOF** (*shallow depth of field* miniatur).
-- **Karakter Maskot Permanen (`@MasDimas` di Google Flow):**
-  - Pria muda anak kosan Indonesia yang ekspresif, **tanpa kacamata** agar ekspresi mata melotot, alis, dan kepanikan terbaca 100% tajam di layar HP.
-  - **Ciri Visual Permanen:** Rambut hitam pendek bervolume (*textured crop*), kulit hangat Asia Tenggara bergaya *matte polymer clay*, kaus oblong **Merah Bata / Crimson (`#A62C2B`)** bertuliskan kapital tebal putih **`JADI APA`** + **garis aksen kuning** di dada, celana pendek rumahan gelap, dan **100% nyeker (*barefoot*)** di dalam kosan.
-  - **Anchor Opening / Closing (Wajib Episode Non-Manusia):** Untuk episode dalam tubuh (mis. Sel Darah Putih) atau benda mati (mis. Kabel Charger), WAJIB membuka **2 detik pertama** (atau menutup di ending) dengan **`@MasDimas`** sebagai jangkar semesta sebelum/sesudah kamera masuk ke dunia mikro.
+- **Pipeline Resmi Permanen:** **Pipeline v5.0 — Code-First 3D Studio (Three.js r186 + Playwright Headless Chromium + FFmpeg)** yang berjalan 100% di cloud sandbox Antigravity Remote (resmi migrasi permanen dari Google Flow & Blender).
+- **Unified Look-Dev (1 Bahasa Visual Tunggal):** **Tactile Matte Clay / Stylized Toy 3D** — estetika diorama miniatur berbahan *matte polymer clay* / *stylized vinyl toy* (`MeshStandardMaterial` roughness `0.58–0.75`), pencahayaan studio 3 titik + *rim light*, **`AgXToneMapping`** + **`SRGBColorSpace`**, *bloom* tipis terukur, warna cerah kontras terbaca di layar HP (bukan pucat/kusam), dan tekstur `CanvasTexture` prosedural tajam.
+- **Karakter Maskot Permanen (`MasDimas` di `core/characters.js`):**
+  - Pria muda anak kosan Indonesia yang ekspresif, **tanpa kacamata** agar ekspresi mata melotot, alis, dan kepanikan (`calm`, `shock`, `angry`, `terror` + kedipan mata) terbaca 100% tajam via swap `CanvasTexture`.
+  - **Ciri Visual Permanen:** Anggota badan kapsul membulat + sendi lengkap, rambut hitam pendek bervolume (*textured crop*), kulit hangat Asia Tenggara bergaya *matte polymer clay*, kaus oblong **Merah Bata / Crimson (`#A62C2B`)** bertuliskan kapital tebal putih **`JADI APA`** + **garis aksen kuning** di dada, celana pendek rumahan gelap, dan **100% nyeker (*barefoot*)** di dalam kosan.
+  - **Anchor Opening / Closing (Wajib Episode Non-Manusia):** Untuk episode dalam tubuh (mis. Sel Darah Putih) atau benda mati (mis. Kabel Charger), WAJIB membuka **2 detik pertama** (atau menutup di ending) dengan **`MasDimas`** sebagai jangkar semesta sebelum/sesudah kamera masuk ke dunia mikro.
 - **Format:** Faceless 3D Micro-POV Edutainment (Sudut Pandang Orang Pertama / Kedua: *"Bayangin kamu jadi..."*).
 - **Premis Utama:** Memasukkan penonton langsung ke dalam tubuh, objek, hewan, atau situasi tertentu selama **30–42 detik** (naskah padat **70–95 kata**). Penonton tidak menonton ceramah, melainkan "menjadi" tokoh utama dalam diorama 3D mini-film yang lucu, tegang, sekaligus membuka wawasan.
 - **Target Audiens:** Audiens Indonesia lintas usia (15–35 tahun) di YouTube Shorts, TikTok, dan Instagram Reels.
 - **Posisi Unik (Pembeda dari Zack D. Films & Odd Tilt):**
   - Bukan anatomi klinis/ngilu ala Zack D. Films; bukan pula komedi sejarah penemuan benda ala Odd Tilt.
-  - Fokus pada **pengalaman imersif Micro-POV bergaya Tactile Matte Clay / Vinyl Diorama**, observasi keseharian autentik Indonesia bersama **`@MasDimas`**, dan fakta sains/logika yang menyatu alami dengan cerita.
+  - Fokus pada **pengalaman imersif Micro-POV bergaya Tactile Matte Clay / Stylized Toy 3D**, observasi keseharian autentik Indonesia bersama **`MasDimas`**, dan fakta sains/logika yang menyatu alami dengan cerita.
 
 ---
 
-## 2. Gaya Bahasa & Standar Naskah (70–95 Kata | 30–42 Detik)
-- **Target Panjang & Ritme VO:** **70–95 kata** untuk durasi padat **30–42 detik** (ritme `gemini-3.8-flash-tts` suara permanen **`Fenrir`**, **`VO_SPEED = 1.02`** — dilarang menumpuk `VO_SPEED >= 1.08` dengan arahan "sangat cepat"). Padat tanpa basa-basi agar *Average Percentage Viewed (APV)* tembus > 95%.
-- **Pemisahan Ketat `speech_metadata` vs `vo_text` & Kalibrasi `Fenrir`:**
-  - `vo_text` WAJIB berisi **murni ucapan lisan** — dilarang menyelipkan arahan akting/nada ke dalam `vo_text`. Semua arahan gaya bicara, tempo, dan emosi WAJIB dipisahkan ke `speech_metadata.style` dengan arahan yang **membumi** (hindari lonjakan teatrikal, falsetto, atau perintah "sangat cepat" yang membuat kata tertelan).
-  - **Auto Verbatim & Speed QC Gate:** Setiap segmen WAJIB lolos audit mentah `faster-whisper` (`1.7–2.9 kata/detik`, kesamaan teks `≥ 0.82`, kata ganti POV seperti `kamu`/`kakimu`/`pantatmu`/`ukuranmu` 100% utuh) dan wajib hapus/timpa bersih file VO yang ditolak.
-  - **Wajib Eja Angka Lisan:** Semua angka di `vo_text` WAJIB dieja sebagai kata Indonesia alami (*"jam dua pagi"*, *"tiga ratus kilometer per jam"*, *"lima setengah sentimeter"* — BUKAN `02:00`, `300 km/jam`, atau `5,5 cm`).
+## 2. Gaya Bahasa & Standar Naskah & VO (70–95 Kata | 30–42 Detik)
+- **Mesin VO Permanen (Audio-First 1-Take):** **ElevenLabs** suara permanen **`Senandika`** (`voice_id: eESTQeTcGUli0jYysKtx`), model **`eleven_v4`** mode **1-Take** (`vo_speed: 1.0`, `trailing_silence_sec: 1.2`) + **`faster-whisper`** (`condition_on_previous_text=False`, anti-ekor nol-durasi `>= 0.015s`) untuk menghasilkan `vo_master.wav`, `vo_timing_manifest.json`, dan `subtitles.ass` (`MarginV=380`, **TANPA top badge kuning**).
+- **Auto Verbatim & Speed QC Gate:** Setiap VO WAJIB lolos audit mentah `faster-whisper` (`1.7–2.9 kata/detik` rata-rata natural, kesamaan teks `≥ 0.85`, kata ganti POV seperti `kamu`/`kakimu`/`pantatmu`/`ukuranmu` 100% utuh, nol tag ekspresi yang terbaca). Setelah `vo_master.wav` terverifikasi di Drive, **JANGAN regenerasi VO** saat membangun/merevisi visual!
+- **Wajib Eja Angka Lisan:** Semua angka di naskah VO WAJIB dieja sebagai kata Indonesia alami (*"jam dua pagi"*, *"tiga ratus kilometer per jam"*, *"lima setengah sentimeter"* — BUKAN `02:00`, `300 km/jam`, atau `5,5 cm`).
 - **Persona Narator:** Teman nongkrong yang cerdas, ekspresif, agak nyeleneh, dan jago mendramatisasi hal sepele. Wajib pakai kata **"kamu"** sejak detik pertama.
 - **Aturan Anti-Kaku:**
   - ❌ DILARANG buka video dengan: *"Halo guys"*, *"Tahukah kamu"*, *"Pernahkah kalian berpikir"*, atau *"Secara ilmiah..."*.
@@ -30,56 +29,50 @@
 
 ---
 
-## 3. Rumus Retensi v4.2, Rotasi 4 Hook, Curiosity-Loop & Tes Private Share
+## 3. Rumus Retensi v5.0, Rotasi 4 Hook, Curiosity-Loop & Tes Private Share
 1. **Rotasi 4 Arketipe Hook (Detik 0–3 + Lolos *Mute Test*):**
    Wajib rotasi lintas episode agar pembukaan tidak terasa repetitif:
-   - **Hook 1 — Krisis *In-Media-Res*:** Langsung lempar penonton ke detik bahaya/kaget tanpa pengantar (*"Jam dua pagi, lampu dapur mendadak nyala..."*).
+   - **Hook 1 — Krisis *In-Media-Res*:** Langsung lempar penonton ke detik bahaya/kaget tanpa pengantar (*"Jam dua pagi, lampu dapur nyala..."*).
    - **Hook 2 — Ironi / Kontras Absurd:** Pertentangan lucu antara ekspektasi dan nasib sial subjek POV (*"Kerjamu cuma satu, tapi majikanmu maksa..."*).
    - **Hook 3 — Ancaman Sains / Countdown Nyata:** Fakta biologis/fisika ekstrem yang langsung memicu ketegangan detik itu juga.
    - **Hook 4 — *Relatable* Keseharian Indonesia:** Situasi kosan/jalanan super akrab yang langsung bikin penonton merasa *"anjir ini gue banget"*.
    - Setiap hook wajib lolos ***Mute Test*** (`silent_readability`): bahkan tanpa suara, subjek POV dan bahayanya terbaca dalam 0,5–1 detik pertama.
 2. **Curiosity-Loop ("Tapi / Akibatnya"):**
    - **DILARANG** menyusun alur datar bertipe *"Lalu... Lalu... Kemudian..."*.
-   - Setiap transisi antar-beat WAJIB dihubungkan sebab-akibat/hambatan berantai memakai logika **"Tapi..."** (hambatan baru/twist) atau **"Akibatnya..."** (konsekuensi langsung) sehingga penonton terkunci sampai akhir.
-3. **Visual Pattern Interrupt Tiap 2–4 Detik via Timecode `[0-3s]`:**
-   - Di dalam naskah & Scene Map, wajib pecah ritme visual dengan penanda timecode eksplisit (**`[0-3s]`**, **`[3-6s]`**, **`[6-9s]`**, dst.) — pastikan ada perubahan visual nyata (ganti sudut kamera, *whip-pan*, ekspresi ekstrem, *macro push-in*, aksi fisik, atau perubahan cahaya) setiap **2–4 detik** agar mata tidak pernah bosan.
+   - Setiap transisi antar-beat WAJIB dihubungkan sebab-akibat/hambatan berantai memakai logika **"Tapi..."** (hambatan baru/twist) atau **"Akibatnya..."** (konsekuensi langsung).
+3. **Visual Pattern Interrupt Tiap 2–4 Detik via Timecode Manifest:**
+   - Koreografi 3D WAJIB diikat persis ke timestamp word-level di `vo_timing_manifest.json` — pastikan ada perubahan visual nyata (perubahan cahaya, ganti sudut kamera, *whip-tilt*, ekspresi wajah swap, *bullet-time*, *Dutch tilt*, atau aksi fisik) setiap **2–4 detik**.
 4. **Mid-Video Re-Hook (Detik 14–22) & Ending Tajam (`ending_type`):**
-   - Wajib ada lonjakan ketegangan/twist baru di pertengahan video dan ending **`hard_cut_punchline`** atau **`seamless_loop`**. **Tanpa Top Badge Kuning:** DILARANG menambahkan *top badge* kuning di atas layar agar tidak pernah terjadi teks ganda dengan subtitle karaoke bawah maupun spoiler punchline.
+   - Wajib ada lonjakan ketegangan/twist baru di pertengahan video dan ending **`hard_cut_punchline`** atau **`seamless_loop`**. **Tanpa Top Badge Kuning** agar tidak pernah bertabrakan dengan subtitle karaoke bawah.
 5. **Tes Private Share WA/DM (Wajib Lolos Sebelum Finalisasi Naskah):**
-   - Uji setiap naskah dengan 1 pertanyaan keras: *"Apakah penonton bakal nge-forward video ini ke grup WA atau DM teman dengan komentar 'gue banget' / 'gila baru tahu'?"* Jika tidak ada momen *relatable* atau *twist* yang layak dibagikan secara pribadi, rombak sebelum lanjut!
+   - Uji setiap naskah dengan 1 pertanyaan keras: *"Apakah penonton bakal nge-forward video ini ke grup WA atau DM teman dengan komentar 'gue banget' / 'gila baru tahu'?"*
 
 ---
 
-## 4. Alur Produksi Baku — Arsitektur Mobile-First v4.2 (Zero Blender, Zero Colab)
-Seluruh produksi episode (`EP001–EP100+`) mengikuti **5 Tahap Baku Audio-First & Mobile-First v4.2**:
+## 4. Alur Produksi Baku — Pipeline v5.0 Code-First 3D Studio (100% Cloud Sandbox)
+Seluruh produksi episode (`EP001–EP100+`) berjalan deterministik 100% via kode di Antigravity Remote:
 
-1. **Tahap 1 — 4-Pass Writer's Room di Gemini (70–95 Kata | 30–42 Detik):**
-   - **Pass 1 (Arsitektur & Hook):** Tentukan premis, pilih **1 dari 4 Arketipe Hook**, jangkar `@MasDimas` (jika non-manusia), rantai **Curiosity-Loop ("Tapi / Akibatnya")**, *Mid-Video Re-Hook*, dan `ending_type`.
-   - **Pass 2 (WAJIB — Self-Roast Kejam Penonton Bosan):** Evaluasi draf secara brutal dari sudut pandang penonton TikTok/Shorts yang siap *swipe* dalam 1 detik. **WAJIB temukan & rombak minimal 3 titik lemah** (mis. kalimat datar/ceramah, jeda visual > 4 detik, transisi tanpa *"Tapi/Akibatnya"*, atau gagal **Tes Private Share WA/DM**).
-   - **Pass 3 (Ritme Lisan, Timecode & Logika Ruang):** Poles bahasa lisan padat 70–95 kata (eja semua angka), kunci **Visual Pattern Interrupt tiap 2–4d (`[0-3s]`, `[3-6s]`, ...)**, lolos *Mute Test*, dan audit logika ruang/lokalitas Indonesia.
-   - **Pass 4 (Kompilasi VO Spec):** Hasilkan `04_episodes/<ep_id>/<ep_id>_vo_spec.json` berisi segmen `vo_text` murni ucapan lisan + `speech_metadata` terpisah.
-2. **Tahap 2 — Generate VO Utuh Audio-First di Antigravity Remote (`03_pipeline/generate_vo_v4.py`):**
-   - Panggil **`gemini-3.8-flash-tts`** (`Fenrir`, **`VO_SPEED = 1.02`**, pisahkan arahan gaya bicara membumi ke `speech_metadata.style`, `vo_text` murni ucapan lisan & angka dieja) lalu wajib lolos **Auto Verbatim & Speed QC Gate** (`faster-whisper` mentah `1.7–2.9 kata/detik`, kesamaan `≥ 0.82`, kata POV utuh, auto-retry hingga 2×).
-   - Jalankan `faster-whisper` (`condition_on_previous_text=False`, anti-ekor nol-durasi) untuk menyusun **`vo_timing_manifest.json`** (durasi aktual tiap segmen + rekomendasi panjang klip Flow bulat ke atas **3–10 detik**) dan **`subtitles.ass`** (karaoke bawah, **TANPA top badge kuning**).
-   - Timpa bersih (nol duplikat) **`vo_master.wav`**, **`vo_timing_manifest.json`**, dan **`subtitles.ass`** ke Google Drive `04_episodes/epXXX/`.
-3. **Tahap 3 — Gerbang Tabel Scene Map (*Text Only*) → Paket Prompt Google Flow di Gemini:**
-   - **GERBANG WAJIB — Tabel Scene Map (*Text Only*):** Setelah membaca `vo_timing_manifest.json` dari Drive, Gemini WAJIB menyajikan **Tabel Scene Map berbasis teks terlebih dahulu** (kolom: `Shot`, `Timecode [0-3s]`, `Durasi VO & Klip Flow ≤10s`, `Lokasi/Master Empty Location`, `Aksi & Visual Pattern Interrupt`, `Planned Exit Transition`, dan `Audio Foley Only`) untuk ditinjau/ACC user **SEBELUM** menulis paket prompt Flow!
-   - **Flow Prompt Pack (Setelah Scene Map ACC):** Barulah Gemini mengeluarkan paket prompt **Tactile Matte Clay / Vinyl Diorama 3D** (Master Empty Location + karakter `@MasDimas` + keyframe stills Nano Banana 0-kredit + prompt klip Omni Flash 1.2) yang presisi sesuai durasi tiap segmen VO.
-4. **Tahap 4 — Produksi Visual dari HP di Google Flow (`flow.google.com`):**
-   - Kunci **Master Empty Location** & karakter **`@MasDimas`** + seluruh keyframe stills di **Nano Banana (0 kredit)** (buat End Frame dengan mengedit Start Frame).
-   - Generate klip video **Omni Flash 1.2** memakai strategi **360p Draft-First (`Outputs=1`) → Omni Edit di 360p → Upscale `1080p` gratis (0 kredit)** hanya untuk *Keepers* (`9:16`, **WAJIB 3–10 detik/klip**, audio **foley only** tanpa musik/dialog/teks).
-   - Unggah seluruh klip mentah ke Google Drive `04_episodes/epXXX/raw_clips/shot_01.mp4`, `shot_02.mp4`, dst.
-5. **Tahap 5 — Auto-Assembly & Master Export di Antigravity Remote (`03_pipeline/assemble_flow_v4.py`):**
-   - Tarik `vo_master.wav`, `vo_timing_manifest.json`, `subtitles.ass`, dan `raw_clips/shot_*.mp4` dari Drive.
-   - Potong bersih kelebihan durasi tiap klip di FFmpeg agar 100% pas dengan durasi segmen VO (**DILARANG *freeze frame* terakhir**).
-   - Campur **3-Layer Audio Master (`-14 LUFS`)**:
-     1. **VO (`-6 dB`):** `vo_master.wav` dominan & jernih.
-     2. **Native Foley Flow (`-10 dB` + auto-ducking):** Suara foley organik bawaan klip Omni Flash 1.2 yang otomatis merunduk saat VO berbicara.
-     3. **BGM CC0 (`-22 dB` + auto-ducking):** Musik pengiring ringan yang otomatis merunduk di bawah VO.
-   - Bakar subtitle karaoke **`subtitles.ass`** (**Golden Hero Zone `1080×1920`**, `MarginV=380`, **TANPA top badge kuning dobel**) dan simpan **1 file `final_epXXX.mp4`** (`1080×1920`, `libx264`, `-crf 18`, `-pix_fmt yuv420p`) langsung ke Google Drive `04_episodes/epXXX/`.
+1. **Tahap 1 — Writer's Room & VO Spec (70–95 Kata | 30–42 Detik):**
+   - Rancang premis, rotasi hook, rantai *Curiosity-Loop*, *Mid-Video Re-Hook*, *Mute Test*, dan hasilkan `04_episodes/<ep_id>/<ep_id>_vo_spec.json`.
+2. **Tahap 2 — Generate VO 1-Take Audio-First (ElevenLabs `Senandika` `eleven_v4` + `faster-whisper`):**
+   - Hasilkan `vo_master.wav`, `vo_timing_manifest.json` (timestamp segmen & word-level), serta `subtitles.ass` (`MarginV=380`, karaoke bawah, tanpa *top badge* kuning) dan simpan permanen ke Google Drive `04_episodes/<ep_id>/`.
+3. **Tahap 3 — Code-First 3D Staging (`04_episodes/<ep_id>/scene_<ep_id>.js`):**
+   - Bangun **1 denah ruangan/dunia 3D konsisten** menggunakan modul studio reusable di `03_pipeline/threejs_studio/` (`three@0.186.0`, `core/characters.js`, `core/materials_clay.js`, `core/camera_presets.js`), patuhi `DIRECTOR.md`, `TECHNIQUE.md`, dan `STYLE.md`.
+   - Ekspos fungsi deterministik murni `window.renderFrame(t)` (tanpa ketergantungan frame sebelumnya, tanpa `Math.random()` tak ber-seed) sehingga frame mana pun dapat dirender presisi pada waktu `t`.
+4. **Tahap 4 — HARD GATE 1: Adaptive Multi-Keyframe Low-Res Studio Storyboard (`--storyboard`):**
+   - Jalankan `node 03_pipeline/threejs_studio/core/render_frames.mjs --storyboard` untuk merender:
+     * **Seluruh timestamp beat kunci** pada resolusi cepat **`270×480` per panel**, dikelompokkan rapi maksimal **9 panel (3×3) per lembar** (`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, dst. **tanpa batas jumlah panel/lembar**), lengkap dengan header `Shot | Timecode | Beat/Action` dan overlay simulasi subtitle pada puncak ending.
+     * **1 `style_frame_<ep>.png` resolusi penuh (`1080×1920`)** untuk audit shader, tekstur, pencahayaan, dan warna.
+   - Lakukan **Automated Visual & Geometry Audit** (nol frame hitam, nol kamera tembus tembok/objek, tangan & properti tidak kliping/melayang, warna cerah kontras, teks `"JADI APA"` tajam terbaca, wajah ending aman di Golden Hero Zone di atas subtitle `MarginV=380`).
+   - **ATURAN KERAS:** **DILARANG** menjalankan render final `--final` sebelum user membalas secara eksplisit: **`ACC STORYBOARD`**.
+5. **Tahap 5 — Render Final Deterministik & Audio Mastering (`--final` + `sfx_synth.py` + `mux.sh`):**
+   - Hanya dijalankan **setelah `ACC STORYBOARD`**:
+   - `playwright-core` + Headless Chromium merender `window.renderFrame(t)` pada **`1080×1920 @ 30fps`** dan mem-pipe langsung ke **FFmpeg** (`image2pipe` -> H.264 `yuv420p`) tanpa tumpukan ribuan PNG di disk.
+   - `core/sfx_synth.py` menyintesis SFX prosedural tajam tersinkron event timeline.
+   - `core/mux.sh` mencampur **VO (`-6 dB`) + SFX (`-10 dB`) + BGM CC0 (`-22 dB`, auto-ducking)** dengan **two-pass `loudnorm -14 LUFS`** dan membakar **`subtitles.ass` (`MarginV=380`)** menjadi **`final_<ep>.mp4`** di Google Drive `04_episodes/<ep_id>/`.
 
 ---
 
 ## 5. Golden Hero Zone 9:16 & Standar Framing Mobile (`1080×1920`)
-- **Golden Hero Zone:** Wajah ekspresif `@MasDimas` & aksi utama WAJIB berada di **`x: 100–900px, y: 260–1250px`** agar 100% aman dari bar atas, tombol UI kanan TikTok/Shorts/Reels, dan zona subtitle bawah (`MarginV = 380`).
-- **Teks Layar Tunggal:** Hanya subtitle karaoke bawah (2–3 kata per chunk, ≤ 18 karakter, putih tebal beroutline hitam + sorotan kuning). Nol teks bawaan dari prompt Flow, nol *top badge* kuning ganda.
+- **Golden Hero Zone:** Wajah ekspresif `MasDimas` & aksi utama WAJIB berada di **`x: 100–900px, y: 260–1250px`** agar 100% aman dari bar atas, tombol UI kanan TikTok/Shorts/Reels, dan zona subtitle bawah (`MarginV = 380`).
+- **Teks Layar Tunggal:** Hanya subtitle karaoke bawah (2–3 kata per chunk, ≤ 18 karakter, putih tebal beroutline hitam + sorotan kuning). Nol *top badge* kuning ganda.

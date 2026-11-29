@@ -1,0 +1,725 @@
+{
+  "pipeline_version": "4.2-mobile-first-flow",
+  "tts_provider": "elevenlabs",
+  "tts_mode": "single_take",
+  "tts_model": "eleven_v4",
+  "episode_id": "EP001",
+  "episode_slug": "ep001_kecoak_dapur",
+  "title": "Tragedi Wastafel Jam 2 Pagi",
+  "voice": "Senandika",
+  "voice_id": "eESTQeTcGUli0jYysKtx",
+  "vo_speed": 1.0,
+  "trailing_silence_sec": 1.2,
+  "subtitle_margin_v": 380,
+  "total_words": 94,
+  "total_duration_sec": 41.28,
+  "speech_end_sec": 40.08,
+  "recommended_total_flow_sec": 44,
+  "bgm_id": "",
+  "vo_master_filename": "vo_master.wav",
+  "subtitles_filename": "subtitles.ass",
+  "overall_qc": {
+    "passed": true,
+    "raw_transcript": "Jam dua pagi, lampu dapur nyala. Apasnya, kamu kecoak yang kepergok jilatin sisami dua stafel. Mas Kosan niatnya ambil minum, eh malah nyamber sandal ijo. Tapi santai, dua sensor angin di pantatmu udah nangkep ayunannya. Lebih cepat dari kedipan mata, kakimu ngebut manja tembok. Buat ukuranmu, setara 300 km per jam, celah rak tinggal sejengkal. Sialnya kramiknya licin minyak, kakimu selip, sandalnya udah nyusul naik. Kepepet. Sisa satu jurus terlarang. Buka sayap. Aslinya kamu juga panik. Nggak bisa nyetir. Cuma meluncur ngawur. Masalahnya dibawah persis ada muka dia. Maaf ya bang.",
+    "words_per_sec": 2.35,
+    "speed_ok": true,
+    "similarity": 0.9905,
+    "similarity_ok": true,
+    "required_pov_words": [
+      "kamu",
+      "pantatmu",
+      "kakimu",
+      "ukuranmu"
+    ],
+    "missing_pov_words": [],
+    "pov_ok": true,
+    "leaked_tags": [],
+    "tags_ok": true,
+    "reasons": [],
+    "attempts": 0,
+    "source": "cached"
+  },
+  "segments": [
+    {
+      "segment_id": "seg_01",
+      "shot_id": 1,
+      "shot_filename": "shot_01.mp4",
+      "start_sec": 0.0,
+      "end_sec": 6.83,
+      "duration_sec": 6.83,
+      "speech_duration_sec": 6.64,
+      "post_silence_sec": 0.19,
+      "pause_after_sec": 0.19,
+      "words_per_sec": 2.41,
+      "recommended_flow_clip_sec": 7,
+      "recommended_flow_duration_sec": 7,
+      "vo_text": "Jam dua pagi, lampu dapur nyala. Apesnya, kamu kecoak yang kepergok jilatin sisa mi di wastafel.",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Jam",
+          "start": 0.0,
+          "end": 0.22
+        },
+        {
+          "word": "dua",
+          "start": 0.22,
+          "end": 0.46
+        },
+        {
+          "word": "pagi,",
+          "start": 0.46,
+          "end": 1.06
+        },
+        {
+          "word": "lampu",
+          "start": 1.6,
+          "end": 1.9
+        },
+        {
+          "word": "dapur",
+          "start": 1.9,
+          "end": 2.18
+        },
+        {
+          "word": "nyala.",
+          "start": 2.18,
+          "end": 2.6
+        },
+        {
+          "word": "Apesnya,",
+          "start": 3.04,
+          "end": 3.64
+        },
+        {
+          "word": "kamu",
+          "start": 4.02,
+          "end": 4.24
+        },
+        {
+          "word": "kecoak",
+          "start": 4.24,
+          "end": 4.72
+        },
+        {
+          "word": "yang",
+          "start": 4.72,
+          "end": 4.84
+        },
+        {
+          "word": "kepergok",
+          "start": 4.84,
+          "end": 5.16
+        },
+        {
+          "word": "jilatin",
+          "start": 5.16,
+          "end": 5.48
+        },
+        {
+          "word": "sisa",
+          "start": 5.48,
+          "end": 5.77
+        },
+        {
+          "word": "mi",
+          "start": 5.77,
+          "end": 6.06
+        },
+        {
+          "word": "di",
+          "start": 6.06,
+          "end": 6.35
+        },
+        {
+          "word": "wastafel.",
+          "start": 6.35,
+          "end": 6.64
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "raw_transcript": "Jam dua pagi, lampu dapur nyala. Apasnya, kamu kecoak yang kepergok jilatin sisami dua stafel.",
+        "words_per_sec": 2.41,
+        "speed_ok": true,
+        "similarity": 0.956,
+        "similarity_ok": true,
+        "required_pov_words": [
+          "kamu"
+        ],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": []
+      },
+      "shot_label": "Shot 01 - Hook Wastafel"
+    },
+    {
+      "segment_id": "seg_02",
+      "shot_id": 2,
+      "shot_filename": "shot_02.mp4",
+      "start_sec": 6.83,
+      "end_sec": 14.54,
+      "duration_sec": 7.71,
+      "speech_duration_sec": 7.28,
+      "post_silence_sec": 0.24,
+      "pause_after_sec": 0.24,
+      "words_per_sec": 2.75,
+      "recommended_flow_clip_sec": 8,
+      "recommended_flow_duration_sec": 8,
+      "vo_text": "Mas kosan niatnya ambil minum, eh malah nyamber sandal ijo! Tapi santai, dua sensor angin di pantatmu udah nangkep ayunannya.",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Mas",
+          "start": 7.02,
+          "end": 7.2
+        },
+        {
+          "word": "kosan",
+          "start": 7.2,
+          "end": 7.52
+        },
+        {
+          "word": "niatnya",
+          "start": 7.52,
+          "end": 7.78
+        },
+        {
+          "word": "ambil",
+          "start": 7.78,
+          "end": 8.0
+        },
+        {
+          "word": "minum,",
+          "start": 8.0,
+          "end": 8.38
+        },
+        {
+          "word": "eh",
+          "start": 8.68,
+          "end": 8.72
+        },
+        {
+          "word": "malah",
+          "start": 8.72,
+          "end": 8.98
+        },
+        {
+          "word": "nyamber",
+          "start": 8.98,
+          "end": 9.2
+        },
+        {
+          "word": "sandal",
+          "start": 9.2,
+          "end": 9.48
+        },
+        {
+          "word": "ijo!",
+          "start": 9.48,
+          "end": 9.92
+        },
+        {
+          "word": "Tapi",
+          "start": 10.24,
+          "end": 10.62
+        },
+        {
+          "word": "santai,",
+          "start": 10.62,
+          "end": 11.26
+        },
+        {
+          "word": "dua",
+          "start": 11.7,
+          "end": 11.9
+        },
+        {
+          "word": "sensor",
+          "start": 11.9,
+          "end": 12.12
+        },
+        {
+          "word": "angin",
+          "start": 12.12,
+          "end": 12.44
+        },
+        {
+          "word": "di",
+          "start": 12.44,
+          "end": 12.56
+        },
+        {
+          "word": "pantatmu",
+          "start": 12.56,
+          "end": 13.1
+        },
+        {
+          "word": "udah",
+          "start": 13.1,
+          "end": 13.34
+        },
+        {
+          "word": "nangkep",
+          "start": 13.34,
+          "end": 13.84
+        },
+        {
+          "word": "ayunannya.",
+          "start": 13.84,
+          "end": 14.3
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "raw_transcript": "Mas Kosan niatnya ambil minum, eh malah nyamber sandal ijo. Tapi santai, dua sensor angin di pantatmu udah nangkep ayunannya.",
+        "words_per_sec": 2.75,
+        "speed_ok": true,
+        "similarity": 1.0,
+        "similarity_ok": true,
+        "required_pov_words": [
+          "pantatmu"
+        ],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": []
+      },
+      "shot_label": "Shot 02 - Sandal Ijo & Sensor Angin"
+    },
+    {
+      "segment_id": "seg_03",
+      "shot_id": 3,
+      "shot_filename": "shot_03.mp4",
+      "start_sec": 14.54,
+      "end_sec": 20.82,
+      "duration_sec": 6.28,
+      "speech_duration_sec": 5.84,
+      "post_silence_sec": 0.2,
+      "pause_after_sec": 0.2,
+      "words_per_sec": 2.91,
+      "recommended_flow_clip_sec": 7,
+      "recommended_flow_duration_sec": 7,
+      "vo_text": "Lebih cepat dari kedipan mata, kakimu ngebut manjat tembok. Buat ukuranmu, setara tiga ratus kilometer per jam!",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Lebih",
+          "start": 14.78,
+          "end": 15.04
+        },
+        {
+          "word": "cepat",
+          "start": 15.04,
+          "end": 15.32
+        },
+        {
+          "word": "dari",
+          "start": 15.32,
+          "end": 15.48
+        },
+        {
+          "word": "kedipan",
+          "start": 15.48,
+          "end": 15.78
+        },
+        {
+          "word": "mata,",
+          "start": 15.78,
+          "end": 16.06
+        },
+        {
+          "word": "kakimu",
+          "start": 16.36,
+          "end": 16.7
+        },
+        {
+          "word": "ngebut",
+          "start": 16.7,
+          "end": 17.06
+        },
+        {
+          "word": "manjat",
+          "start": 17.06,
+          "end": 17.34
+        },
+        {
+          "word": "tembok.",
+          "start": 17.34,
+          "end": 17.7
+        },
+        {
+          "word": "Buat",
+          "start": 17.96,
+          "end": 18.18
+        },
+        {
+          "word": "ukuranmu,",
+          "start": 18.18,
+          "end": 18.76
+        },
+        {
+          "word": "setara",
+          "start": 18.98,
+          "end": 19.2
+        },
+        {
+          "word": "tiga",
+          "start": 19.2,
+          "end": 19.41
+        },
+        {
+          "word": "ratus",
+          "start": 19.41,
+          "end": 19.62
+        },
+        {
+          "word": "kilometer",
+          "start": 19.62,
+          "end": 19.88
+        },
+        {
+          "word": "per",
+          "start": 19.88,
+          "end": 20.3
+        },
+        {
+          "word": "jam!",
+          "start": 20.3,
+          "end": 20.62
+        }
+      ],
+      "qc": {
+        "passed": false,
+        "raw_transcript": "Lebih cepat dari kedipan mata, kakimu ngebut manja tembok. Buat ukuranmu, setara 300 km per jam,",
+        "words_per_sec": 2.91,
+        "speed_ok": false,
+        "similarity": 0.9953,
+        "similarity_ok": true,
+        "required_pov_words": [
+          "kakimu",
+          "ukuranmu"
+        ],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": [
+          "terlalu ngebut (2.91 > 2.9 kata/detik)"
+        ]
+      },
+      "shot_label": "Shot 03 - Sprint Manjat Tembok"
+    },
+    {
+      "segment_id": "seg_04",
+      "shot_id": 4,
+      "shot_filename": "shot_04.mp4",
+      "start_sec": 20.82,
+      "end_sec": 26.96,
+      "duration_sec": 6.14,
+      "speech_duration_sec": 5.94,
+      "post_silence_sec": 0.0,
+      "pause_after_sec": 0.0,
+      "words_per_sec": 2.36,
+      "recommended_flow_clip_sec": 7,
+      "recommended_flow_duration_sec": 7,
+      "vo_text": "Celah rak tinggal sejengkal, sialnya keramiknya licin minyak! Kakimu selip, sandalnya udah nyusul naik.",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Celah",
+          "start": 21.02,
+          "end": 21.32
+        },
+        {
+          "word": "rak",
+          "start": 21.32,
+          "end": 21.5
+        },
+        {
+          "word": "tinggal",
+          "start": 21.5,
+          "end": 21.84
+        },
+        {
+          "word": "sejengkal,",
+          "start": 21.84,
+          "end": 22.38
+        },
+        {
+          "word": "sialnya",
+          "start": 22.7,
+          "end": 23.26
+        },
+        {
+          "word": "keramiknya",
+          "start": 23.26,
+          "end": 23.74
+        },
+        {
+          "word": "licin",
+          "start": 23.74,
+          "end": 24.0
+        },
+        {
+          "word": "minyak!",
+          "start": 24.0,
+          "end": 24.48
+        },
+        {
+          "word": "Kakimu",
+          "start": 24.78,
+          "end": 25.24
+        },
+        {
+          "word": "selip,",
+          "start": 25.24,
+          "end": 25.58
+        },
+        {
+          "word": "sandalnya",
+          "start": 25.78,
+          "end": 26.06
+        },
+        {
+          "word": "udah",
+          "start": 26.06,
+          "end": 26.24
+        },
+        {
+          "word": "nyusul",
+          "start": 26.24,
+          "end": 26.56
+        },
+        {
+          "word": "naik.",
+          "start": 26.56,
+          "end": 26.96
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "raw_transcript": "celah rak tinggal sejengkal. Sialnya kramiknya licin minyak, kakimu selip, sandalnya udah nyusul naik.",
+        "words_per_sec": 2.36,
+        "speed_ok": true,
+        "similarity": 0.9949,
+        "similarity_ok": true,
+        "required_pov_words": [
+          "kakimu"
+        ],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": []
+      },
+      "shot_label": "Shot 04 - Re-Hook Keramik Licin"
+    },
+    {
+      "segment_id": "seg_05",
+      "shot_id": 5,
+      "shot_filename": "shot_05.mp4",
+      "start_sec": 26.96,
+      "end_sec": 35.4,
+      "duration_sec": 8.44,
+      "speech_duration_sec": 8.24,
+      "post_silence_sec": 0.2,
+      "pause_after_sec": 0.2,
+      "words_per_sec": 2.06,
+      "recommended_flow_clip_sec": 9,
+      "recommended_flow_duration_sec": 9,
+      "vo_text": "Kepepet. Sisa satu jurus terlarang: buka sayap. Aslinya kamu juga panik, nggak bisa nyetir, cuma meluncur ngawur.",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Kepepet.",
+          "start": 26.96,
+          "end": 28.14
+        },
+        {
+          "word": "Sisa",
+          "start": 28.74,
+          "end": 29.1
+        },
+        {
+          "word": "satu",
+          "start": 29.1,
+          "end": 29.34
+        },
+        {
+          "word": "jurus",
+          "start": 29.34,
+          "end": 29.62
+        },
+        {
+          "word": "terlarang:",
+          "start": 29.62,
+          "end": 30.12
+        },
+        {
+          "word": "buka",
+          "start": 30.62,
+          "end": 30.84
+        },
+        {
+          "word": "sayap.",
+          "start": 30.84,
+          "end": 31.26
+        },
+        {
+          "word": "Aslinya",
+          "start": 31.54,
+          "end": 31.96
+        },
+        {
+          "word": "kamu",
+          "start": 31.96,
+          "end": 32.14
+        },
+        {
+          "word": "juga",
+          "start": 32.14,
+          "end": 32.36
+        },
+        {
+          "word": "panik,",
+          "start": 32.36,
+          "end": 32.88
+        },
+        {
+          "word": "nggak",
+          "start": 33.08,
+          "end": 33.16
+        },
+        {
+          "word": "bisa",
+          "start": 33.16,
+          "end": 33.3
+        },
+        {
+          "word": "nyetir,",
+          "start": 33.3,
+          "end": 33.86
+        },
+        {
+          "word": "cuma",
+          "start": 34.04,
+          "end": 34.22
+        },
+        {
+          "word": "meluncur",
+          "start": 34.22,
+          "end": 34.56
+        },
+        {
+          "word": "ngawur.",
+          "start": 34.56,
+          "end": 35.2
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "raw_transcript": "Kepepet. Sisa satu jurus terlarang. Buka sayap. Aslinya kamu juga panik. Nggak bisa nyetir. Cuma meluncur ngawur.",
+        "words_per_sec": 2.06,
+        "speed_ok": true,
+        "similarity": 1.0,
+        "similarity_ok": true,
+        "required_pov_words": [
+          "kamu"
+        ],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": []
+      },
+      "shot_label": "Shot 05 - Jurus Terlarang Buka Sayap"
+    },
+    {
+      "segment_id": "seg_06",
+      "shot_id": 6,
+      "shot_filename": "shot_06.mp4",
+      "start_sec": 35.4,
+      "end_sec": 41.28,
+      "duration_sec": 5.88,
+      "speech_duration_sec": 4.4,
+      "post_silence_sec": 1.28,
+      "pause_after_sec": 1.28,
+      "words_per_sec": 2.27,
+      "recommended_flow_clip_sec": 6,
+      "recommended_flow_duration_sec": 6,
+      "vo_text": "Masalahnya, di bawah persis ada muka dia. Maaf ya, bang.",
+      "tts_model": "eleven_v4",
+      "words": [
+        {
+          "word": "Masalahnya,",
+          "start": 35.6,
+          "end": 36.2
+        },
+        {
+          "word": "di",
+          "start": 36.2,
+          "end": 36.61
+        },
+        {
+          "word": "bawah",
+          "start": 36.61,
+          "end": 37.02
+        },
+        {
+          "word": "persis",
+          "start": 37.02,
+          "end": 37.54
+        },
+        {
+          "word": "ada",
+          "start": 37.54,
+          "end": 37.72
+        },
+        {
+          "word": "muka",
+          "start": 37.72,
+          "end": 37.98
+        },
+        {
+          "word": "dia.",
+          "start": 37.98,
+          "end": 38.16
+        },
+        {
+          "word": "Maaf",
+          "start": 39.04,
+          "end": 39.64
+        },
+        {
+          "word": "ya,",
+          "start": 39.64,
+          "end": 39.82
+        },
+        {
+          "word": "bang.",
+          "start": 39.82,
+          "end": 40.0
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "raw_transcript": "Masalahnya dibawah persis ada muka dia. Maaf ya bang.",
+        "words_per_sec": 2.27,
+        "speed_ok": true,
+        "similarity": 0.9903,
+        "similarity_ok": true,
+        "required_pov_words": [],
+        "missing_pov_words": [],
+        "pov_ok": true,
+        "leaked_tags": [],
+        "tags_ok": true,
+        "reasons": []
+      },
+      "shot_label": "Shot 06 - Menukik & Hard-Cut Payoff"
+    }
+  ]
+}

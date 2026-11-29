@@ -5,6 +5,10 @@ __pycache__/
 .venv/
 venv/
 
+# Node.js dependencies
+node_modules/
+03_pipeline/threejs_studio/node_modules/
+
 # Downloaded/generated binary assets (cached in Google Drive / local cache)
 02_assets/models_3d/*
 !02_assets/models_3d/.gitkeep
@@ -17,9 +21,12 @@ venv/
 02_assets/bgm/*
 !02_assets/bgm/.gitkeep
 
-# Rendered episode outputs & intermediate caches
+# Rendered episode outputs & intermediate caches (cached in Google Drive)
+04_episodes/*/audio/
 04_episodes/*/raw_render/
+04_episodes/*/render_frames/
 04_episodes/*/output/
+04_episodes/*/out/
 04_episodes/*/*.mp4
 04_episodes/*/*.wav
 04_episodes/*/*.mp3
@@ -28,6 +35,8 @@ venv/
 04_episodes/*/*.blend1
 04_episodes/*/timing_manifest.json
 04_episodes/*/storyboard_grid.png
+04_episodes/*/storyboard_sheet_*.png
+04_episodes/*/style_frame_*.png
 
 # Heavy binary media / archives / Blender files anywhere in repo (cached in Google Drive)
 *.blend
@@ -48,4 +57,3 @@ venv/
 Thumbs.db
 *.tmp
 *.bak
-

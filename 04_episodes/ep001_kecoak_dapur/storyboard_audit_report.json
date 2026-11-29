@@ -1,0 +1,537 @@
+{
+  "episode": "ep001",
+  "generatedAt": "2026-11-29T02:26:22.260Z",
+  "elapsedSec": 59.02,
+  "styleFrame": {
+    "path": "/home/antigravity/ruangcermat/channel-micro-pov/04_episodes/ep001_kecoak_dapur/style_frame_ep001.png",
+    "time": 11.2,
+    "geoAudit": {
+      "shot": "S02",
+      "cameraPos": [
+        -0.34,
+        0.925,
+        -0.76
+      ],
+      "cameraWallClearance": 0.385,
+      "faceScreenX": 512.1,
+      "faceScreenY": 614.1,
+      "faceBottomY": 773.8,
+      "faceInGoldenHeroZone": true,
+      "propClipping": null
+    }
+  },
+  "sheetCount": 2,
+  "panelCount": 18,
+  "sheets": [
+    "/home/antigravity/ruangcermat/channel-micro-pov/04_episodes/ep001_kecoak_dapur/storyboard_sheet_1.png",
+    "/home/antigravity/ruangcermat/channel-micro-pov/04_episodes/ep001_kecoak_dapur/storyboard_sheet_2.png"
+  ],
+  "allPassed": true,
+  "failedCount": 0,
+  "panels": [
+    {
+      "panelIndex": 1,
+      "shot": "S01",
+      "t": 0.9,
+      "label": "02:00 Dim + Hand to Broco Switch",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 68.3,
+        "contrastStd": 33.7,
+        "meanSaturation": 0.287
+      },
+      "geoAudit": {
+        "shot": "S01",
+        "cameraPos": [
+          -0.22,
+          0.814,
+          -0.8
+        ],
+        "cameraWallClearance": 0.345,
+        "faceScreenX": 817.9,
+        "faceScreenY": 734.5,
+        "faceBottomY": 889,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 2,
+      "shot": "S01",
+      "t": 1.68,
+      "label": "Switch Click -> Neon ON + Stiff Ant.",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 125.8,
+        "contrastStd": 45.6,
+        "meanSaturation": 0.248
+      },
+      "geoAudit": {
+        "shot": "S01",
+        "cameraPos": [
+          -0.219,
+          0.827,
+          -0.799
+        ],
+        "cameraWallClearance": 0.346,
+        "faceScreenX": 818.6,
+        "faceScreenY": 732.1,
+        "faceBottomY": 888.8,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 3,
+      "shot": "S01",
+      "t": 4.6,
+      "label": "Mas Dimas Turns Shock + JADI APA",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 116.5,
+        "contrastStd": 42.9,
+        "meanSaturation": 0.293
+      },
+      "geoAudit": {
+        "shot": "S01",
+        "cameraPos": [
+          -0.22,
+          0.859,
+          -0.798
+        ],
+        "cameraWallClearance": 0.347,
+        "faceScreenX": 571.5,
+        "faceScreenY": 655.3,
+        "faceBottomY": 826.8,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 4,
+      "shot": "S02",
+      "t": 7.75,
+      "label": "Macro Cerci + Sets Glass on Counter",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 105.1,
+        "contrastStd": 48.1,
+        "meanSaturation": 0.309
+      },
+      "geoAudit": {
+        "shot": "S02",
+        "cameraPos": [
+          -0.34,
+          0.926,
+          -0.76
+        ],
+        "cameraWallClearance": 0.385,
+        "faceScreenX": 411.6,
+        "faceScreenY": 406.5,
+        "faceBottomY": 628,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 5,
+      "shot": "S02",
+      "t": 9.25,
+      "label": "Snatches Green Sandal near Door",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 120.4,
+        "contrastStd": 43.8,
+        "meanSaturation": 0.202
+      },
+      "geoAudit": {
+        "shot": "S02",
+        "cameraPos": [
+          -0.34,
+          0.925,
+          -0.76
+        ],
+        "cameraWallClearance": 0.385,
+        "faceScreenX": 118.5,
+        "faceScreenY": 940.6,
+        "faceBottomY": 1234.4,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 6,
+      "shot": "S02",
+      "t": 11.2,
+      "label": "Raises Green Sandal High (ANGRY)",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 119.3,
+        "contrastStd": 42.9,
+        "meanSaturation": 0.24
+      },
+      "geoAudit": {
+        "shot": "S02",
+        "cameraPos": [
+          -0.34,
+          0.925,
+          -0.76
+        ],
+        "cameraWallClearance": 0.385,
+        "faceScreenX": 512.1,
+        "faceScreenY": 614.1,
+        "faceBottomY": 773.8,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 7,
+      "shot": "S02",
+      "t": 13.45,
+      "label": "Bullet-Time Cyan Wind Bends Cerci",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 121.7,
+        "contrastStd": 46.3,
+        "meanSaturation": 0.262
+      },
+      "geoAudit": {
+        "shot": "S02",
+        "cameraPos": [
+          -0.317,
+          0.913,
+          -0.736
+        ],
+        "cameraWallClearance": 0.409,
+        "faceScreenX": 574.1,
+        "faceScreenY": 511.7,
+        "faceBottomY": 716.3,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 8,
+      "shot": "S03",
+      "t": 14.95,
+      "label": "Sandal Slams Noodle Bowl + Splash!",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 144.3,
+        "contrastStd": 39.1,
+        "meanSaturation": 0.217
+      },
+      "geoAudit": {
+        "shot": "S03",
+        "cameraPos": [
+          -0.137,
+          0.956,
+          -0.994
+        ],
+        "cameraWallClearance": 0.151,
+        "faceScreenX": -25655.1,
+        "faceScreenY": -34004.9,
+        "faceBottomY": -3975.5,
+        "faceInGoldenHeroZone": false,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 9,
+      "shot": "S03",
+      "t": 16.35,
+      "label": "Start 90° Vertical Ceramic Sprint",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 171.6,
+        "contrastStd": 42.8,
+        "meanSaturation": 0.106
+      },
+      "geoAudit": {
+        "shot": "S03",
+        "cameraPos": [
+          0.048,
+          0.966,
+          -1.046
+        ],
+        "cameraWallClearance": 0.099,
+        "faceScreenX": 924.5,
+        "faceScreenY": -1570.5,
+        "faceBottomY": -4046,
+        "faceInGoldenHeroZone": false,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 10,
+      "shot": "S03",
+      "t": 19.2,
+      "label": "Mid 90° Sprint (300km/h) + Streaks",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 165,
+        "contrastStd": 37.1,
+        "meanSaturation": 0.119
+      },
+      "geoAudit": {
+        "shot": "S03",
+        "cameraPos": [
+          0.032,
+          1.468,
+          -1.046
+        ],
+        "cameraWallClearance": 0.099,
+        "faceScreenX": 9.2,
+        "faceScreenY": 3326.3,
+        "faceBottomY": 2344.1,
+        "faceInGoldenHeroZone": false,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 11,
+      "shot": "S04",
+      "t": 21.55,
+      "label": "Handspan Below Dark Dish-Rack Gap",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 96.9,
+        "contrastStd": 74.4,
+        "meanSaturation": 0.357
+      },
+      "geoAudit": {
+        "shot": "S04",
+        "cameraPos": [
+          0.038,
+          1.662,
+          -1.045
+        ],
+        "cameraWallClearance": 0.1,
+        "faceScreenX": -346.9,
+        "faceScreenY": 2970.3,
+        "faceBottomY": 2262.4,
+        "faceInGoldenHeroZone": false,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 12,
+      "shot": "S04",
+      "t": 23.95,
+      "label": "Oil Patch Slip + Flailing Legs Tilt",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 111.2,
+        "contrastStd": 72.9,
+        "meanSaturation": 0.257
+      },
+      "geoAudit": {
+        "shot": "S04",
+        "cameraPos": [
+          -0.017,
+          1.621,
+          -1.027
+        ],
+        "cameraWallClearance": 0.118,
+        "faceScreenX": -1213.6,
+        "faceScreenY": 2475.4,
+        "faceBottomY": 1833.3,
+        "faceInGoldenHeroZone": false,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 13,
+      "shot": "S04",
+      "t": 26.55,
+      "label": "Whip-Tilt Down: Sandal Rising Fast",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 112,
+        "contrastStd": 47.7,
+        "meanSaturation": 0.362
+      },
+      "geoAudit": {
+        "shot": "S04",
+        "cameraPos": [
+          0.039,
+          1.342,
+          -1.009
+        ],
+        "cameraWallClearance": 0.136,
+        "faceScreenX": 559.2,
+        "faceScreenY": 369.7,
+        "faceBottomY": 654.6,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 14,
+      "shot": "S05",
+      "t": 31.15,
+      "label": "Cornered -> Veined Wings Unfurl",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 106.4,
+        "contrastStd": 41.5,
+        "meanSaturation": 0.403
+      },
+      "geoAudit": {
+        "shot": "S05",
+        "cameraPos": [
+          0.047,
+          1.4,
+          -0.878
+        ],
+        "cameraWallClearance": 0.267,
+        "faceScreenX": 549.6,
+        "faceScreenY": 597,
+        "faceBottomY": 875.5,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 15,
+      "shot": "S05",
+      "t": 33.85,
+      "label": "Chaotic Zig-Zag Flight (Dutch Tilt)",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 136.1,
+        "contrastStd": 39.7,
+        "meanSaturation": 0.299
+      },
+      "geoAudit": {
+        "shot": "S05",
+        "cameraPos": [
+          -0.186,
+          2.19,
+          0.265
+        ],
+        "cameraWallClearance": 0.36,
+        "faceScreenX": 745.3,
+        "faceScreenY": 850.6,
+        "faceBottomY": 954.2,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 16,
+      "shot": "S06",
+      "t": 36.45,
+      "label": "Nosedive Start -> Barefoot TERROR",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 137.1,
+        "contrastStd": 43.3,
+        "meanSaturation": 0.269
+      },
+      "geoAudit": {
+        "shot": "S06",
+        "cameraPos": [
+          0.278,
+          2.269,
+          0.685
+        ],
+        "cameraWallClearance": 0.281,
+        "faceScreenX": 537.2,
+        "faceScreenY": 643.4,
+        "faceBottomY": 760.2,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 17,
+      "shot": "S06",
+      "t": 38.45,
+      "label": "Mid Nosedive + Sandal Drops + Hands",
+      "subtitleSim": null,
+      "pixelStats": {
+        "meanLuminance": 127.8,
+        "contrastStd": 45.6,
+        "meanSaturation": 0.305
+      },
+      "geoAudit": {
+        "shot": "S06",
+        "cameraPos": [
+          0.28,
+          2.041,
+          0.777
+        ],
+        "cameraWallClearance": 0.509,
+        "faceScreenX": 558.3,
+        "faceScreenY": 596.4,
+        "faceBottomY": 800.8,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "panelIndex": 18,
+      "shot": "S06",
+      "t": 40.25,
+      "label": "Climax ECU TERROR + Sub Safe Check",
+      "subtitleSim": "Maaf ya, bang.",
+      "pixelStats": {
+        "meanLuminance": 127.3,
+        "contrastStd": 46.8,
+        "meanSaturation": 0.329
+      },
+      "geoAudit": {
+        "shot": "S06",
+        "cameraPos": [
+          0.281,
+          1.886,
+          0.837
+        ],
+        "cameraWallClearance": 0.664,
+        "faceScreenX": 547.8,
+        "faceScreenY": 703.8,
+        "faceBottomY": 978.5,
+        "faceInGoldenHeroZone": true,
+        "propClipping": null
+      },
+      "passed": true,
+      "issues": []
+    }
+  ]
+}
