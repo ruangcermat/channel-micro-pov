@@ -1,17 +1,17 @@
 /**
  * core/mas_dimas_glb.js
- * Three.js r186 loader & animation/expression controller for the img2threejs
- * (forge + plugin-character) reconstructed Mas Dimas GLB asset.
+ * Three.js r186 loader & animation/expression controller for the authentic
+ * `plugin-img2glb` (TRELLIS) + `plugin-character` (18-bone geodesic rig) Mas Dimas GLB asset.
  *
  * Features:
- *  - Loads 17-bone geodesic-skinned mas_dimas.glb via GLTFLoader.
- *  - Applies matte polymer-clay PBR calibration (roughness 0.62–0.72, metalness 0, subtle clay micro-normal).
- *  - Supports photo-consistent clay expressions ('calm' | 'shock' | 'angry' | 'terror') + 3D jawOpen morph target.
- *  - Exposes real bone-attached hand sockets (rightHandSocket, leftHandSocket) and setMasDimasPose().
+ *  - Loads 18-bone geodesic-skinned TRELLIS `mas_dimas.glb` via GLTFLoader.
+ *  - Preserves authentic TRELLIS Tactile Matte Polymer Clay mesh & texture (roughness 0.68, metalness 0).
+ *  - Swaps full-UV expression variants (`calm` = TRELLIS + crisp "JADI APA", `shock`, `angry`, `terror`)
+ *    plus drives the 3D `jawOpen` morph target on the mesh.
+ *  - Exposes real bone-attached hand sockets (`rightHandSocket`, `leftHandSocket`) and `setMasDimasGLBPose()`.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { getClayNormalMap } from './materials_clay.js';
 
 const BASE_ASSET_URL = '/03_pipeline/threejs_studio/assets/mas_dimas';
 
@@ -22,7 +22,7 @@ function loadSRGBTexture(loader, url) {
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.flipY = false; // glTF 2.0 top-down UV convention
-        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.anisotropy = 4;
         tex.needsUpdate = true;
@@ -40,10 +40,10 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
 
   const [gltf, texCalm, texShock, texAngry, texTerror] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/mas_dimas.glb`),
-    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_head_calm.png`),
-    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_head_shock.png`),
-    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_head_angry.png`),
-    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_head_terror.png`),
+    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_tex_calm.png`),
+    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_tex_shock.png`),
+    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_tex_angry.png`),
+    loadSRGBTexture(texLoader, `${baseUrl}/mas_dimas_tex_terror.png`),
   ]);
 
   const root = new THREE.Group();
@@ -52,7 +52,7 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
 
   const bones = {};
   const meshes = {};
-  const clayNormal = getClayNormalMap();
+  let mainMesh = null;
 
   gltf.scene.traverse((obj) => {
     if (obj.isBone) {
@@ -60,6 +60,7 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
     }
     if (obj.isMesh || obj.isSkinnedMesh) {
       meshes[obj.name] = obj;
+      if (!mainMesh) mainMesh = obj;
       obj.castShadow = true;
       obj.receiveShadow = true;
       obj.frustumCulled = false;
@@ -67,25 +68,14 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
       if (obj.material) {
         const mat = obj.material;
         mat.metalness = 0.0;
-        mat.normalMap = clayNormal;
-        mat.normalScale = new THREE.Vector2(
-          obj.name === 'head_neck' ? 0.04 : 0.10,
-          obj.name === 'head_neck' ? 0.04 : 0.10
-        );
-        if (obj.name === 'head_neck') {
-          mat.roughness = 0.62;
-          mat.map = texCalm;
-        } else if (obj.name === 'torso_shorts') {
-          mat.roughness = 0.72;
-        } else {
-          mat.roughness = 0.64;
-        }
+        mat.roughness = 0.68;
+        mat.map = texCalm;
         mat.needsUpdate = true;
       }
     }
   });
 
-  // Store rest rotations so setPose always starts cleanly from bind pose
+  // Store exact bind rest rotations
   const restRot = {};
   for (const [name, bone] of Object.entries(bones)) {
     restRot[name] = bone.rotation.clone();
@@ -102,7 +92,6 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
   leftHandSocket.position.set(-0.015, -0.085, 0.028);
   if (bones.handL) bones.handL.add(leftHandSocket);
 
-  const headMesh = meshes.head_neck;
   const exprTextures = {
     calm: texCalm,
     shock: texShock,
@@ -115,10 +104,11 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
     scene: gltf.scene,
     bones,
     meshes,
+    mainMesh,
+    headMesh: mainMesh,
     restRot,
     rightHandSocket,
     leftHandSocket,
-    headMesh,
     exprTextures,
     currentExpr: 'calm',
     setExpression(expr = 'calm') {
@@ -136,20 +126,19 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
 export function setMasDimasGLBExpression(char, expr = 'calm') {
   const key = char.exprTextures[expr] ? expr : 'calm';
   char.currentExpr = key;
-  if (char.headMesh && char.headMesh.material) {
-    char.headMesh.material.map = char.exprTextures[key];
-    char.headMesh.material.needsUpdate = true;
+  const targetMesh = char.mainMesh || char.headMesh;
+  if (targetMesh && targetMesh.material) {
+    targetMesh.material.map = char.exprTextures[key];
+    targetMesh.material.needsUpdate = true;
   }
-  // Drive 3D jawOpen morph target on head_neck!
-  if (char.headMesh && char.headMesh.morphTargetInfluences && char.headMesh.morphTargetInfluences.length > 0) {
+  if (targetMesh && targetMesh.morphTargetInfluences && targetMesh.morphTargetInfluences.length > 0) {
     const jawVal = key === 'terror' ? 1.0 : key === 'shock' ? 0.55 : 0.0;
-    char.headMesh.morphTargetInfluences[0] = jawVal;
+    targetMesh.morphTargetInfluences[0] = jawVal;
   }
 }
 
 export function setMasDimasGLBPose(char, pose = {}) {
   const { bones, restRot } = char;
-  // Reset all bones to exact bind pose first
   for (const [name, bone] of Object.entries(bones)) {
     bone.rotation.copy(restRot[name]);
   }

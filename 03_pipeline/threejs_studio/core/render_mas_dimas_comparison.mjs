@@ -151,10 +151,10 @@ try {
     // Title Banner
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('MAS DIMAS — img2threejs (forge + plugin-character) COMPARISON SHEET', pad, 34);
+    ctx.fillText('MAS DIMAS — img2threejs (plugin-img2glb TRELLIS + plugin-character) COMPARISON SHEET', pad, 34);
     ctx.fillStyle = '#9AA7BD';
     ctx.font = '15px sans-serif';
-    ctx.fillText('Multi-View 4-Angle Visual Hull + De-Lit Photo Projection + 17-Bone Geodesic Skinning (.glb) — Three.js r186', pad, 58);
+    ctx.fillText('Authentic TRELLIS Tactile Matte Polymer Clay Mesh (22.7K tris) + Crisp UV "JADI APA" + 18-Bone Geodesic Rig (.glb) — Three.js r186', pad, 58);
 
     const loadImg = (src) => new Promise((res, rej) => {
       const i = new Image();
