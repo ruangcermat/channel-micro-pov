@@ -1,15 +1,14 @@
 /**
  * 04_episodes/ep001_kecoak_dapur/scene_ep001.js
- * EP001 — "Tragedi Wastafel Jam 2 Pagi"
- * Pipeline v5.0 — Code-First 3D Studio (Three.js r186 + Playwright Headless Chromium + FFmpeg)
+ * EP001 — "Tragedi Wastafel Jam 2 Pagi" (Pipeline v5.0 — Anti-Slop Edition)
  *
  * Synced 100% to verified Senandika VO manifest (vo_timing_manifest.json, 41.28s):
- *   Shot 01 (0.00–6.83s)   : True FPV inside noodle bowl in sink; 02:00 dim -> switch click @1.60s -> neon ON -> Mas Dimas shock
- *   Shot 02 (6.83–14.54s)  : Macro cutaway behind KecoakClay rear cerci; glass down -> snatch green sandal -> angry raise -> bullet-time cyan wind bends cerci
- *   Shot 03 (14.54–20.82s) : True FPV; sandal slams noodle bowl (broth/noodle splash) -> leap & 90° vertical ceramic wall sprint + speed streaks
- *   Shot 04 (20.82–26.96s) : True FPV; handspan below dark dish-rack gap -> slip on glossy cooking oil -> legs flail & slide -> whip-tilt down to rising sandal
- *   Shot 05 (26.96–35.40s) : True FPV; cornered -> veined amber wings unfurl in bottom corners -> takeoff & chaotic Dutch-tilt zig-zag flight
- *   Shot 06 (35.40–41.28s) : True FPV; bird's-eye nosedive toward barefoot Mas Dimas looking up in terror -> sandal drops -> hands up -> ECU face in Golden Hero Zone -> hard cut to black @41.28s
+ *   Shot 01 (0.00–6.83s)   : True FPV inside noodle bowl; deep midnight 02:00 blue -> switch click @1.60s -> crisp neon ON -> Mas Dimas shock
+ *   Shot 02 (6.83–14.54s)  : Macro cutaway behind rebuilt KecoakClay cerci; sets glass -> snatches green-top SandalIjo -> angry raise -> curved cyan wind ribbons sweep from sandal to cerci
+ *   Shot 03 (14.54–20.82s) : True FPV; SandalIjo slams noodle bowl (broth/noodle splash) -> leap & 90° vertical ceramic sprint + speed streaks
+ *   Shot 04 (20.82–26.96s) : True FPV; slim natural dish-rack shadow gap at top edge -> glossy yellow oil splatter dominates center -> legs flail & slide -> whip-tilt down to rising sandal
+ *   Shot 05 (26.96–35.40s) : True FPV; cornered -> veined amber wings unfurl -> takeoff & chaotic Dutch-tilt zig-zag flight
+ *   Shot 06 (35.40–41.28s) : True FPV; bird's-eye nosedive toward barefoot Mas Dimas screaming in pure TERROR -> green sandal slips & falls clearly from raised 5-finger hand -> ECU terror in Golden Hero Zone -> hard cut to black @41.28s
  */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -37,6 +36,7 @@ import {
 
 import {
   makeClayMaterial,
+  createPlasterWallMaterial,
   createCeramicTileMaterials,
   createOilPatchMaterial,
   createNoodleBrothMaterial,
@@ -45,6 +45,7 @@ import {
   createWoodDoorMaterial,
   createStainlessSteelMaterial,
   createBrocoSwitchTexture,
+  createWindRibbonTexture,
 } from '/03_pipeline/threejs_studio/core/materials_clay.js';
 
 import {
@@ -66,27 +67,27 @@ window.EPISODE_META = {
   title: 'Tragedi Wastafel Jam 2 Pagi',
   duration: 41.28,
   fps: 30,
-  styleFrameTime: 11.20, // Hero Shot 02: bright neon, Mas Dimas angry raising green sandal + "JADI APA" + full KecoakClay
+  styleFrameTime: 11.20, // Hero Shot 02: bright neon, rebuilt Mas Dimas angry raising SandalIjo + rebuilt KecoakClay
   storyboardKeyframes: [
     // Sheet 1 (Panels 1–9)
-    { t: 0.90,  shot: 'S01', label: '02:00 Dim + Hand to Broco Switch' },
+    { t: 0.90,  shot: 'S01', label: '02:00 Deep Blue + Hand to Switch' },
     { t: 1.68,  shot: 'S01', label: 'Switch Click -> Neon ON + Stiff Ant.' },
     { t: 4.60,  shot: 'S01', label: 'Mas Dimas Turns Shock + JADI APA' },
     { t: 7.75,  shot: 'S02', label: 'Macro Cerci + Sets Glass on Counter' },
-    { t: 9.25,  shot: 'S02', label: 'Snatches Green Sandal near Door' },
-    { t: 11.20, shot: 'S02', label: 'Raises Green Sandal High (ANGRY)' },
-    { t: 13.45, shot: 'S02', label: 'Bullet-Time Cyan Wind Bends Cerci' },
-    { t: 14.95, shot: 'S03', label: 'Sandal Slams Noodle Bowl + Splash!' },
+    { t: 9.25,  shot: 'S02', label: 'Snatches SandalIjo near Door' },
+    { t: 11.20, shot: 'S02', label: 'Raises SandalIjo High (ANGRY)' },
+    { t: 13.45, shot: 'S02', label: 'Curved Cyan Wind Sweeps Cerci' },
+    { t: 14.95, shot: 'S03', label: 'SandalIjo Slams Noodle Bowl + Splash' },
     { t: 16.35, shot: 'S03', label: 'Start 90° Vertical Ceramic Sprint' },
     // Sheet 2 (Panels 10–18)
     { t: 19.20, shot: 'S03', label: 'Mid 90° Sprint (300km/h) + Streaks' },
-    { t: 21.55, shot: 'S04', label: 'Handspan Below Dark Dish-Rack Gap' },
+    { t: 21.55, shot: 'S04', label: 'Slim Dish-Rack Gap + Oil Below' },
     { t: 23.95, shot: 'S04', label: 'Oil Patch Slip + Flailing Legs Tilt' },
     { t: 26.55, shot: 'S04', label: 'Whip-Tilt Down: Sandal Rising Fast' },
     { t: 31.15, shot: 'S05', label: 'Cornered -> Veined Wings Unfurl' },
     { t: 33.85, shot: 'S05', label: 'Chaotic Zig-Zag Flight (Dutch Tilt)' },
     { t: 36.45, shot: 'S06', label: 'Nosedive Start -> Barefoot TERROR' },
-    { t: 38.45, shot: 'S06', label: 'Mid Nosedive + Sandal Drops + Hands' },
+    { t: 38.45, shot: 'S06', label: 'Mid Nosedive + Sandal Falls + Hands' },
     { t: 40.25, shot: 'S06', label: 'Climax ECU TERROR + Sub Safe Check', subtitleSim: 'Maaf ya, bang.' },
   ],
 };
@@ -108,23 +109,21 @@ renderer.setPixelRatio(1);
 renderer.setSize(WIDTH, HEIGHT, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 0.96;
+renderer.toneMappingExposure = 0.98;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#0C1524');
+scene.background = new THREE.Color('#07132A');
 
-// Controlled procedural studio PMREM environment for crisp clay & glossy oil reflections
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.18;
+scene.environmentIntensity = 0.16;
 
 const camera = new THREE.PerspectiveCamera(65, WIDTH / HEIGHT, 0.012, 35);
 scene.add(camera);
 
-// Three.js r186 EffectComposer: RenderPass -> high-threshold subtle UnrealBloomPass -> OutputPass
 const rt = new THREE.WebGLRenderTarget(WIDTH, HEIGHT, {
   type: THREE.HalfFloatType,
   samples: 4,
@@ -132,7 +131,6 @@ const rt = new THREE.WebGLRenderTarget(WIDTH, HEIGHT, {
 const composer = new EffectComposer(renderer, rt);
 composer.setSize(WIDTH, HEIGHT);
 const renderPass = new RenderPass(scene, camera);
-// High threshold 1.55 guarantees ONLY emissive neon tube & cyan wind glow bloom — zero white tile washout!
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(WIDTH, HEIGHT), 0.14, 0.30, 1.55);
 const outputPass = new OutputPass();
 composer.addPass(renderPass);
@@ -141,46 +139,46 @@ composer.addPass(outputPass);
 
 const studioTimer = new THREE.Timer();
 
-/* ======================== 1 CONSISTENT 3D KOSAN KITCHEN FLOORPLAN ======================== */
+/* ======================== 1 CONSISTENT 3D KOSAN KITCHEN (TEXTURED + CORNER AO!) ======================== */
 
 const kitchen = new THREE.Group();
 scene.add(kitchen);
 
-// ---- Tactile Matte Clay & Ceramic Materials (Vibrant, High-Contrast, Non-Washed-Out) ----
-const wallPaintMat = makeClayMaterial('#DDD4C0', { roughness: 0.74, normalScale: 0.16 });
-const ceilingMat = makeClayMaterial('#ECE9E0', { roughness: 0.76, normalScale: 0.10 });
+// Textured kosan plaster walls with trowel normal map + baked ceiling/floor/corner AO!
+const wallPlasterMat = createPlasterWallMaterial();
+const ceilingMat = createPlasterWallMaterial({ baseTop: '#E7E3D8', baseMid: '#EFECE3', baseBot: '#DDD7C8' });
 const floorTileMat = createCeramicTileMaterials({
   tileColor: '#E4DFD2',
   tileAltColor: '#DAD4C5',
-  groutColor: '#767E87',
+  groutColor: '#727A84',
   tilesX: 4,
   tilesY: 4,
   repeatX: 3.5,
   repeatY: 3.5,
-  roughness: 0.50,
+  roughness: 0.48,
 });
 const backsplashTileMat = createCeramicTileMaterials({
-  tileColor: '#EFEFE9',
-  tileAltColor: '#E4E5DF',
-  groutColor: '#697380',
+  tileColor: '#F1F0EA',
+  tileAltColor: '#E5E6DF',
+  groutColor: '#66707D',
   tilesX: 4,
   tilesY: 4,
   repeatX: 4.5,
-  repeatY: 2.0,
-  roughness: 0.42,
+  repeatY: 2.1,
+  roughness: 0.40,
 });
 const counterTileMat = createCeramicTileMaterials({
-  tileColor: '#E8E9E2',
+  tileColor: '#E9EAE3',
   tileAltColor: '#DDE0DA',
-  groutColor: '#6D7682',
+  groutColor: '#6B7480',
   tilesX: 4,
   tilesY: 4,
   repeatX: 4.0,
   repeatY: 1.5,
-  roughness: 0.44,
+  roughness: 0.42,
 });
-const cabinetMat = makeClayMaterial('#C9B99B', { roughness: 0.68, normalScale: 0.16 });
-const cabinetTrimMat = makeClayMaterial('#9C886A', { roughness: 0.68, normalScale: 0.14 });
+const cabinetMat = makeClayMaterial('#C4B395', { roughness: 0.70, normalScale: 0.18 });
+const cabinetTrimMat = makeClayMaterial('#948062', { roughness: 0.70, normalScale: 0.16 });
 const stainlessMat = createStainlessSteelMaterial();
 const chromeMat = new THREE.MeshStandardMaterial({ color: '#D4DCE5', roughness: 0.24, metalness: 0.84 });
 const woodDoorMat = createWoodDoorMaterial();
@@ -188,6 +186,31 @@ const doorFrameMat = makeClayMaterial('#5C351C', { roughness: 0.66 });
 const oilPatchMat = createOilPatchMaterial();
 const brothMat = createNoodleBrothMaterial();
 const noodleMat = createNoodleMaterial();
+
+// Soft contact AO gradient strip material for wall-counter / wall-floor / under-rack seams!
+function createContactAOMaterial(opacity = 0.30) {
+  const cv = document.createElement('canvas');
+  cv.width = 16;
+  cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0.0, `rgba(22, 16, 12, ${opacity})`);
+  g.addColorStop(0.35, `rgba(22, 16, 12, ${opacity * 0.45})`);
+  g.addColorStop(1.0, 'rgba(22, 16, 12, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 16, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+}
+const aoSoftMat = createContactAOMaterial(0.34);
 
 function addBox(parent, w, h, d, mat, x, y, z, shadow = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -210,63 +233,102 @@ ceiling.rotation.x = Math.PI / 2;
 ceiling.position.set(0, 2.55, 0.35);
 kitchen.add(ceiling);
 
-addBox(kitchen, 3.2, 2.55, 0.08, wallPaintMat, 0, 1.275, -1.19, false);
-addBox(kitchen, 0.08, 2.55, 3.2, wallPaintMat, -1.59, 1.275, 0.35, false);
-addBox(kitchen, 0.08, 2.55, 3.2, wallPaintMat, 1.59, 1.275, 0.35, false);
-addBox(kitchen, 3.2, 2.55, 0.08, wallPaintMat, 0, 1.275, 1.89, false);
+// Textured plaster interior wall planes (facing cleanly inward with baked corner AO!)
+const backWall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.55), wallPlasterMat);
+backWall.position.set(0, 1.275, -1.15);
+backWall.receiveShadow = true;
+kitchen.add(backWall);
 
-// ---- White-Grey Grouted Ceramic Backsplash (X: -1.55..0.74, Y: 0.85..1.86, Z = -1.145) ----
-const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(2.29, 1.01), backsplashTileMat);
-backsplash.position.set(-0.405, 1.355, -1.145);
+const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.55), wallPlasterMat);
+leftWall.rotation.y = Math.PI / 2;
+leftWall.position.set(-1.55, 1.275, 0.35);
+leftWall.receiveShadow = true;
+kitchen.add(leftWall);
+
+const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.55), wallPlasterMat);
+rightWall.rotation.y = -Math.PI / 2;
+rightWall.position.set(1.55, 1.275, 0.35);
+rightWall.receiveShadow = true;
+kitchen.add(rightWall);
+
+const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.55), wallPlasterMat);
+frontWall.rotation.y = Math.PI;
+frontWall.position.set(0, 1.275, 1.85);
+frontWall.receiveShadow = true;
+kitchen.add(frontWall);
+
+// Warm ceramic baseboard plinth along right/back floor edges + contact AO
+const baseboardMat = makeClayMaterial('#9C9486', { roughness: 0.65 });
+addBox(kitchen, 0.90, 0.08, 0.02, baseboardMat, 1.10, 0.04, -1.14, false);
+addBox(kitchen, 0.02, 0.08, 3.0, baseboardMat, 1.54, 0.04, 0.35, false);
+
+// ---- White-Grey Grouted Ceramic Backsplash (X: -1.55..0.74, Y: 0.85..1.93, Z = -1.145) ----
+const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(2.29, 1.08), backsplashTileMat);
+backsplash.position.set(-0.405, 1.39, -1.145);
 backsplash.receiveShadow = true;
 kitchen.add(backsplash);
 
-const backsplashLeft = new THREE.Mesh(new THREE.PlaneGeometry(1.80, 1.01), backsplashTileMat);
+const backsplashLeft = new THREE.Mesh(new THREE.PlaneGeometry(1.80, 1.08), backsplashTileMat);
 backsplashLeft.rotation.y = Math.PI / 2;
-backsplashLeft.position.set(-1.545, 1.355, -0.25);
+backsplashLeft.position.set(-1.545, 1.39, -0.25);
 backsplashLeft.receiveShadow = true;
 kitchen.add(backsplashLeft);
 
-// ---- Glossy Golden Cooking Oil Splatter Patch on Middle-Upper Climbing Lane (X = 0.04, Y = 1.54) ----
-// Placed cleanly 24cm right of the chrome faucet (X = -0.20) so vertical climbing POV is 100% unobstructed!
+// Contact AO strip along countertop-to-backsplash crease (eliminates flat CG look!)
+const counterAO = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 0.11), aoSoftMat);
+counterAO.position.set(-0.40, 0.905, -1.142);
+counterAO.rotation.z = Math.PI; // darkest right at Y=0.85 counter seam!
+kitchen.add(counterAO);
+
+const floorCabinetAO = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.14), aoSoftMat);
+floorCabinetAO.rotation.x = -Math.PI / 2;
+floorCabinetAO.position.set(-0.42, 0.004, -0.46);
+kitchen.add(floorCabinetAO);
+
+// ---- Glossy Golden Cooking Oil Splatter Patch on Middle-Upper Climbing Lane (X = 0.04, Y = 1.60) ----
 const CLIMB_X = 0.04;
-const oilPatch = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.44), oilPatchMat);
-oilPatch.position.set(CLIMB_X, 1.54, -1.140);
+const oilPatch = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.46), oilPatchMat);
+oilPatch.position.set(CLIMB_X, 1.60, -1.140);
 kitchen.add(oilPatch);
 
 const oilDropMat = new THREE.MeshPhysicalMaterial({
-  color: '#EEA50E',
+  color: '#F2A912',
   roughness: 0.04,
   metalness: 0.0,
   clearcoat: 1.0,
   clearcoatRoughness: 0.03,
   transparent: true,
-  opacity: 0.92,
+  opacity: 0.94,
 });
 const dropRand = mulberry32(4211);
-for (let i = 0; i < 24; i++) {
+for (let i = 0; i < 28; i++) {
   const r = 0.009 + dropRand() * 0.017;
   const dm = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), oilDropMat);
   dm.scale.set(1.0, 1.55, 0.35);
   dm.position.set(
-    CLIMB_X + (dropRand() - 0.5) * 0.34,
-    1.53 + (dropRand() - 0.5) * 0.30,
+    CLIMB_X + (dropRand() - 0.5) * 0.36,
+    1.59 + (dropRand() - 0.5) * 0.32,
     -1.139
   );
   kitchen.add(dm);
 }
 
-// ---- Hanging Metal Dish Rack + Narrow Dark Crevice Right Above Backsplash ----
+// ---- Hanging Metal Dish Rack + SLIM NATURAL SHADOW CREVICE AT TOP EDGE (Fix #3: NO Giant Black Block!) ----
 const dishRack = new THREE.Group();
-dishRack.position.set(-0.04, 1.87, -0.99);
+dishRack.position.set(-0.04, 1.94, -0.99);
 kitchen.add(dishRack);
 
-// Unmistakable deep dark crevice right under hanging rack (Y = 1.80..1.87)
-const darkCreviceMat = new THREE.MeshBasicMaterial({ color: '#07090D' });
-addBox(kitchen, 0.92, 0.072, 0.08, darkCreviceMat, -0.04, 1.834, -1.11, false);
+// Slim natural 2.4cm recessed dark crevice right under hanging rack back-rail (Y = 1.91..1.934)
+const darkCreviceMat = new THREE.MeshStandardMaterial({ color: '#111419', roughness: 0.92 });
+addBox(kitchen, 0.92, 0.024, 0.055, darkCreviceMat, -0.04, 1.922, -1.122, false);
+
+// Soft natural ambient shadow gradient falling gently down from the slim crevice onto the white tiles
+const rackShadowAO = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.12), aoSoftMat);
+rackShadowAO.position.set(-0.04, 1.855, -1.141);
+kitchen.add(rackShadowAO);
 
 const rackW = 0.92;
-const rackH = 0.36;
+const rackH = 0.34;
 const rackD = 0.28;
 const barR = 0.007;
 for (let i = 0; i <= 12; i++) {
@@ -319,7 +381,6 @@ addBox(counterGroup, 0.56, 0.05, 0.10, counterTileMat, -0.20, 0.825, -1.10);
 addBox(counterGroup, 0.56, 0.05, 0.07, counterTileMat, -0.20, 0.825, -0.545);
 addBox(counterGroup, 0.60, 0.05, 1.22, counterTileMat, -1.25, 0.825, 0.08);
 
-// Stainless Steel Sink Basin (X: -0.48..0.08, Z: -1.05..-0.58, Y: 0.69..0.855)
 const sinkGroup = new THREE.Group();
 kitchen.add(sinkGroup);
 addBox(sinkGroup, 0.56, 0.015, 0.47, stainlessMat, -0.20, 0.69, -0.815, false);
@@ -336,7 +397,6 @@ const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.006, 20)
 drain.position.set(-0.04, 0.699, -0.82);
 sinkGroup.add(drain);
 
-// Chrome gooseneck faucet cleanly centered over sink (-0.24) away from X=0.04 climbing lane
 const faucetCurve = new THREE.CatmullRomCurve3([
   new THREE.Vector3(-0.24, 0.85, -1.08),
   new THREE.Vector3(-0.24, 1.07, -1.07),
@@ -347,7 +407,7 @@ const faucetMesh = new THREE.Mesh(new THREE.TubeGeometry(faucetCurve, 20, 0.014,
 faucetMesh.castShadow = true;
 sinkGroup.add(faucetMesh);
 
-// ---- Instant Noodle Bowl Inside Stainless Sink Basin (-0.20, 0.698, -0.82) ----
+// ---- Instant Noodle Bowl Inside Stainless Sink Basin ----
 const bowlGroup = new THREE.Group();
 bowlGroup.position.set(-0.20, 0.698, -0.82);
 kitchen.add(bowlGroup);
@@ -390,11 +450,10 @@ for (let i = 0; i < 20; i++) {
     const r = Math.min(0.088, r0 + Math.cos(k * 1.8) * 0.022);
     pts.push(new THREE.Vector3(Math.cos(a) * r, 0.055 + (k % 2) * 0.009 + noodleRand() * 0.004, Math.sin(a) * r));
   }
-  const nm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0036, 6, false), noodleMat);
-  bowlGroup.add(nm);
+  bowlGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0036, 6, false), noodleMat));
 }
 
-// ---- Kosan Props on Left L-Counter ----
+// ---- Left L-Counter Kosan Props ----
 const stoveMat = makeClayMaterial('#324A62', { roughness: 0.45, metalness: 0.35 });
 addBox(kitchen, 0.32, 0.07, 0.30, stoveMat, -1.24, 0.885, -0.22);
 const burner = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.01, 8, 20), makeClayMaterial('#22262B', { roughness: 0.5 }));
@@ -415,7 +474,7 @@ oilBottle.position.set(-0.98, 0.96, -0.82);
 oilBottle.castShadow = true;
 kitchen.add(oilBottle);
 
-// ---- White Broco Wall Light Switch (Right of Ceramic Backsplash: X=0.66, Y=1.28, Z=-1.135) ----
+// ---- White Broco Wall Light Switch ----
 const brocoGroup = new THREE.Group();
 brocoGroup.position.set(0.66, 1.28, -1.135);
 kitchen.add(brocoGroup);
@@ -433,7 +492,7 @@ const switchRocker = new THREE.Mesh(
 switchRocker.position.set(0, -0.004, 0.012);
 brocoGroup.add(switchRocker);
 
-// ---- Closed Brown Wooden Bedroom Door (Right Side of Back Wall: X=1.19, Y=1.03, Z=-1.135) ----
+// ---- Closed Brown Wooden Bedroom Door ----
 const doorGroup = new THREE.Group();
 doorGroup.position.set(1.19, 1.03, -1.135);
 kitchen.add(doorGroup);
@@ -449,7 +508,7 @@ const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), new THREE.M
 knob.position.set(-0.27, -0.05, 0.052);
 doorGroup.add(knob);
 
-// ---- Round Wall Clock Pointing Exactly at 02:00 (X=0.66, Y=1.84, Z=-1.132) ----
+// ---- Round Wall Clock (02:00) ----
 const clockGroup = new THREE.Group();
 clockGroup.position.set(0.66, 1.84, -1.130);
 kitchen.add(clockGroup);
@@ -465,7 +524,7 @@ const clockFace = new THREE.Mesh(
 clockFace.position.z = 0.023;
 clockGroup.add(clockFace);
 
-// ---- Ceiling Fluorescent Neon Tube Light (Y=2.48, Z=-0.35) ----
+// ---- Ceiling Fluorescent Neon Tube Light ----
 const neonGroup = new THREE.Group();
 neonGroup.position.set(0.0, 2.48, -0.35);
 kitchen.add(neonGroup);
@@ -490,7 +549,7 @@ const gelas = buildGelasKosong();
 scene.add(gelas);
 
 const sandalLeftFloor = buildSandalHijau();
-sandalLeftFloor.position.set(1.06, 0.015, -0.72);
+sandalLeftFloor.position.set(1.06, 0.017, -0.72);
 sandalLeftFloor.rotation.set(-Math.PI / 2, 0, -0.25);
 scene.add(sandalLeftFloor);
 
@@ -503,34 +562,79 @@ scene.add(kecoakFull.root);
 const povRig = buildCockroachPovRig();
 camera.add(povRig.rig);
 
-/* ======================== VFX: CYAN WIND LINES, SPLASH, SPEED STREAKS ======================== */
+/* ======================== VFX: CURVED TRANSLUCENT CYAN WIND RIBBONS (Fix #2!) ======================== */
 
-// 1. Shot 02 Bullet-Time Cyan Wind Wave Arcs streaming from swinging sandal directly onto cockroach cerci
-const windGroup = new THREE.Group();
-scene.add(windGroup);
-const windMat = new THREE.MeshBasicMaterial({
-  color: '#2AF5FF',
-  transparent: true,
-  opacity: 0.92,
-  blending: THREE.AdditiveBlending,
-  depthWrite: false,
-});
-const windArcs = [];
-for (let i = 0; i < 6; i++) {
-  const yOff = (i - 2.5) * 0.016;
-  const xOff = (i % 2 === 0 ? -1 : 1) * 0.022 * (1 + (i % 3) * 0.35);
-  const c = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.32 + xOff, 1.24 + yOff, -0.20),
-    new THREE.Vector3(0.08 + xOff * 0.7, 1.03 + yOff * 0.7, -0.40),
-    new THREE.Vector3(-0.14 + xOff * 0.4, 0.89 + yOff * 0.4, -0.58),
-    new THREE.Vector3(-0.30 + xOff * 0.2, 0.86 + yOff * 0.25, -0.70),
-  ]);
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(c, 26, 0.0032, 6, false), windMat.clone());
-  windGroup.add(mesh);
-  windArcs.push(mesh);
+/**
+ * Builds a sleek, curved, tapered flat ribbon mesh along a 3D CatmullRomCurve3.
+ * Replaces stiff straight tubes with organic sweeping wind ribbons from swinging green sandal -> cerci!
+ */
+function buildWindRibbonGeometry(points, widthMid = 0.026, steps = 36) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const pts = curve.getPoints(steps);
+  const frames = curve.computeFrenetFrames(steps, false);
+
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    // Taper gently at both ends like a real wispy anime/clay airflow ribbon
+    const halfW = widthMid * 0.5 * (0.18 + 0.82 * Math.sin(s * Math.PI));
+    const side = frames.binormals[i];
+    const pL = pts[i].clone().addScaledVector(side, -halfW);
+    const pR = pts[i].clone().addScaledVector(side, halfW);
+    positions.push(pL.x, pL.y, pL.z, pR.x, pR.y, pR.z);
+    uvs.push(s, 0, s, 1);
+  }
+  for (let i = 0; i < steps; i++) {
+    const a = i * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    indices.push(a, b, d, a, d, c);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
 }
 
-// 2. Shot 03 Noodle Bowl Splash Particles (Golden broth droplets + flying curly noodles)
+const windGroup = new THREE.Group();
+scene.add(windGroup);
+const windRibbonTex = createWindRibbonTexture();
+const windRibbons = [];
+
+// 5 graceful downward-sweeping curved ribbons starting directly from the swinging green flip-flop
+// on the right and curving diagonally down-left straight onto KecoakClay's bent rear cerci!
+const ribbonSpecs = [
+  { pts: [[0.76, 1.42, -0.18], [0.42, 1.18, -0.34], [0.10, 0.99, -0.49], [-0.14, 0.90, -0.60], [-0.28, 0.88, -0.71]], w: 0.022 },
+  { pts: [[0.80, 1.34, -0.22], [0.46, 1.11, -0.38], [0.14, 0.95, -0.52], [-0.12, 0.88, -0.62], [-0.26, 0.86, -0.73]], w: 0.028 },
+  { pts: [[0.72, 1.48, -0.15], [0.36, 1.24, -0.31], [0.04, 1.04, -0.47], [-0.18, 0.92, -0.59], [-0.31, 0.90, -0.70]], w: 0.018 },
+  { pts: [[0.78, 1.28, -0.24], [0.44, 1.05, -0.40], [0.12, 0.92, -0.54], [-0.14, 0.87, -0.64], [-0.27, 0.86, -0.75]], w: 0.020 },
+  { pts: [[0.82, 1.38, -0.16], [0.48, 1.16, -0.32], [0.16, 0.98, -0.47], [-0.09, 0.90, -0.59], [-0.23, 0.88, -0.70]], w: 0.016 },
+];
+for (let i = 0; i < ribbonSpecs.length; i++) {
+  const rs = ribbonSpecs[i];
+  const vpts = rs.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  const mat = new THREE.MeshBasicMaterial({
+    map: windRibbonTex,
+    color: '#4EF8FF',
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(buildWindRibbonGeometry(vpts, rs.w, 34), mat);
+  windGroup.add(mesh);
+  windRibbons.push(mesh);
+}
+
+// 2. Shot 03 Noodle Bowl Splash Particles
 const splashGroup = new THREE.Group();
 splashGroup.position.set(-0.20, 0.77, -0.82);
 scene.add(splashGroup);
@@ -571,7 +675,7 @@ for (let i = 0; i < 34; i++) {
   });
 }
 
-// 3. Shot 03 Vertical Wall Sprint Crisp 3D Speed Streaks attached to camera
+// 3. Shot 03 Vertical Wall Sprint Speed Streaks
 const speedStreakGroup = new THREE.Group();
 camera.add(speedStreakGroup);
 const streakMat = new THREE.MeshBasicMaterial({
@@ -592,7 +696,7 @@ for (let i = 0; i < 18; i++) {
   speedStreaks.push({ mesh: m, x, z, phase: stRand() });
 }
 
-// 4. Hard Cut to Black Overlay Screen (Shot 06 @ 41.15–41.28s)
+// 4. Hard Cut to Black Overlay Screen
 const blackoutMesh = new THREE.Mesh(
   new THREE.PlaneGeometry(2, 2),
   new THREE.MeshBasicMaterial({ color: '#000000', depthTest: false, depthWrite: false })
@@ -602,13 +706,13 @@ blackoutMesh.renderOrder = 999;
 blackoutMesh.visible = false;
 camera.add(blackoutMesh);
 
-/* ======================== VIBRANT 3-POINT + RIM + 2 AM NIGHT LIGHTING ======================== */
+/* ======================== DRAMATIC 2 AM BLUE NIGHT VS CRISP 3-POINT + RIM LIGHTING ======================== */
 
-const hemiLight = new THREE.HemisphereLight('#EAF3FF', '#C8B094', 0.58);
+const hemiLight = new THREE.HemisphereLight('#EAF3FF', '#BFA68A', 0.54);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight('#FFF6E8', 1.75);
-keyLight.position.set(-0.95, 2.35, 1.45);
+const keyLight = new THREE.DirectionalLight('#FFF5E4', 1.85);
+keyLight.position.set(-0.95, 2.38, 1.48);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
 keyLight.shadow.camera.near = 0.3;
@@ -618,18 +722,20 @@ keyLight.shadow.camera.right = 2.2;
 keyLight.shadow.camera.top = 2.6;
 keyLight.shadow.camera.bottom = -1.8;
 keyLight.shadow.bias = -0.0004;
-keyLight.shadow.normalBias = 0.025;
+keyLight.shadow.normalBias = 0.022;
+keyLight.shadow.radius = 3.2; // crisp soft shadows!
 scene.add(keyLight);
 
 const neonLight = new THREE.PointLight('#FFFFFF', 0, 8.5, 1.5);
 neonLight.position.set(0.0, 2.34, -0.35);
 scene.add(neonLight);
 
-const rimLight = new THREE.DirectionalLight('#B8DCFF', 0.95);
-rimLight.position.set(1.4, 2.1, -0.95);
+// Dedicated strong Rim Light sculpting Mas Dimas & KecoakClay silhouettes off background walls!
+const rimLight = new THREE.DirectionalLight('#B8E0FF', 1.35);
+rimLight.position.set(1.45, 2.15, -1.05);
 scene.add(rimLight);
 
-const fillLight = new THREE.PointLight('#FFE8CC', 0.45, 6.0, 1.5);
+const fillLight = new THREE.PointLight('#FFE8CC', 0.42, 6.0, 1.5);
 fillLight.position.set(-0.55, 1.55, 0.85);
 scene.add(fillLight);
 
@@ -638,60 +744,61 @@ function updateLighting(t) {
   switchRocker.rotation.x = neonOn ? -0.32 : 0.32;
 
   if (!neonOn) {
-    // Crisp moody 02:00 AM moonlight blue (dramatic contrast vs neon ON, still 100% legible!)
-    scene.background.set('#0B1526');
-    scene.fog = new THREE.Fog('#0F1C33', 3.2, 8.5);
-    scene.environmentIntensity = 0.08;
+    // Rich, dramatic, moody 02:00 AM midnight sapphire-blue (Fix #1: NOT dull grey!)
+    scene.background.set('#050E24');
+    scene.fog = new THREE.Fog('#081530', 2.2, 6.8);
+    scene.environmentIntensity = 0.04;
 
-    hemiLight.color.set('#3A6BB8');
-    hemiLight.groundColor.set('#101A2C');
-    hemiLight.intensity = 0.46;
+    hemiLight.color.set('#1C4BB8');
+    hemiLight.groundColor.set('#070F24');
+    hemiLight.intensity = 0.32;
 
-    keyLight.color.set('#6BA4FF');
-    keyLight.intensity = 0.85;
+    keyLight.color.set('#2E76FF');
+    keyLight.intensity = 1.15;
 
     neonLight.intensity = 0.0;
     neonTubeMat.emissiveIntensity = 0.0;
 
-    rimLight.color.set('#8CC4FF');
-    rimLight.intensity = 1.05;
+    rimLight.color.set('#78C8FF');
+    rimLight.intensity = 1.65;
 
-    fillLight.color.set('#3A64A0');
-    fillLight.intensity = 0.25;
-    bloomPass.strength = 0.08;
+    fillLight.color.set('#1A4090');
+    fillLight.intensity = 0.22;
+    bloomPass.strength = 0.12;
   } else {
-    // Crisp bright Tactile Matte Clay studio lighting — ZERO milky fog washout!
+    // Instant dramatic snap into bright, warm-neutral studio neon with strong rim & soft shadows!
     const flash = smoothstep(1.60, 1.66, t);
     scene.background.set('#D2D8E0');
     scene.fog = null;
-    scene.environmentIntensity = 0.18;
+    scene.environmentIntensity = 0.16;
 
     hemiLight.color.set('#EAF3FF');
-    hemiLight.groundColor.set('#C4AD92');
-    hemiLight.intensity = 0.56 * flash;
+    hemiLight.groundColor.set('#BCA488');
+    hemiLight.intensity = 0.52 * flash;
 
-    keyLight.color.set('#FFF6E8');
-    keyLight.intensity = 1.78 * flash;
+    keyLight.color.set('#FFF6E6');
+    keyLight.intensity = 1.88 * flash;
 
     neonLight.color.set('#FFFFFF');
-    neonLight.intensity = 1.48 * flash;
+    neonLight.intensity = 1.42 * flash;
     neonTubeMat.emissiveIntensity = 2.6 * flash;
 
-    rimLight.color.set('#B8DCFF');
-    rimLight.intensity = 0.92 * flash;
+    rimLight.color.set('#BFE2FF');
+    rimLight.intensity = 1.38 * flash;
 
-    fillLight.color.set('#FFE9CE');
-    fillLight.intensity = 0.45 * flash;
+    fillLight.color.set('#FFE7C8');
+    fillLight.intensity = 0.42 * flash;
     bloomPass.strength = 0.14;
   }
 }
 
-/* ======================== HELPER: ZERO-CLIPPING PROP ATTACHMENT ======================== */
+/* ======================== ZERO-CLIPPING 5-FINGER PROP ATTACHMENT ======================== */
 
 function attachGelasToLeftHand() {
   masDimas.leftHandSocket.add(gelas);
-  gelas.position.set(0.0, -0.055, 0.025);
-  gelas.rotation.set(0.15, 0, 0);
+  // Nested cleanly inside curved 5-finger palm cradle!
+  gelas.position.set(0.0, -0.062, 0.018);
+  gelas.rotation.set(0.12, 0, 0);
 }
 
 function placeGelasOnCounter() {
@@ -702,13 +809,17 @@ function placeGelasOnCounter() {
 
 function placeSandalOnFloor() {
   scene.add(sandalHero);
-  sandalHero.position.set(0.86, 0.015, -0.66);
+  sandalHero.position.set(0.86, 0.017, -0.66);
   sandalHero.rotation.set(-Math.PI / 2, 0, 0.18);
 }
 
-function attachSandalToRightHand(rotX = -0.25, rotY = 0.0, rotZ = 0.0) {
+/**
+ * Mas Dimas grips the HEEL end of SandalIjo cleanly inside his 5-finger palm cradle (ZERO clipping!).
+ * Local sandal heel sits at y = -0.11; offsetting sandal +0.10 along Y puts the heel right between thumb & 4 fingers!
+ */
+function attachSandalToRightHand(rotX = 0.25, rotY = -0.35, rotZ = 0.45) {
   masDimas.rightHandSocket.add(sandalHero);
-  sandalHero.position.set(0.01, -0.015, 0.068);
+  sandalHero.position.set(0.005, 0.068, 0.024);
   sandalHero.rotation.set(rotX, rotY, rotZ);
 }
 
@@ -716,7 +827,7 @@ function attachSandalToRightHand(rotX = -0.25, rotY = 0.0, rotZ = 0.0) {
 
 let _lastAuditState = {
   shot: 'S01',
-  propMode: 'glass_left_floor_sandal',
+  propMode: 'glass_left',
   checkFaceGoldenZone: false,
   expectBlack: false,
 };
@@ -736,7 +847,7 @@ function updateSceneAtTime(t) {
   const isBlinking = blinkPhase > 3.56 && blinkPhase < 3.66;
 
   /* =========================================================================
-   * SHOT 01 (0.00–6.83s) — True FPV inside instant noodle bowl in sink
+   * SHOT 01 (0.00–6.83s) — True FPV inside noodle bowl in sink
    * ========================================================================= */
   if (t < 6.83) {
     _lastAuditState = { shot: 'S01', propMode: 'glass_left', checkFaceGoldenZone: false, expectBlack: false };
@@ -744,17 +855,13 @@ function updateSceneAtTime(t) {
     placeSandalOnFloor();
     attachGelasToLeftHand();
 
-    // [0.00..1.85s] Mas Dimas stands near closed door in 3/4 view reaching RIGHT hand clearly onto white Broco switch!
-    // [1.85..3.15s] Neon snaps ON -> Mas Dimas turns squarely toward sink in SHOCK!
     const turnP = easeInOutCubic(invLerp(1.90, 3.15, t));
     const dimasX = lerp(0.82, 0.62, turnP);
     const dimasZ = lerp(-0.62, -0.26, turnP);
     masDimas.root.position.set(dimasX, 0, dimasZ);
 
-    // At turnP=0: 3/4 facing switch at (0.66, -1.135) so Broco switch, right hand, glass in left hand, door & 02:00 clock are ALL visible!
     const sinkYaw = Math.atan2(-0.20 - dimasX, -0.82 - dimasZ);
-    const curYaw = lerp(-2.35, sinkYaw, turnP);
-    masDimas.root.rotation.set(0, curYaw, 0);
+    masDimas.root.rotation.set(0, lerp(-2.35, sinkYaw, turnP), 0);
 
     const reachPress = smoothstep(0.0, 1.50, t) * (1 - smoothstep(1.75, 2.35, t));
     const shockRecoil = easeOutBack(invLerp(2.10, 3.15, t));
@@ -764,22 +871,23 @@ function updateSceneAtTime(t) {
       headX: lerp(0.02, 0.22, turnP),
       headY: lerp(0.18, 0.0, turnP),
       lShoulderX: lerp(-0.65, -0.78, shockRecoil),
-      lShoulderZ: -0.22,
+      lShoulderZ: -0.20,
       lElbowX: -0.85,
+      lGrip: 0.92, // 5 fingers wrapped firmly around empty glass!
       rShoulderX: lerp(-1.45 * reachPress - 0.15, -0.80 * shockRecoil - 0.15, turnP),
       rShoulderZ: lerp(0.10, 0.42, shockRecoil),
       rElbowX: lerp(-0.14, -1.08, shockRecoil),
+      rGrip: lerp(0.10, 0.28, turnP),
     });
 
     setMasDimasExpression(masDimas, t < 2.05 ? 'calm' : 'shock', isBlinking);
 
-    // Camera inside noodle bowl inside stainless sink basin
     const jolt = smoothstep(1.60, 1.78, t) * Math.exp(-(Math.max(0, t - 1.60)) * 4.5) * 0.045;
     const riseAlert = easeOutCubic(invLerp(2.2, 4.2, t)) * 0.045;
     const camPos = new THREE.Vector3(-0.22, 0.815 + riseAlert + jolt, -0.80);
     const camLook = new THREE.Vector3(
       lerp(0.74, 0.58, turnP),
-      lerp(1.36, 1.28, turnP),
+      lerp(1.36, 1.30, turnP),
       lerp(-0.96, -0.32, turnP)
     );
     applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: lerp(68, 66, turnP) });
@@ -795,12 +903,11 @@ function updateSceneAtTime(t) {
   }
 
   /* =========================================================================
-   * SHOT 02 (6.83–14.54s) — Macro Cutaway Behind Full KecoakClay & Rear Cerci
+   * SHOT 02 (6.83–14.54s) — Macro Cutaway Behind Rebuilt KecoakClay & Rear Cerci
    * ========================================================================= */
   else if (t < 14.54) {
     _lastAuditState = { shot: 'S02', propMode: t < 8.6 ? 'glass_put' : 'sandal_right', checkFaceGoldenZone: false, expectBlack: false };
 
-    // Full KecoakClay perched on front stainless sink rim facing Mas Dimas
     kecoakFull.root.visible = true;
     kecoakFull.root.position.set(-0.14, 0.858, -0.58);
     kecoakFull.root.rotation.set(0, Math.atan2(0.56 - (-0.14), -0.02 - (-0.58)), 0);
@@ -816,18 +923,18 @@ function updateSceneAtTime(t) {
     let torsoX = 0;
     let torsoY = 0;
     let headX = 0.16;
-    let lShX = -0.55, lShZ = -0.22, lElX = -0.75;
-    let rShX = -0.25, rShZ = 0.22, rElX = -0.45;
+    let lShX = -0.55, lShZ = -0.22, lElX = -0.75, lGrip = 0.25;
+    let rShX = -0.25, rShZ = 0.22, rElX = -0.45, rGrip = 0.25;
     let lHipX = 0, lKneeX = 0, rHipX = 0, rKneeX = 0;
 
     if (t < 8.35) {
-      // Setting empty glass cleanly onto right ceramic counter
       dimasX = lerp(0.56, 0.50, smoothstep(0, 1, pGlass));
       dimasZ = lerp(-0.18, -0.14, smoothstep(0, 1, pGlass));
       const putReach = Math.sin(pGlass * Math.PI);
       torsoX = 0.24 * putReach;
       lShX = lerp(-0.70, -1.16, putReach);
       lElX = lerp(-0.85, -0.30, putReach);
+      lGrip = t < 7.65 ? 0.92 : 0.20;
       rShX = -0.22;
       rElX = -0.4;
       if (t < 7.65) attachGelasToLeftHand();
@@ -835,7 +942,6 @@ function updateSceneAtTime(t) {
       placeSandalOnFloor();
       setMasDimasExpression(masDimas, 'shock', false);
     } else if (t < 9.75) {
-      // Crouch/reach toward floor near door & snatch bright green flip-flop!
       placeGelasOnCounter();
       const crouch = Math.sin(pGrab * Math.PI);
       dimasX = lerp(0.52, 0.74, crouch);
@@ -850,25 +956,26 @@ function updateSceneAtTime(t) {
       rShX = lerp(-0.25, -1.32, crouch);
       rShZ = 0.16;
       rElX = -0.22;
+      rGrip = t < 9.05 ? 0.35 : 0.95;
       lShX = -0.35;
       lElX = -0.6;
       if (t < 9.05) placeSandalOnFloor();
-      else attachSandalToRightHand(-0.35, 0.15, 0.0);
+      else attachSandalToRightHand(-0.20, 0.20, 0.0);
       setMasDimasExpression(masDimas, 'angry', false);
     } else {
-      // Stand tall facing cockroach -> Raise bright green flip-flop HIGH & CLEARLY VISIBLE -> Bullet-time swing across center!
       placeGelasOnCounter();
-      attachSandalToRightHand(lerp(0.32, 0.78, pSwing), lerp(-0.55, -0.10, pSwing), lerp(0.55, 0.08, pSwing));
+      // Right 5-finger hand firmly grips heel of SandalIjo, raised high beside head & sweeping down in bullet-time!
+      attachSandalToRightHand(lerp(0.28, 0.72, pSwing), lerp(-0.55, -0.18, pSwing), lerp(0.45, 0.12, pSwing));
+      rGrip = 0.95;
       dimasX = 0.58;
-      dimasZ = 0.06;
+      dimasZ = 0.08;
       pelvisY = 0.78;
       torsoX = lerp(0.05, -0.08, pRaise) + 0.34 * pSwing;
-      torsoY = lerp(0.0, -0.14, pRaise) + 0.36 * pSwing;
+      torsoY = lerp(0.0, -0.14, pRaise) + 0.34 * pSwing;
       headX = lerp(0.16, 0.24, pSwing);
-      // Right arm raised cleanly beside head (not hiding sandal behind forearm!) -> sweeps boldly into upper-center in bullet-time!
-      rShX = lerp(-0.85, -2.02, pRaise) + 0.85 * pSwing;
-      rShZ = lerp(0.22, 0.34, pRaise) - 0.56 * pSwing;
-      rElX = lerp(-0.55, -0.82, pRaise) + 0.58 * pSwing;
+      rShX = lerp(-0.85, -2.02, pRaise) + 0.78 * pSwing;
+      rShZ = lerp(0.22, 0.32, pRaise) - 0.50 * pSwing;
+      rElX = lerp(-0.55, -0.78, pRaise) + 0.52 * pSwing;
       lShX = lerp(-0.35, -0.62, pRaise) + 0.25 * pSwing;
       lShZ = -0.26;
       lElX = -0.72;
@@ -886,9 +993,11 @@ function updateSceneAtTime(t) {
       lShoulderX: lShX,
       lShoulderZ: lShZ,
       lElbowX: lElX,
+      lGrip,
       rShoulderX: rShX,
       rShoulderZ: rShZ,
       rElbowX: rElX,
+      rGrip,
       lHipX,
       lKneeX,
       rHipX,
@@ -903,16 +1012,16 @@ function updateSceneAtTime(t) {
       wingSpread: 0,
     });
 
+    // Fix #2: Curved translucent cyan wind ribbons sweeping down from swinging sandal -> cockroach cerci!
     if (windP > 0.02) {
       windGroup.visible = true;
-      windArcs.forEach((arc, i) => {
-        const pulse = 0.70 + 0.30 * Math.sin(t * 14 + i * 1.1);
-        arc.material.opacity = windP * 0.92 * pulse;
-        arc.position.set(0, 0, -0.02 * Math.sin(t * 10 + i));
+      windRibbons.forEach((rib, i) => {
+        const pulse = 0.68 + 0.32 * Math.sin(t * 14 + i * 1.25);
+        rib.material.opacity = windP * 0.82 * pulse;
+        rib.position.set(0, Math.sin(t * 12 + i) * 0.008, 0);
       });
     }
 
-    // Macro low camera positioned behind cockroach's segmented tail & 2 prominent rear cerci
     const camPush = smoothstep(11.8, 14.2, t);
     const camPos = new THREE.Vector3(
       lerp(-0.34, -0.31, camPush),
@@ -920,17 +1029,17 @@ function updateSceneAtTime(t) {
       lerp(-0.76, -0.73, camPush)
     );
     const camLook = new THREE.Vector3(
-      lerp(0.42, 0.36, camPush),
-      lerp(1.18, 1.14, camPush),
-      lerp(-0.08, -0.14, camPush)
+      lerp(0.42, 0.38, camPush),
+      lerp(1.20, 1.16, camPush),
+      lerp(-0.06, -0.12, camPush)
     );
-    applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: lerp(65, 60, camPush) });
+    applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: lerp(66, 62, camPush) });
     applyMicroShake(camera, t, windP > 0.1 ? 0.0025 : 0.0015, 8, 2);
     updateCockroachPovRig(povRig, { visible: false });
   }
 
   /* =========================================================================
-   * SHOT 03 (14.54–20.82s) — True FPV: Sandal Slams Noodle Bowl -> 90° Vertical Wall Sprint
+   * SHOT 03 (14.54–20.82s) — True FPV: SandalIjo Slams Noodle Bowl -> 90° Vertical Sprint
    * ========================================================================= */
   else if (t < 20.82) {
     _lastAuditState = { shot: 'S03', propMode: 'sandal_slam', checkFaceGoldenZone: false, expectBlack: false };
@@ -948,17 +1057,17 @@ function updateSceneAtTime(t) {
       rShoulderX: lerp(-1.2, -0.68, slamSwing),
       rShoulderZ: 0.12,
       rElbowX: -0.25,
+      rGrip: 0.95,
       lShoulderX: -0.45,
       lElbowX: -0.75,
     });
 
-    // Green-and-white flip-flop slams cleanly onto instant noodle bowl rim (white top + bright green Y-strap clearly facing up!)
+    // Rebuilt SandalIjo slams cleanly onto noodle bowl (grooved emerald-green top & continuous Y-strap facing up, off-white sole edge below!)
     scene.add(sandalHero);
     const slamY = lerp(0.98, 0.805, slamSwing);
     sandalHero.position.set(-0.20, slamY, -0.80);
     sandalHero.rotation.set(-Math.PI / 2 + 0.18, 0.12, 0.42);
 
-    // Explosive 3D golden broth droplets & flying curly noodles!
     if (impactT > 0.02 && impactT < 1.35) {
       splashGroup.visible = true;
       const dt = impactT;
@@ -969,8 +1078,7 @@ function updateSceneAtTime(t) {
           sp.vz * dt
         );
         sp.mesh.rotation.set(sp.rx * dt, sp.ry * dt, 0);
-        const sc = clamp(1.15 - dt * 0.7, 0.05, 1.20);
-        sp.mesh.scale.setScalar(sc);
+        sp.mesh.scale.setScalar(clamp(1.15 - dt * 0.7, 0.05, 1.20));
       }
     }
 
@@ -982,16 +1090,15 @@ function updateSceneAtTime(t) {
         lerp(-1.00, -1.055, leapP)
       );
       const lookSplash = new THREE.Vector3(-0.20, 0.78, -0.80);
-      const lookUpWall = new THREE.Vector3(CLIMB_X, 1.84, -1.11);
+      const lookUpWall = new THREE.Vector3(CLIMB_X, 1.90, -1.11);
       const camLook = new THREE.Vector3().lerpVectors(lookSplash, lookUpWall, leapP);
       const upVec = new THREE.Vector3(0, 1, 0).lerp(new THREE.Vector3(0, 0, 1), leapP).normalize();
       applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: lerp(70, 76, leapP), up: upVec });
       applyMicroShake(camera, t, 0.011 * (1 - leapP * 0.4), 26, 3);
       updateCockroachPovRig(povRig, { visible: true, t, antennaStiff: 1.0, showLegs: leapP > 0.4, legSpeed: 30, wingSpread: 0 });
     } else {
-      // True 90° vertical wall sprint straight up grouted ceramic wall at CLIMB_X (zero faucet obstruction!)
       const climbP = invLerp(15.65, 20.82, t);
-      const yPos = lerp(0.96, 1.54, easeInOutCubic(climbP));
+      const yPos = lerp(0.96, 1.56, easeInOutCubic(climbP));
       const wobbleX = Math.sin(t * 14) * 0.012;
       const camPos = new THREE.Vector3(CLIMB_X + wobbleX, yPos, -1.045);
       const camLook = new THREE.Vector3(CLIMB_X + wobbleX * 0.4, yPos + 0.46, -1.135);
@@ -1019,7 +1126,7 @@ function updateSceneAtTime(t) {
   }
 
   /* =========================================================================
-   * SHOT 04 (20.82–26.96s) — True FPV: Handspan Below Gap -> Oil Slip -> Whip-Tilt to Rising Sandal
+   * SHOT 04 (20.82–26.96s) — Fix #3: Slim Dish-Rack Gap at Top Edge + Glossy Oil Center Frame!
    * ========================================================================= */
   else if (t < 26.96) {
     _lastAuditState = { shot: 'S04', propMode: 'sandal_rising', checkFaceGoldenZone: false, expectBlack: false };
@@ -1029,41 +1136,43 @@ function updateSceneAtTime(t) {
     masDimas.root.position.set(0.32, 0, -0.30);
     masDimas.root.rotation.set(0, Math.atan2(CLIMB_X - 0.32, -1.05 - (-0.30)), 0);
     setMasDimasExpression(masDimas, 'angry', false);
-    // Swing right arm inward & UP straight toward camera so bright green sandal fills upper-right foreground!
     setMasDimasPose(masDimas, {
       torsoX: lerp(0.10, -0.06, chaseP),
       headX: -0.32,
       rShoulderX: lerp(-1.10, -1.78, chaseP),
       rShoulderZ: lerp(0.10, -0.28, chaseP),
       rElbowX: lerp(-0.55, -0.25, chaseP),
+      rGrip: 0.95,
       lShoulderX: -0.5,
       lElbowX: -0.7,
     });
     attachSandalToRightHand(0.55, -0.25, 0.15);
 
     if (t < 22.65) {
+      // Fix #3: Keep slim natural shadow crevice right at TOP EDGE while white tiles + golden oil fill center!
       const appr = easeOutCubic(invLerp(20.82, 22.65, t));
-      const yPos = lerp(1.56, 1.69, appr);
-      const camPos = new THREE.Vector3(CLIMB_X, yPos, -1.045);
-      const camLook = new THREE.Vector3(CLIMB_X, 1.86, -1.12);
+      const yPos = lerp(1.52, 1.66, appr);
+      const camPos = new THREE.Vector3(CLIMB_X, yPos, -1.02);
+      const camLook = new THREE.Vector3(CLIMB_X, yPos + 0.24, -1.142);
       applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: 74, up: new THREE.Vector3(0, 0, 1) });
       applyMicroShake(camera, t, 0.004, 18, 5);
       updateCockroachPovRig(povRig, { visible: true, t, antennaStiff: 0.7, showLegs: true, legSpeed: 22, wingSpread: 0 });
     } else if (t < 25.35) {
+      // Glossy yellow cooking oil splatter & white grouted ceramic tiles fill center of screen while slipping!
       const slipP = invLerp(22.65, 25.35, t);
-      const slideY = lerp(1.66, 1.32, easeInCubic(slipP));
+      const slideY = lerp(1.66, 1.38, easeInCubic(slipP));
       const slideX = CLIMB_X + Math.sin(slipP * Math.PI * 3.2) * 0.055;
-      const camPos = new THREE.Vector3(slideX, slideY, -1.025);
-      const camLook = new THREE.Vector3(CLIMB_X, slideY + 0.18, -1.142);
+      const camPos = new THREE.Vector3(slideX, slideY, -0.99);
+      const camLook = new THREE.Vector3(CLIMB_X, slideY + 0.16, -1.142);
       applyCameraPreset(camera, 'insect_ground', camPos, camLook, { fov: 76, up: new THREE.Vector3(0, 0, 1) });
-      applyDutchTilt(camera, Math.sin(slipP * Math.PI * 2.4) * 0.44 - slipP * 0.24);
+      applyDutchTilt(camera, Math.sin(slipP * Math.PI * 2.4) * 0.40 - slipP * 0.22);
       applyMicroShake(camera, t, 0.011, 24, 6);
       updateCockroachPovRig(povRig, { visible: true, t, antennaStiff: 1.0, showLegs: true, legFlail: 1.0, wingSpread: 0 });
     } else {
       const whipP = invLerp(25.35, 26.55, t);
-      const camPos = new THREE.Vector3(CLIMB_X, 1.34, -1.01);
-      const fromUp = new THREE.Vector3(CLIMB_X, 1.72, -1.11);
-      const toDown = new THREE.Vector3(0.32, 1.24, -0.34);
+      const camPos = new THREE.Vector3(CLIMB_X, 1.38, -1.00);
+      const fromUp = new THREE.Vector3(CLIMB_X, 1.72, -1.12);
+      const toDown = new THREE.Vector3(0.32, 1.26, -0.34);
       camera.fov = 74;
       camera.near = 0.012;
       camera.updateProjectionMatrix();
@@ -1102,9 +1211,11 @@ function updateSceneAtTime(t) {
       rShoulderX: lerp(-1.82, -1.55, dimasStep),
       rShoulderZ: lerp(-0.22, 0.45, dimasStep),
       rElbowX: lerp(-0.28, -0.85, dimasStep),
+      rGrip: 0.95,
       lShoulderX: lerp(-0.55, -1.25, dimasStep),
       lShoulderZ: lerp(-0.22, -0.55, dimasStep),
       lElbowX: -0.9,
+      lGrip: 0.10,
     });
 
     if (t < 31.45) {
@@ -1148,7 +1259,7 @@ function updateSceneAtTime(t) {
   }
 
   /* =========================================================================
-   * SHOT 06 (35.40–41.28s) — Bird's-Eye Nosedive -> Barefoot Mas Dimas TERROR -> Hard Cut to Black
+   * SHOT 06 (35.40–41.28s) — Fix #4: Screaming TERROR + Dropping SandalIjo + Raised 5-Finger Hands
    * ========================================================================= */
   else {
     const isHardBlack = t >= 41.15;
@@ -1166,51 +1277,51 @@ function updateSceneAtTime(t) {
     masDimas.root.rotation.set(0, 0.0, 0);
     setMasDimasExpression(masDimas, 'terror', false);
 
-    // Defensive bent-elbow raised hands framing both sides of his terrified head!
-    const handsUp = easeOutBack(invLerp(37.20, 38.60, t));
+    // Wide-splayed terrified 5-finger hands flying up reflexively near head & shoulders!
+    const handsUp = easeOutBack(invLerp(37.20, 38.45, t));
     const panicJitter = Math.sin(t * 28) * 0.03 * smoothstep(37.0, 40.5, t);
 
     setMasDimasPose(masDimas, {
       torsoX: lerp(-0.14, -0.18, easeOutCubic(diveP)),
-      headX: lerp(-0.62, -0.50, easeOutCubic(diveP)) + panicJitter,
+      headX: lerp(-0.60, -0.48, easeOutCubic(diveP)) + panicJitter,
       headZ: Math.sin(t * 24) * 0.035,
-      // Bent elbows bringing both palms visibly up near shoulders/head defensively!
-      lShoulderX: lerp(-0.75, -1.65, handsUp),
-      lShoulderZ: lerp(-0.24, -0.42, handsUp),
-      lElbowX: lerp(-0.75, -1.78, handsUp),
-      rShoulderX: lerp(-1.10, -1.68, handsUp),
-      rShoulderZ: lerp(0.24, 0.42, handsUp),
-      rElbowX: lerp(-0.60, -1.78, handsUp),
+      // Both arms bent sharply up so wide-splayed 5-finger palms clearly frame his panicked head!
+      lShoulderX: lerp(-0.75, -1.52, handsUp),
+      lShoulderZ: lerp(-0.22, -0.32, handsUp),
+      lElbowX: lerp(-0.75, -1.85, handsUp),
+      lGrip: 0.0, // wide-open terrified fingers!
+      rShoulderX: lerp(-1.10, -1.58, handsUp),
+      rShoulderZ: lerp(0.22, 0.34, handsUp),
+      rElbowX: lerp(-0.60, -1.85, handsUp),
+      rGrip: t < 37.65 ? 0.90 : 0.0, // fingers release green sandal in pure panic!
       lHipZ: -0.10,
       rHipZ: 0.10,
     });
 
-    // Bright green flip-flop slips cleanly out of right hand & tumbles visibly in mid-air inside the frame!
+    // Bright green SandalIjo visibly slips right out of his raised right hand & tumbles clearly inside #17 frame!
     if (t < 37.65) {
-      attachSandalToRightHand(0.2, 0.0, 0.0);
+      attachSandalToRightHand(0.25, -0.25, 0.15);
     } else {
       scene.add(sandalHero);
       const dropDt = t - 37.65;
-      const startX = 0.46;
-      const startY = 1.38;
-      const startZ = 0.36;
-      const curY = Math.max(0.02, startY - 1.25 * dropDt * dropDt);
-      sandalHero.position.set(startX - dropDt * 0.02, curY, startZ + dropDt * 0.04);
+      // Drops right in front-right of his torso/chest so it is 100% unmistakably falling mid-air at #17 (t=38.45s)!
+      const startX = 0.44;
+      const startY = 1.48;
+      const startZ = 0.46;
+      const curY = Math.max(0.02, startY - 0.72 * dropDt * dropDt);
+      sandalHero.position.set(startX - dropDt * 0.05, curY, startZ + dropDt * 0.02);
       if (curY > 0.025) {
-        sandalHero.rotation.set(-0.35 + dropDt * 4.2, dropDt * 2.5, 0.55 + dropDt * 3.2);
+        sandalHero.rotation.set(-0.85 + dropDt * 2.8, dropDt * 2.0, 0.45 + dropDt * 2.4);
       } else {
         sandalHero.rotation.set(-Math.PI / 2, 0, 0.65);
       }
     }
 
-    // Steep bird's-eye nosedive calibrated mathematically so Mas Dimas's terrified face sits squarely
-    // at y ≈ 520–640px (dead center of Golden Hero Zone 260..1250px, hair 100% unclipped inside frame!),
-    // leaving massive clearance above the bottom subtitle box ("MAAF YA, BANG." at MarginV=380 -> y=1460..1540px)!
     const diveEase = easeInOutCubic(diveP);
     const camPos = new THREE.Vector3(
       0.28,
-      lerp(2.28, 1.88, diveEase),
-      lerp(0.68, 0.84, diveEase)
+      lerp(2.28, 1.90, diveEase),
+      lerp(0.68, 0.86, diveEase)
     );
     const camLook = new THREE.Vector3(
       0.28,
@@ -1226,7 +1337,7 @@ function updateSceneAtTime(t) {
       t,
       antennaStiff: 1.0,
       showLegs: false,
-      wingSpread: lerp(1.0, 0.65, diveEase),
+      wingSpread: lerp(1.0, 0.62, diveEase),
       wingBuzzFreq: 72,
     });
 
@@ -1260,7 +1371,7 @@ window.auditFrame = function auditFrame(t) {
 
   const facePos = new THREE.Vector3();
   masDimas.faceCenterAnchor.getWorldPosition(facePos);
-  const chinPos = facePos.clone().add(new THREE.Vector3(0, -0.14, 0));
+  const chinPos = facePos.clone().add(new THREE.Vector3(0, -0.15, 0));
   const faceScreen = worldToScreen(facePos, camera, 1080, 1920);
   const chinScreen = worldToScreen(chinPos, camera, 1080, 1920);
 

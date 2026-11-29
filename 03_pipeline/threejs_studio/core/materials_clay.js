@@ -1,8 +1,13 @@
 /**
  * core/materials_clay.js
- * Procedural Tactile Matte Clay / Stylized Toy 3D material & CanvasTexture generator.
- * Adheres strictly to Three.js r186 API (SRGBColorSpace for color maps, NoColorSpace for data/normal maps)
- * and incorporates heightToNormal procedural tangent-space normal generation.
+ * Procedural Tactile Matte Clay / Stylized Toy 3D material & CanvasTexture generator (Three.js r186).
+ * Includes:
+ *   - Procedural clay micro-grain & plaster wall textures with baked corner AO depth
+ *   - Grouted ceramic tiles & glossy golden cooking oil splatter
+ *   - Exact reference-matched SandalIjo green concentric footbed & strap rib textures
+ *   - Seamless continuous lofted Mas Dimas brick-red "JADI APA" shirt texture
+ *   - High-contrast expressive Mas Dimas face swapper (calm, shock, angry, unmistakable screaming TERROR)
+ *   - Soft curved translucent cyan wind ribbon texture & veined amber cockroach wings
  */
 import * as THREE from 'three';
 import { mulberry32, clamp } from './camera_presets.js';
@@ -17,13 +22,8 @@ function makeCanvas(w, h) {
 export function canvasToTexture(canvas, { srgb = true, repeatX = 1, repeatY = 1, wrap = true } = {}) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  if (wrap) {
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-  } else {
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-  }
+  tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.anisotropy = 8;
   tex.generateMipmaps = true;
@@ -76,20 +76,19 @@ export function getClayNormalMap(repeat = 4) {
     const N = 256;
     const rand = mulberry32(4041);
     const H = new Float32Array(N * N);
-    // Low-frequency organic clay thumb-smooth undulations + fine micro-pore grain
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const u = (x / N) * Math.PI * 2;
         const v = (y / N) * Math.PI * 2;
         const swell =
           Math.sin(u * 2 + Math.cos(v * 3)) * 0.25 +
-          Math.cos(v * 4 - Math.sin(u * 2)) * 0.2 +
-          Math.sin((u + v) * 6) * 0.1;
-        const grain = (rand() - 0.5) * 0.18;
-        H[y * N + x] = 0.5 + swell * 0.3 + grain;
+          Math.cos(v * 4 - Math.sin(u * 2)) * 0.20 +
+          Math.sin((u + v) * 6) * 0.12;
+        const grain = (rand() - 0.5) * 0.16;
+        H[y * N + x] = 0.5 + swell * 0.28 + grain;
       }
     }
-    _cachedClayNormal = heightToNormalTexture(H, N, N, 1.35, repeat, repeat);
+    _cachedClayNormal = heightToNormalTexture(H, N, N, 1.45, repeat, repeat);
   }
   const clone = _cachedClayNormal.clone();
   clone.repeat.set(repeat, repeat);
@@ -98,7 +97,7 @@ export function getClayNormalMap(repeat = 4) {
 }
 
 export function makeClayMaterial(color, opts = {}) {
-  const mat = new THREE.MeshStandardMaterial({
+  return new THREE.MeshStandardMaterial({
     color,
     roughness: opts.roughness ?? 0.65,
     metalness: opts.metalness ?? 0.0,
@@ -106,15 +105,88 @@ export function makeClayMaterial(color, opts = {}) {
     normalScale: new THREE.Vector2(opts.normalScale ?? 0.18, opts.normalScale ?? 0.18),
     ...opts.extra,
   });
-  return mat;
+}
+
+/* ======================== TEXTURED KOSAN PLASTER WALL (ANTI-FLAT WALLS!) ======================== */
+
+export function createPlasterWallMaterial({
+  baseTop = '#D7CFC0',
+  baseMid = '#E3DCCD',
+  baseBot = '#C5BBA8',
+  repeatX = 1,
+  repeatY = 1,
+} = {}) {
+  const S = 512;
+  const cv = makeCanvas(S, S);
+  const ctx = cv.getContext('2d');
+  const rand = mulberry32(7319);
+  const H = new Float32Array(S * S);
+
+  // Vertical warm kosan plaster tone + baked subtle top/bottom corner ambient occlusion!
+  const grad = ctx.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0.0, '#ACA496');   // subtle ceiling cornice AO
+  grad.addColorStop(0.10, baseTop);
+  grad.addColorStop(0.55, baseMid);
+  grad.addColorStop(0.90, baseBot);
+  grad.addColorStop(1.0, '#9B9181');   // subtle baseboard floor AO
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, S, S);
+
+  // Subtle side-corner AO vignette so room corners feel dimensional and sculptural
+  const sideGradL = ctx.createLinearGradient(0, 0, S * 0.14, 0);
+  sideGradL.addColorStop(0, 'rgba(62, 54, 44, 0.26)');
+  sideGradL.addColorStop(1, 'rgba(62, 54, 44, 0.0)');
+  ctx.fillStyle = sideGradL;
+  ctx.fillRect(0, 0, S, S);
+
+  const sideGradR = ctx.createLinearGradient(S, 0, S * 0.86, 0);
+  sideGradR.addColorStop(0, 'rgba(62, 54, 44, 0.26)');
+  sideGradR.addColorStop(1, 'rgba(62, 54, 44, 0.0)');
+  ctx.fillStyle = sideGradR;
+  ctx.fillRect(0, 0, S, S);
+
+  // Hand-troweled matte plaster mottling & clay warmth
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * S;
+    const y = rand() * S;
+    const r = 14 + rand() * 54;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    const warm = rand() > 0.5;
+    g.addColorStop(0, warm ? 'rgba(255,248,234,0.065)' : 'rgba(110,98,82,0.055)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Fine plaster trowel bump height field
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x / S) * Math.PI * 2;
+      const v = (y / S) * Math.PI * 2;
+      const wave =
+        Math.sin(u * 5 + Math.cos(v * 4)) * 0.25 +
+        Math.cos(v * 7 - Math.sin(u * 6)) * 0.22;
+      H[y * S + x] = 0.5 + wave * 0.25 + (rand() - 0.5) * 0.22;
+    }
+  }
+
+  return new THREE.MeshStandardMaterial({
+    map: canvasToTexture(cv, { srgb: true, repeatX, repeatY, wrap: false }),
+    normalMap: heightToNormalTexture(H, S, S, 2.2, 2, 2),
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    roughness: 0.78,
+    metalness: 0.0,
+  });
 }
 
 /* ======================== CERAMIC TILES (BACKSPLASH, COUNTER, FLOOR) ======================== */
 
 export function createCeramicTileMaterials({
   tileColor = '#F0EFEA',
-  tileAltColor = '#E7E6E0',
-  groutColor = '#8E96A0',
+  tileAltColor = '#E4E5DF',
+  groutColor = '#6A7480',
   tilesX = 4,
   tilesY = 4,
   repeatX = 3,
@@ -132,7 +204,7 @@ export function createCeramicTileMaterials({
 
   const tw = S / tilesX;
   const th = S / tilesY;
-  const groutW = Math.max(4, Math.round(S * 0.012));
+  const groutW = Math.max(5, Math.round(S * 0.014));
 
   for (let ty = 0; ty < tilesY; ty++) {
     for (let tx = 0; tx < tilesX; tx++) {
@@ -150,13 +222,12 @@ export function createCeramicTileMaterials({
       ctx.roundRect(x0, y0, w, h, 4);
       ctx.fill();
 
-      // Subtle ceramic glaze speckle & inner edge highlight
       ctx.strokeStyle = 'rgba(255,255,255,0.45)';
       ctx.lineWidth = 2;
       ctx.strokeRect(x0 + 2, y0 + 2, w - 4, h - 4);
 
-      for (let s = 0; s < 18; s++) {
-        ctx.fillStyle = `rgba(120,128,136,${0.03 + rand() * 0.04})`;
+      for (let s = 0; s < 16; s++) {
+        ctx.fillStyle = `rgba(110,118,128,${0.03 + rand() * 0.04})`;
         ctx.beginPath();
         ctx.arc(x0 + rand() * w, y0 + rand() * h, 1 + rand() * 2.5, 0, Math.PI * 2);
         ctx.fill();
@@ -164,26 +235,20 @@ export function createCeramicTileMaterials({
     }
   }
 
-  // Height map for beveled ceramic tiles & recessed grout
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const lx = (x % tw) / tw;
       const ly = (y % th) / th;
-      const edgeX = Math.min(lx, 1 - lx);
-      const edgeY = Math.min(ly, 1 - ly);
-      const e = Math.min(edgeX, edgeY);
-      const bevel = clamp((e - 0.025) / 0.05, 0, 1);
-      H[y * S + x] = 0.15 + bevel * 0.85;
+      const e = Math.min(Math.min(lx, 1 - lx), Math.min(ly, 1 - ly));
+      const bevel = clamp((e - 0.028) / 0.055, 0, 1);
+      H[y * S + x] = 0.12 + bevel * 0.88;
     }
   }
 
-  const map = canvasToTexture(cv, { srgb: true, repeatX, repeatY });
-  const normalMap = heightToNormalTexture(H, S, S, 3.2, repeatX, repeatY);
-
   return new THREE.MeshStandardMaterial({
-    map,
-    normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    map: canvasToTexture(cv, { srgb: true, repeatX, repeatY }),
+    normalMap: heightToNormalTexture(H, S, S, 3.6, repeatX, repeatY),
+    normalScale: new THREE.Vector2(0.58, 0.58),
     roughness,
     metalness: 0.03,
   });
@@ -204,18 +269,16 @@ export function createOilPatchMaterial() {
   actx.fillRect(0, 0, S, S);
 
   const blobs = [
-    { x: 256, y: 215, rx: 145, ry: 105, a: 0.92 },
-    { x: 180, y: 260, rx: 95, ry: 72, a: 0.88 },
-    { x: 335, y: 245, rx: 90, ry: 68, a: 0.86 },
-    { x: 265, y: 310, rx: 75, ry: 85, a: 0.85 },
-    { x: 220, y: 380, rx: 28, ry: 65, a: 0.82 }, // oil drip
-    { x: 305, y: 395, rx: 22, ry: 72, a: 0.8 },  // oil drip
-    { x: 145, y: 180, rx: 40, ry: 32, a: 0.78 },
-    { x: 375, y: 170, rx: 36, ry: 28, a: 0.78 },
+    { x: 256, y: 215, rx: 148, ry: 108, a: 0.94 },
+    { x: 178, y: 262, rx: 98, ry: 74, a: 0.90 },
+    { x: 336, y: 245, rx: 92, ry: 70, a: 0.88 },
+    { x: 265, y: 315, rx: 78, ry: 88, a: 0.88 },
+    { x: 218, y: 386, rx: 28, ry: 68, a: 0.84 },
+    { x: 306, y: 400, rx: 24, ry: 74, a: 0.82 },
+    { x: 145, y: 178, rx: 42, ry: 34, a: 0.80 },
+    { x: 375, y: 168, rx: 38, ry: 30, a: 0.80 },
   ];
-
-  // Add smaller oil splatter droplets
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 30; i++) {
     const ang = rand() * Math.PI * 2;
     const rad = 110 + rand() * 115;
     blobs.push({
@@ -223,25 +286,24 @@ export function createOilPatchMaterial() {
       y: 235 + Math.sin(ang) * rad * 0.9,
       rx: 7 + rand() * 16,
       ry: 8 + rand() * 20,
-      a: 0.72 + rand() * 0.2,
+      a: 0.74 + rand() * 0.2,
     });
   }
 
   for (const b of blobs) {
     const grad = ctx.createRadialGradient(b.x - b.rx * 0.2, b.y - b.ry * 0.2, 4, b.x, b.y, Math.max(b.rx, b.ry));
-    grad.addColorStop(0, '#FFE474');
-    grad.addColorStop(0.55, '#F2B41C');
-    grad.addColorStop(0.9, '#D88D0E');
-    grad.addColorStop(1, 'rgba(216,141,14,0)');
+    grad.addColorStop(0, '#FFE46B');
+    grad.addColorStop(0.55, '#F0AC14');
+    grad.addColorStop(0.9, '#CC7E08');
+    grad.addColorStop(1, 'rgba(204,126,8,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Specular wet sheen highlight baked lightly for extra readability at low-res
-    ctx.fillStyle = 'rgba(255,253,230,0.42)';
+    ctx.fillStyle = 'rgba(255,253,230,0.48)';
     ctx.beginPath();
-    ctx.ellipse(b.x - b.rx * 0.25, b.y - b.ry * 0.28, b.rx * 0.34, b.ry * 0.22, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(b.x - b.rx * 0.24, b.y - b.ry * 0.26, b.rx * 0.34, b.ry * 0.22, -0.35, 0, Math.PI * 2);
     ctx.fill();
 
     const agrad = actx.createRadialGradient(b.x, b.y, 4, b.x, b.y, Math.max(b.rx, b.ry));
@@ -255,14 +317,11 @@ export function createOilPatchMaterial() {
     actx.fill();
   }
 
-  const map = canvasToTexture(cv, { srgb: true, wrap: false });
-  const alphaMap = canvasToTexture(alphaCv, { srgb: false, wrap: false });
-
   return new THREE.MeshPhysicalMaterial({
-    map,
-    alphaMap,
+    map: canvasToTexture(cv, { srgb: true, wrap: false }),
+    alphaMap: canvasToTexture(alphaCv, { srgb: false, wrap: false }),
     transparent: true,
-    roughness: 0.06,
+    roughness: 0.05,
     metalness: 0.02,
     clearcoat: 1.0,
     clearcoatRoughness: 0.04,
@@ -270,6 +329,83 @@ export function createOilPatchMaterial() {
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
+  });
+}
+
+/* ======================== SANDAL IJO FOOTBED (GREEN CONCENTRIC RUBBER GROOVES) ======================== */
+
+export function createSandalGreenFootbedMaterial() {
+  const S = 512;
+  const cv = makeCanvas(S, S);
+  const ctx = cv.getContext('2d');
+  const H = new Float32Array(S * S);
+
+  // Rich polymer-clay Swallow green matching reference photo (#2B8E5B)
+  ctx.fillStyle = '#2B8E5B';
+  ctx.fillRect(0, 0, S, S);
+
+  // Subtle concentric grip rings & horizontal micro-grooves like reference photo
+  const cx = S * 0.5;
+  const cy = S * 0.5;
+  for (let r = 14; r < S * 0.72; r += 11) {
+    ctx.strokeStyle = 'rgba(18, 72, 44, 0.34)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 0.65, r, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(105, 198, 146, 0.20)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 0.65 + 2, r + 2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = (x - cx) / 0.65;
+      const dy = y - cy;
+      const d = Math.hypot(dx, dy);
+      const ring = Math.sin(d * 0.57) * 0.5 + 0.5;
+      H[y * S + x] = 0.3 + ring * 0.7;
+    }
+  }
+
+  return new THREE.MeshStandardMaterial({
+    map: canvasToTexture(cv, { srgb: true, wrap: false }),
+    normalMap: heightToNormalTexture(H, S, S, 2.2, 1, 1),
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.62,
+    metalness: 0.0,
+  });
+}
+
+export function createSandalGreenStrapMaterial() {
+  const S = 256;
+  const cv = makeCanvas(S, S);
+  const ctx = cv.getContext('2d');
+  const H = new Float32Array(S * S);
+
+  ctx.fillStyle = '#288554';
+  ctx.fillRect(0, 0, S, S);
+  // Subtle molded rubber side ribs matching reference flip-flop strap
+  for (let x = 0; x < S; x += 8) {
+    ctx.fillStyle = 'rgba(16, 62, 38, 0.28)';
+    ctx.fillRect(x, 0, 3, S);
+    ctx.fillStyle = 'rgba(110, 200, 150, 0.16)';
+    ctx.fillRect(x + 3, 0, 2, S);
+  }
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      H[y * S + x] = 0.5 + 0.45 * Math.sin((x / 8) * Math.PI * 2);
+    }
+  }
+  return new THREE.MeshStandardMaterial({
+    map: canvasToTexture(cv, { srgb: true, repeatX: 4, repeatY: 1 }),
+    normalMap: heightToNormalTexture(H, S, S, 1.8, 4, 1),
+    normalScale: new THREE.Vector2(0.28, 0.28),
+    roughness: 0.56,
+    metalness: 0.0,
   });
 }
 
@@ -288,15 +424,12 @@ export function createNoodleBrothMaterial() {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, S, S);
 
-  // Floating chili oil droplets & scallion flecks
   for (let i = 0; i < 45; i++) {
     const a = rand() * Math.PI * 2;
     const r = rand() * 210;
-    const x = 256 + Math.cos(a) * r;
-    const y = 256 + Math.sin(a) * r;
     ctx.fillStyle = rand() > 0.35 ? 'rgba(235,98,22,0.72)' : 'rgba(255,235,145,0.65)';
     ctx.beginPath();
-    ctx.arc(x, y, 4 + rand() * 14, 0, Math.PI * 2);
+    ctx.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 4 + rand() * 14, 0, Math.PI * 2);
     ctx.fill();
   }
   for (let i = 0; i < 24; i++) {
@@ -330,18 +463,15 @@ export function createWallClockTexture() {
   const cx = 256;
   const cy = 256;
 
-  // Clean cream-white clock dial
   ctx.fillStyle = '#FAF8F2';
   ctx.fillRect(0, 0, S, S);
 
-  // Subtle rim ring
   ctx.strokeStyle = '#D5D0C6';
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(cx, cy, 240, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Minute ticks
   for (let i = 0; i < 60; i++) {
     const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
     const isHour = i % 5 === 0;
@@ -355,18 +485,15 @@ export function createWallClockTexture() {
     ctx.stroke();
   }
 
-  // Bold readable numbers 1..12
   ctx.fillStyle = '#181D26';
   ctx.font = 'bold 46px "DejaVu Sans", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let h = 1; h <= 12; h++) {
     const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
-    const r = 166;
-    ctx.fillText(String(h), cx + Math.cos(ang) * r, cy + Math.sin(ang) * r + 2);
+    ctx.fillText(String(h), cx + Math.cos(ang) * 166, cy + Math.sin(ang) * 166 + 2);
   }
 
-  // Digital sub-readout "02:00" for unmistakable clarity at 270x480
   ctx.fillStyle = '#222832';
   ctx.beginPath();
   ctx.roundRect(cx - 58, cy + 56, 116, 40, 8);
@@ -375,7 +502,6 @@ export function createWallClockTexture() {
   ctx.font = 'bold 28px monospace';
   ctx.fillText('02:00', cx, cy + 77);
 
-  // Minute hand pointing straight up to 12 (02:00)
   ctx.save();
   ctx.translate(cx, cy);
   ctx.strokeStyle = '#181D26';
@@ -386,7 +512,6 @@ export function createWallClockTexture() {
   ctx.lineTo(0, -158);
   ctx.stroke();
 
-  // Hour hand pointing directly at 2 (60 deg clockwise from 12)
   ctx.rotate((2 / 12) * Math.PI * 2);
   ctx.lineWidth = 18;
   ctx.beginPath();
@@ -395,7 +520,6 @@ export function createWallClockTexture() {
   ctx.stroke();
   ctx.restore();
 
-  // Red center cap
   ctx.fillStyle = '#D93B3B';
   ctx.beginPath();
   ctx.arc(cx, cy, 14, 0, Math.PI * 2);
@@ -404,157 +528,195 @@ export function createWallClockTexture() {
   return canvasToTexture(cv, { srgb: true, wrap: false });
 }
 
-/* ======================== MAS DIMAS "JADI APA" T-SHIRT ======================== */
+/* ======================== MAS DIMAS SEAMLESS CONTINUOUS T-SHIRT ("JADI APA") ======================== */
 
+/**
+ * Full-wrap UV texture for Mas Dimas's continuous sculpted lofted torso mesh!
+ * u = 0.5 corresponds cleanly to front +Z chest center; v = 0 bottom hem, v = 1 collar.
+ * Eliminates ALL separate chest-patch seams completely!
+ */
 export function createMasDimasShirtTexture() {
-  const W = 1024;
+  const W = 2048;
   const H = 1024;
   const cv = makeCanvas(W, H);
   const ctx = cv.getContext('2d');
 
-  // Pure uniform Crimson / Brick-Red base (#A62C2B) so chest patch blends 100% seamlessly into torso!
+  // Rich brick-red / crimson matte clay matching Mas Dimas 4-view reference (#A62C2B)
   ctx.fillStyle = '#A62C2B';
   ctx.fillRect(0, 0, W, H);
 
-  // Front chest graphic centered cleanly at u = 0.5 (front +Z of torso decal/panel)
-  const cx = W * 0.5;
-  const cy = H * 0.44;
+  // Subtle natural matte-clay cotton shading & gentle fabric hem folds (matching 4-view!)
+  const foldGrad = ctx.createLinearGradient(0, H * 0.72, 0, H);
+  foldGrad.addColorStop(0, 'rgba(65, 14, 14, 0.0)');
+  foldGrad.addColorStop(0.75, 'rgba(65, 14, 14, 0.14)');
+  foldGrad.addColorStop(1, 'rgba(52, 10, 10, 0.24)');
+  ctx.fillStyle = foldGrad;
+  ctx.fillRect(0, H * 0.72, W, H * 0.28);
 
-  // Bold white "JADI APA"
+  // Subtle horizontal hem stitch crease near bottom
+  ctx.strokeStyle = 'rgba(72, 16, 16, 0.35)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.945);
+  ctx.lineTo(W, H * 0.945);
+  ctx.stroke();
+
+  // Front chest graphic centered cleanly at u = 0.5 (x = 1024), upper-chest (y = 335)
+  const cx = W * 0.5;
+  const cy = H * 0.33;
+
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '900 138px "DejaVu Sans", Arial Black, sans-serif';
+  ctx.font = '900 106px "DejaVu Sans", Arial Black, sans-serif';
 
-  // Crisp subtle drop shadow for maximum punch on mobile
-  ctx.fillStyle = 'rgba(58, 8, 8, 0.55)';
-  ctx.fillText('JADI APA', cx + 5, cy + 6);
+  ctx.fillStyle = 'rgba(55, 8, 8, 0.45)';
+  ctx.fillText('JADI APA', cx + 4, cy + 4);
 
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FBF9F5';
   ctx.fillText('JADI APA', cx, cy);
 
-  // Iconic vibrant yellow accent stripe underneath "JADI APA"
-  ctx.fillStyle = '#F7C924';
+  // Sleek crisp golden-yellow stripe directly beneath "JADI APA" (matching reference!)
+  ctx.fillStyle = '#F5C62E';
   ctx.beginPath();
-  ctx.roundRect(cx - 345, cy + 88, 690, 38, 14);
+  ctx.roundRect(cx - 262, cy + 68, 524, 24, 10);
   ctx.fill();
-
-  // Thin crisp highlight line on stripe
-  ctx.fillStyle = '#FFF2A6';
-  ctx.fillRect(cx - 325, cy + 94, 650, 8);
   ctx.restore();
 
-  return canvasToTexture(cv, { srgb: true, wrap: false });
+  return canvasToTexture(cv, { srgb: true, wrap: true });
 }
 
-/* ======================== MAS DIMAS EXPRESSION SWAPPER ======================== */
+/* ======================== MAS DIMAS EXPRESSION SWAPPER (FIXED TERROR!) ======================== */
 
 /**
- * Generates crisp matte-clay face CanvasTextures for:
- * 'calm', 'shock', 'angry', 'terror' (+ blinking variants).
- * Uses uniform '#E3A67B' perimeter matching skinMat so the curved face plate has ZERO visible UV edge seams.
+ * Generates crisp matte-clay face CanvasTextures mapped cleanly onto the sculpted head UV.
+ * Expressions: 'calm', 'shock', 'angry', 'terror' (+ blinking variants).
+ * 'terror' is explicitly engineered to look UNMISTAKABLY TERRIFIED & SCREAMING (NEVER smiling!).
  */
 function paintMasDimasFace(expr = 'calm', blink = false) {
   const S = 1024;
   const cv = makeCanvas(S, S);
   const ctx = cv.getContext('2d');
 
-  // Exact uniform base skin color matching skinMat ('#E3A67B') -> zero border seam!
-  ctx.fillStyle = '#E3A67B';
+  // Exact warm Southeast Asian polymer-clay skin matching Mas Dimas 4-view reference (#D89668)
+  ctx.fillStyle = '#D89668';
   ctx.fillRect(0, 0, S, S);
 
-  // Subtle central warm highlight kept strictly inside inner face area (fades to 0 before edges)
-  const innerGrad = ctx.createRadialGradient(512, 490, 40, 512, 490, 350);
-  innerGrad.addColorStop(0, 'rgba(255, 224, 198, 0.20)');
-  innerGrad.addColorStop(1, 'rgba(255, 224, 198, 0.0)');
-  ctx.fillStyle = innerGrad;
-  ctx.fillRect(0, 0, S, S);
-
-  // Soft warm clay cheek blush
+  // Soft cheek warmth strictly inside inner face zone (zero UV border seam)
   const drawCheek = (x, y, r, alpha) => {
     const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-    g.addColorStop(0, `rgba(224, 102, 82, ${alpha})`);
-    g.addColorStop(1, 'rgba(224, 102, 82, 0)');
+    g.addColorStop(0, `rgba(210, 92, 72, ${alpha})`);
+    g.addColorStop(1, 'rgba(210, 92, 72, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   };
-  drawCheek(295, 580, 92, expr === 'terror' ? 0.12 : 0.30);
-  drawCheek(729, 580, 92, expr === 'terror' ? 0.12 : 0.30);
+  drawCheek(295, 595, 92, expr === 'terror' ? 0.08 : 0.25);
+  drawCheek(729, 595, 92, expr === 'terror' ? 0.08 : 0.25);
 
-  // Pale terror forehead radial tint (fades cleanly before border)
+  // Pale bluish panic pallor across upper brow/temples on TERROR
   if (expr === 'terror') {
-    const tg = ctx.createRadialGradient(512, 270, 20, 512, 270, 260);
-    tg.addColorStop(0, 'rgba(115, 168, 228, 0.36)');
-    tg.addColorStop(1, 'rgba(115, 168, 228, 0)');
+    const tg = ctx.createRadialGradient(512, 290, 20, 512, 290, 300);
+    tg.addColorStop(0, 'rgba(110, 160, 224, 0.44)');
+    tg.addColorStop(1, 'rgba(110, 160, 224, 0)');
     ctx.fillStyle = tg;
     ctx.fillRect(0, 0, S, S);
   }
 
-  // Eye coordinates
-  const lx = 365;
-  const rx = 659;
-  const ey = 465;
+  const lx = 368;
+  const rx = 656;
+  const ey = 496;
 
-  // Draw eyes
   const drawEye = (x, y) => {
     if (blink && expr !== 'terror' && expr !== 'shock') {
-      ctx.strokeStyle = '#1E1A18';
+      ctx.strokeStyle = '#1E1815';
       ctx.lineWidth = 22;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(x, y + 10, 58, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.arc(x, y + 8, 56, Math.PI * 1.12, Math.PI * 1.88);
       ctx.stroke();
       return;
     }
 
-    const rX = expr === 'terror' ? 88 : expr === 'shock' ? 80 : expr === 'angry' ? 68 : 64;
-    const rY = expr === 'terror' ? 98 : expr === 'shock' ? 88 : expr === 'angry' ? 62 : 70;
+    const rX = expr === 'terror' ? 88 : expr === 'shock' ? 80 : expr === 'angry' ? 72 : 70;
+    const rY = expr === 'terror' ? 98 : expr === 'shock' ? 86 : expr === 'angry' ? 60 : 58;
 
-    // Subtle orbital clay shadow
-    ctx.fillStyle = 'rgba(120, 68, 42, 0.22)';
+    // Soft orbital clay shadow
+    ctx.fillStyle = expr === 'terror' ? 'rgba(92, 54, 48, 0.34)' : 'rgba(128, 74, 46, 0.22)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 8, rX + 10, rY + 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 8, rX + 12, rY + 12, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bright white sclera
+    // Bright sclera
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
     ctx.ellipse(x, y, rX, rY, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Outline
-    ctx.strokeStyle = '#2A1F1A';
-    ctx.lineWidth = 10;
+    // Crisp clay lash outline
+    ctx.strokeStyle = '#241914';
+    ctx.lineWidth = expr === 'terror' ? 11 : 9;
     ctx.stroke();
 
-    // Iris + Pupil (tiny shrunken pupils in terror/shock for instant cartoon panic!)
-    const pupilR = expr === 'terror' ? 22 : expr === 'shock' ? 28 : expr === 'angry' ? 38 : 40;
-    const lookY = expr === 'terror' ? -16 : expr === 'shock' ? 12 : 4;
-    ctx.fillStyle = '#231710';
-    ctx.beginPath();
-    ctx.arc(x, y + lookY, pupilR, 0, Math.PI * 2);
-    ctx.fill();
+    // Iris + Pupil: TINY pinpoint pupils in TERROR for instant comic horror!
+    if (expr === 'terror') {
+      // Faint panic ring around tiny pupil
+      ctx.strokeStyle = 'rgba(120, 130, 150, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x, y - 6, 32, 0, Math.PI * 2);
+      ctx.stroke();
 
-    // Crisp glossy eye specular catchlights
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(x - pupilR * 0.38, y + lookY - pupilR * 0.38, Math.max(8, pupilR * 0.32), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x + pupilR * 0.35, y + lookY + pupilR * 0.25, Math.max(4, pupilR * 0.16), 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = '#141010';
+      ctx.beginPath();
+      ctx.arc(x, y - 6, 17, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Angry upper eyelid cut
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x - 6, y - 12, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lower eyelid panic stress bags
+      ctx.strokeStyle = 'rgba(105, 58, 46, 0.65)';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(x, y + 18, rX * 0.85, Math.PI * 0.18, Math.PI * 0.82);
+      ctx.stroke();
+    } else {
+      const irisR = expr === 'shock' ? 28 : 37;
+      const pupilR = expr === 'shock' ? 17 : 21;
+      const lookY = expr === 'shock' ? 8 : 2;
+      ctx.fillStyle = '#4A2C1A';
+      ctx.beginPath();
+      ctx.arc(x, y + lookY, irisR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#18100C';
+      ctx.beginPath();
+      ctx.arc(x, y + lookY, pupilR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x - irisR * 0.34, y + lookY - irisR * 0.34, Math.max(7, irisR * 0.28), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + irisR * 0.32, y + lookY + irisR * 0.22, Math.max(4, irisR * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Angry upper eyelid slant
     if (expr === 'angry') {
-      ctx.fillStyle = '#E2A376';
+      ctx.fillStyle = '#D89668';
       ctx.beginPath();
       const inward = x < 512 ? 1 : -1;
       ctx.moveTo(x - rX - 18, y - rY - 22);
       ctx.lineTo(x + rX + 18, y - rY - 22);
-      ctx.lineTo(x + inward * (rX + 12), y - 2);
-      ctx.lineTo(x - inward * (rX + 12), y - 34);
+      ctx.lineTo(x + inward * (rX + 14), y - 2);
+      ctx.lineTo(x - inward * (rX + 14), y - 34);
       ctx.closePath();
       ctx.fill();
     }
@@ -563,143 +725,180 @@ function paintMasDimasFace(expr = 'calm', blink = false) {
   drawEye(lx, ey);
   drawEye(rx, ey);
 
-  // Expressive thick dark clay eyebrows (clear flip between angry vs worried/terror!)
-  ctx.strokeStyle = '#1B191B';
-  ctx.lineWidth = 30;
+  // Expressive sculpted matte-clay eyebrows
+  ctx.strokeStyle = '#1A181A';
   ctx.lineCap = 'round';
 
   if (expr === 'calm') {
+    ctx.lineWidth = 26;
     ctx.beginPath();
-    ctx.moveTo(lx - 70, ey - 96);
-    ctx.quadraticCurveTo(lx, ey - 118, lx + 68, ey - 98);
+    ctx.moveTo(lx - 66, ey - 84);
+    ctx.quadraticCurveTo(lx + 2, ey - 104, lx + 64, ey - 86);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(rx - 68, ey - 98);
-    ctx.quadraticCurveTo(rx, ey - 118, rx + 70, ey - 96);
+    ctx.moveTo(rx - 64, ey - 86);
+    ctx.quadraticCurveTo(rx - 2, ey - 104, rx + 66, ey - 84);
     ctx.stroke();
   } else if (expr === 'shock') {
-    // High arched surprised brows
+    ctx.lineWidth = 26;
     ctx.beginPath();
-    ctx.moveTo(lx - 76, ey - 114);
-    ctx.quadraticCurveTo(lx - 8, ey - 172, lx + 70, ey - 122);
+    ctx.moveTo(lx - 72, ey - 108);
+    ctx.quadraticCurveTo(lx - 4, ey - 166, lx + 68, ey - 118);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(rx - 70, ey - 122);
-    ctx.quadraticCurveTo(rx + 8, ey - 172, rx + 76, ey - 114);
+    ctx.moveTo(rx - 68, ey - 118);
+    ctx.quadraticCurveTo(rx + 4, ey - 166, rx + 72, ey - 108);
     ctx.stroke();
   } else if (expr === 'angry') {
-    // Fierce V-brows angled steeply down toward center nose
-    ctx.lineWidth = 34;
+    ctx.lineWidth = 32;
     ctx.beginPath();
-    ctx.moveTo(lx - 78, ey - 112);
-    ctx.lineTo(lx + 76, ey - 58);
+    ctx.moveTo(lx - 74, ey - 104);
+    ctx.lineTo(lx + 72, ey - 48);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(rx + 78, ey - 112);
-    ctx.lineTo(rx - 76, ey - 58);
+    ctx.moveTo(rx + 74, ey - 104);
+    ctx.lineTo(rx - 72, ey - 48);
     ctx.stroke();
   } else if (expr === 'terror') {
-    // High worried/terrified inverted-V brows (inner corners lifted high!)
-    ctx.lineWidth = 30;
+    // High panicked inverted-V brows (/ \) + vertical worry creases!
+    ctx.lineWidth = 28;
     ctx.beginPath();
-    ctx.moveTo(lx - 84, ey - 95);
-    ctx.quadraticCurveTo(lx - 15, ey - 155, lx + 74, ey - 152);
+    ctx.moveTo(lx - 86, ey - 82);
+    ctx.quadraticCurveTo(lx - 10, ey - 152, lx + 72, ey - 156);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(rx + 84, ey - 95);
-    ctx.quadraticCurveTo(rx + 15, ey - 155, rx - 74, ey - 152);
+    ctx.moveTo(rx + 86, ey - 82);
+    ctx.quadraticCurveTo(rx + 10, ey - 152, rx - 72, ey - 156);
+    ctx.stroke();
+
+    // Forehead terror wrinkle lines between brows
+    ctx.strokeStyle = 'rgba(110, 62, 42, 0.72)';
+    ctx.lineWidth = 8;
+    for (const wx of [486, 512, 538]) {
+      ctx.beginPath();
+      ctx.moveTo(wx, ey - 162);
+      ctx.lineTo(wx, ey - 118);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(410, ey - 188);
+    ctx.quadraticCurveTo(512, ey - 208, 614, ey - 188);
     ctx.stroke();
   }
 
-  // Subtle nose bridge & tip shadow (3D clay nose sits right over this)
-  ctx.fillStyle = 'rgba(145, 82, 48, 0.22)';
+  // Subtle nose shadow under 3D clay nose
+  ctx.fillStyle = 'rgba(136, 76, 44, 0.24)';
   ctx.beginPath();
-  ctx.ellipse(512, 578, 36, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(512, 578, 34, 18, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Expressive mouth
-  const my = 702;
+  const my = 706;
   if (expr === 'calm') {
-    ctx.strokeStyle = '#4A251B';
-    ctx.lineWidth = 18;
+    ctx.strokeStyle = '#6A3828';
+    ctx.lineWidth = 14;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(430, my);
-    ctx.quadraticCurveTo(512, my + 32, 594, my - 4);
+    ctx.moveTo(444, my - 4);
+    ctx.quadraticCurveTo(512, my + 24, 580, my - 4);
     ctx.stroke();
   } else if (expr === 'shock') {
-    // Open oval gasp mouth
-    ctx.fillStyle = '#5E1A1E';
+    ctx.fillStyle = '#4E1418';
     ctx.beginPath();
-    ctx.ellipse(512, my + 8, 66, 82, 0, 0, Math.PI * 2);
+    ctx.ellipse(512, my + 12, 56, 72, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#331214';
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#2B0D10';
+    ctx.lineWidth = 11;
     ctx.stroke();
-    // Upper teeth & tongue
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.roundRect(468, my - 60, 88, 28, 10);
-    ctx.fill();
-    ctx.fillStyle = '#D95D66';
-    ctx.beginPath();
-    ctx.ellipse(512, my + 56, 38, 24, 0, 0, Math.PI * 2);
+    ctx.roundRect(472, my - 48, 80, 24, 9);
     ctx.fill();
   } else if (expr === 'angry') {
-    // Gritted teeth fierce snarl
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.roundRect(408, my - 34, 208, 72, 22);
+    ctx.roundRect(412, my - 30, 200, 66, 20);
     ctx.fill();
-    ctx.strokeStyle = '#361614';
-    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#301412';
+    ctx.lineWidth = 13;
     ctx.stroke();
-    // Teeth divider lines
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.moveTo(414, my + 2);
-    ctx.lineTo(610, my + 2);
+    ctx.moveTo(418, my + 3);
+    ctx.lineTo(606, my + 3);
     for (let tx = 456; tx <= 568; tx += 36) {
-      ctx.moveTo(tx, my - 30);
-      ctx.lineTo(tx, my + 34);
+      ctx.moveTo(tx, my - 26);
+      ctx.lineTo(tx, my + 32);
     }
     ctx.stroke();
   } else if (expr === 'terror') {
-    // Huge screaming panic mouth!
-    ctx.fillStyle = '#5A141A';
+    // UNMISTAKABLE SCREAMING HORROR MOUTH (arched HIGH in center, corners pulled sharply DOWN — ZERO smile!)
+    ctx.save();
+    ctx.fillStyle = '#380910';
     ctx.beginPath();
-    ctx.moveTo(392, my - 24);
-    ctx.quadraticCurveTo(512, my - 80, 632, my - 24);
-    ctx.quadraticCurveTo(646, my + 98, 512, my + 114);
-    ctx.quadraticCurveTo(378, my + 98, 392, my - 24);
+    // Top lip arches steeply UP in the center like a horrified scream ("AAAHHH!")
+    ctx.moveTo(376, my + 66);
+    ctx.bezierCurveTo(378, my - 58, 444, my - 88, 512, my - 88);
+    ctx.bezierCurveTo(580, my - 88, 646, my - 58, 648, my + 66);
+    // Bottom lip dips DOWN in a trembling arched-frown hollow (corners stay LOW!)
+    ctx.bezierCurveTo(646, my + 114, 588, my + 90, 512, my + 86);
+    ctx.bezierCurveTo(436, my + 90, 378, my + 114, 376, my + 66);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#2B0D10';
+
+    // Clip inner mouth for screaming teeth & tongue
+    ctx.save();
+    ctx.clip();
+
+    // Upper panic teeth curve along arched top lip
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(512, my - 68, 108, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2A0A0E';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Lower panic teeth along bottom lip edge
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(512, my + 96, 98, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Trembling tongue at very back-bottom of screaming throat
+    ctx.fillStyle = '#C94456';
+    ctx.beginPath();
+    ctx.ellipse(512, my + 48, 62, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Strong dark horror-mouth rim outline
+    ctx.strokeStyle = '#24080B';
     ctx.lineWidth = 14;
     ctx.stroke();
 
-    // Upper & lower teeth
-    ctx.fillStyle = '#FFFFFF';
+    // Nasolabial scream stress creases flanking mouth corners
+    ctx.strokeStyle = 'rgba(112, 60, 42, 0.72)';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.roundRect(428, my - 50, 168, 32, 10);
-    ctx.fill();
+    ctx.moveTo(382, my - 46);
+    ctx.quadraticCurveTo(342, my + 16, 356, my + 86);
+    ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(444, my + 66, 136, 26, 10);
-    ctx.fill();
+    ctx.moveTo(642, my - 46);
+    ctx.quadraticCurveTo(682, my + 16, 668, my + 86);
+    ctx.stroke();
+    ctx.restore();
 
-    // Tongue
-    ctx.fillStyle = '#DF5B68';
-    ctx.beginPath();
-    ctx.ellipse(512, my + 48, 56, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Comic blue panic sweat drops on temple!
+    // Vivid cold-sweat droplets on temples
     const drawSweat = (sx, sy, sc) => {
       ctx.save();
       ctx.translate(sx, sy);
       ctx.scale(sc, sc);
-      ctx.fillStyle = '#6BE1FF';
-      ctx.strokeStyle = '#1E7398';
+      ctx.fillStyle = '#6BE4FF';
+      ctx.strokeStyle = '#1B6F94';
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(0, -34);
@@ -714,9 +913,9 @@ function paintMasDimasFace(expr = 'calm', blink = false) {
       ctx.fill();
       ctx.restore();
     };
-    drawSweat(218, 360, 1.15);
-    drawSweat(808, 340, 1.0);
-    drawSweat(835, 425, 0.72);
+    drawSweat(236, 352, 1.12);
+    drawSweat(788, 336, 1.05);
+    drawSweat(812, 426, 0.76);
   }
 
   return canvasToTexture(cv, { srgb: true, wrap: false });
@@ -732,6 +931,40 @@ export function createMasDimasFaceTextures() {
   return map;
 }
 
+/* ======================== CURVED TRANSLUCENT CYAN WIND RIBBON TEXTURE ======================== */
+
+export function createWindRibbonTexture() {
+  const W = 512;
+  const H = 64;
+  const cv = makeCanvas(W, H);
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  // Soft translucent cyan airflow streak fading smoothly at head, tail, and side edges
+  const gradX = ctx.createLinearGradient(0, 0, W, 0);
+  gradX.addColorStop(0.0, 'rgba(64, 245, 255, 0.0)');
+  gradX.addColorStop(0.18, 'rgba(92, 248, 255, 0.65)');
+  gradX.addColorStop(0.55, 'rgba(215, 255, 255, 0.92)');
+  gradX.addColorStop(0.84, 'rgba(42, 224, 255, 0.55)');
+  gradX.addColorStop(1.0, 'rgba(42, 224, 255, 0.0)');
+
+  ctx.fillStyle = gradX;
+  ctx.fillRect(0, 0, W, H);
+
+  // Soft vertical edge feather mask via destination-in
+  ctx.globalCompositeOperation = 'destination-in';
+  const gradY = ctx.createLinearGradient(0, 0, 0, H);
+  gradY.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+  gradY.addColorStop(0.32, 'rgba(255,255,255,0.85)');
+  gradY.addColorStop(0.5, 'rgba(255,255,255,1.0)');
+  gradY.addColorStop(0.68, 'rgba(255,255,255,0.85)');
+  gradY.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = gradY;
+  ctx.fillRect(0, 0, W, H);
+
+  return canvasToTexture(cv, { srgb: true, wrap: false });
+}
+
 /* ======================== WOOD DOOR, STAINLESS, SWITCH, WING ======================== */
 
 export function createWoodDoorMaterial() {
@@ -744,13 +977,11 @@ export function createWoodDoorMaterial() {
   ctx.fillStyle = '#8C5836';
   ctx.fillRect(0, 0, W, H);
 
-  // Warm stylized wood grain bands
   for (let i = 0; i < 160; i++) {
     ctx.fillStyle = rand() > 0.5 ? 'rgba(65,34,16,0.16)' : 'rgba(182,126,84,0.12)';
     ctx.fillRect(rand() * W, 0, 3 + rand() * 14, H);
   }
 
-  // Two classic Indonesian kosan recessed door panels
   const drawPanel = (x, y, w, h) => {
     ctx.fillStyle = '#7A4A2C';
     ctx.fillRect(x, y, w, h);
@@ -769,7 +1000,7 @@ export function createWoodDoorMaterial() {
     roughness: 0.66,
     metalness: 0.0,
     normalMap: getClayNormalMap(2),
-    normalScale: new THREE.Vector2(0.15, 0.15),
+    normalScale: new THREE.Vector2(0.16, 0.16),
   });
 }
 
@@ -778,10 +1009,10 @@ export function createStainlessSteelMaterial() {
   const cv = makeCanvas(S, S);
   const ctx = cv.getContext('2d');
   const rand = mulberry32(2233);
-  ctx.fillStyle = '#D2D9E0';
+  ctx.fillStyle = '#CFD6DE';
   ctx.fillRect(0, 0, S, S);
   for (let y = 0; y < S; y += 2) {
-    const shade = 200 + Math.floor(rand() * 28);
+    const shade = 196 + Math.floor(rand() * 28);
     ctx.fillStyle = `rgb(${shade},${shade + 4},${shade + 9})`;
     ctx.fillRect(0, y, S, 2);
   }
@@ -816,7 +1047,6 @@ export function createCockroachWingMaterial() {
 
   ctx.clearRect(0, 0, W, H);
 
-  // Translucent amber-brown cockroach tegmina wing shape
   const grad = ctx.createLinearGradient(0, H * 0.5, W, H * 0.5);
   grad.addColorStop(0, 'rgba(138, 66, 22, 0.92)');
   grad.addColorStop(0.45, 'rgba(196, 114, 42, 0.78)');
@@ -831,12 +1061,10 @@ export function createCockroachWingMaterial() {
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Wing perimeter rim
   ctx.strokeStyle = 'rgba(92, 40, 12, 0.9)';
   ctx.lineWidth = 6;
   ctx.stroke();
 
-  // Crisp branching chitin veins
   ctx.clip();
   ctx.strokeStyle = 'rgba(95, 42, 14, 0.65)';
   ctx.lineCap = 'round';
@@ -853,7 +1081,6 @@ export function createCockroachWingMaterial() {
     ctx.quadraticCurveTo(cx1, cy1, x1, y1);
     ctx.stroke();
   }
-  // Fine cross-veins
   ctx.lineWidth = 2;
   ctx.strokeStyle = 'rgba(110, 52, 18, 0.42)';
   for (let x = 90; x < 440; x += 34) {

@@ -1,41 +1,42 @@
-# STYLE.md — Resep Visual Tactile Matte Clay / Stylized Toy 3D (Jadi Apa v5.0)
+# STYLE.md — Resep Visual Tactile Matte Clay / Stylized Toy 3D (Jadi Apa v5.0 — Anti-Slop Standard)
 
-Dokumen ini mengunci 1 bahasa visual tunggal untuk seluruh 4 semesta channel **Jadi Apa** (**@jadiapa3d**): **Tactile Matte Clay / Stylized Toy 3D** yang hidup, cerah, kontras, dan langsung terbaca di layar ponsel 9:16.
+Dokumen ini mengunci 1 bahasa visual tunggal untuk seluruh 4 semesta channel **Jadi Apa** (**@jadiapa3d**): **Tactile Matte Clay / Stylized Toy 3D** yang taktil, berdimensi, hangat, kontras, dan bebas dari tampilan "AI slop / dinding datar polos".
 
 ---
 
-## 1. Esensi Visual (dan Apa yang Harus Dihindari)
-- **Tactile Matte Clay / Stylized Toy 3D:** Bentuk membulat (kapsul, silinder ber-bevel, bola halus), permukaan *matte polymer clay* lembut dengan *micro-bump* prosedural halus (`roughness: 0.58–0.75`), warna jenuh hangat yang kontras terhadap latar dapur kosan terang-bersih.
-- **Bukan Fotorealistis Gelap/Kotor:** Jangan pakai tekstur foto mentah buram atau pencahayaan remang kusam yang sulit dibaca di HP. Bahkan adegan "jam 2 pagi lampu mati" WAJIB memiliki cahaya bulan/jendela biru dingin lembut (`#3b6998` rim + fill terukur) agar siluet `MasDimas`, gelas, dan jari ke saklar terbaca 100% jelas!
-- **Bukan Pucat / Washed-Out:** Hindari `AmbientLight` berlebih yang meratakan bayangan. Kunci kontras lewat `AgXToneMapping` (`exposure: 1.05–1.18`), 3-point lighting + *rim light*, serta sedikit *contact shadow* / ambient occlusion geometris.
+## 1. Standar Anti-Slop (WAJIB Dipatuhi Lintas Episode)
+1. **Dinding Bertekstur & Corner Ambient Occlusion (Anti-Dinding Polos):**
+   - DILARANG menggunakan warna solid datar untuk dinding ruangan. Gunakan `createPlasterWallMaterial()` (tekstur plester kosan taktil + *micro-stucco normal map* + gradasi AO sudut plafon/lantai/dinding) ditambah strip *contact AO* lembut di pertemuan meja-dinding, bawah kabinet, dan tepi bawah rak piring.
+2. **Pencahayaan 3 Titik + Rim Light Kuat + Soft Shadows (`2048×2048`):**
+   - **Mode Malam Jam 02:00 (`0.00–1.59s`):** Gelap biru malam safir-indigo dramatis dan kaya (`#07142E`, moonlight key `#2E72FF` + rim biru-perak `#82C8FF`, kontras bayangan dalam — BUKAN abu-abu kusam!).
+   - **Mode Lampu Neon Menyala (`1.60–41.28s`):** Kontras tajam seketika saat saklar ditekan — *warm-neutral studio key* (`#FFF6E6`, shadow map `2048×2048` soft), overhead neon fill terukur, dan **rim light tegas (`#BCE0FF`)** untuk memisahkan siluet `MasDimas` dan `KecoakClay` dari latar belakang.
+   - **Bloom Terbatas:** `UnrealBloomPass` dengan ambang tinggi (`threshold: 1.55`, `strength: 0.14`) agar HANYA tabung neon menyala & pita angin *cyan* yang berpendar — nol *milky washout* pada keramik atau kulit.
+3. **Geometri Karakter Hasil Rekonstruksi `img2threejs` (Bukan Tabung Sosis / Bola Tumpuk):**
+   - **`MasDimas`:** Kepala & rahang terpahat, 22 helai rambut *textured crop* meruncing (`buildTaperedLockGeometry`), torso kaus *lofted* kontinyu tanpa garis jahitan UV, lengan meruncing + **telapak tangan lengkap 5 jari** yang menggenggam gelas/sandal bebas kliping, celana pendek charcoal `#363B40`, kaki nyeker 5 jari.
+   - **`KecoakClay`:** Kepala bulat karamel + mata putih besar ekspresif + 2 antena melengkung + pronotum & 2 pelat sayap punggung (*elytra*) berjahitan tengah + segmen perut beralur + 6 kaki beruas + 2 *cerci* belakang + 2 sayap dalam amber semi-transparan berurat.
+   - **`SandalIjo`:** Alas atas **hijau matte beralur konsentris (`#2B8E5B`)**, sol bawah tebal **putih gading (`#EBE8DF`)**, dan **1 tali Y hijau melengkung mulus menyatu** tanpa patah.
+4. **Efek VFX Organik & Ekspresi Klimaks Jujur:**
+   - **Efek Angin *Cerci*:** Wajib berupa **pita angin *cyan* tipis, melengkung, semi-transparan** (`createWindRibbonTexture()`) yang menyapu turun dari arah ayunan sandal hijau ke *cerci* kecoak — DILARANG batang kaku lurus.
+   - **Celah Gelap Rak Piring:** Berupa **garis bayangan sempit natural (`~2.2 cm`) di tepi atas frame**, bukan balok hitam besar yang memakan tengah layar; keramik putih bernat & bercak minyak kuning *glossy* tetap mendominasi tengah layar.
+   - **Ekspresi `terror` Klimaks:** Wajib terbaca 100% **panik ketakutan ekstrem** — mata melotot dengan pupil mengecil titik, alis terangkat panik (`/ \`) + kerut dahi, mulut menganga lebar melengkung turun berteriak ngeri (DILARANG melengkung seperti senyum `:D`!).
+
+---
 
 ## 2. Resep Material & Shader (`core/materials_clay.js`)
 | Permukaan | Tipe Material | Roughness | Metalness | Catatan Taktil |
 |---|---|---|---|---|
-| Kulit `MasDimas` | `MeshStandardMaterial` | `0.62` | `0.0` | Hangat Asia Tenggara `#E2A578`, micro clay normal map halus |
-| Kaus `"JADI APA"` | `MeshStandardMaterial` | `0.72` | `0.0` | Merah Bata `#A62C2B` + teks putih kapital tebal **`JADI APA`** + garis kuning `#F7C924` tajam (`CanvasTexture` 1024px, `SRGBColorSpace`) |
-| Celana Pendek & Rambut | `MeshStandardMaterial` | `0.68–0.75` | `0.0` | Celana navy arang `#243044`; rambut hitam-biru lembut `#1D222B` agar tetap berdimensi saat kena rim light |
-| Karapas Kecoak | `MeshStandardMaterial` | `0.42–0.52` | `0.05` | Cokelat karamel cerah `#9E5122` / `#7C3B15` (bukan hitam polos!) agar segmen, mata bulat, dan *cerci* terbaca jelas |
-| Sayap Kecoak | `MeshPhysicalMaterial` | `0.24` | `0.0` | Cokelat-amber `#D48A3B` semi-transparan (`opacity: 0.74`, `transparent: true`, `DoubleSide`) dengan `CanvasTexture` urat sayap halus |
-| Keramik Dinding & Meja | `MeshStandardMaterial` | `0.38–0.52` | `0.02` | Putih-abu hangat `#ECEBE6` dengan garis nat abu gelap `#9EA4AC` prosedural + normal bevel nat |
-| Bercak Minyak Goreng | `MeshPhysicalMaterial` | `0.06` | `0.0` | Kuning-amber mengkilap `#F2B729`, `clearcoat: 1.0`, `clearcoatRoughness: 0.05`, tetesan & lelehan prosedural agar terlihat licin mencolok |
-| Bak Wastafel Stainless | `MeshStandardMaterial` | `0.26` | `0.82` | Abu perak `#CFD6DE` dengan brushed grain `CanvasTexture` |
-| Sandal Jepit Hijau | `MeshStandardMaterial` | `0.58–0.65` | `0.0` | Sol atas putih bersih `#F4F5F0`, sol bawah & tali Y hijau ikonik Swallow `#23A455` |
-| Pintu Kayu Kosan | `MeshStandardMaterial` | `0.66` | `0.0` | Cokelat kayu hangat `#8E5A38` berpanel & serat `CanvasTexture` + gagang logam |
+| Kulit `MasDimas` | `MeshStandardMaterial` | `0.62` | `0.0` | Hangat Asia Tenggara `#DDA074`, clay micro-normal map |
+| Kaus `"JADI APA"` | `MeshStandardMaterial` | `0.72` | `0.0` | Merah Bata `#A62C2B` kontinyu pada torso *lofted*, teks putih tebal **`JADI APA`** + garis kuning `#F5C62E` |
+| Celana Pendek & Rambut | `MeshStandardMaterial` | `0.62–0.76` | `0.0` | Celana charcoal `#363B40`; rambut hitam berhelai `#1C1F24` + aksen gelap `#16191E` |
+| Karapas `KecoakClay` | `MeshStandardMaterial` | `0.54–0.60` | `0.0` | Cokelat karamel hangat `#A65D34` / `#B56B3E`, alur segmen gelap `#562810`, mata putih glossy `#FAF8F4` |
+| Sayap Dalam Kecoak | `MeshPhysicalMaterial` | `0.25` | `0.0` | Cokelat-amber semi-transparan berurat (`DoubleSide`) |
+| Dinding Plester Kosan | `MeshStandardMaterial` | `0.78` | `0.0` | Plester krem hangat bertekstur trowel + gradasi AO sudut |
+| Keramik Dinding & Meja | `MeshStandardMaterial` | `0.42–0.50` | `0.03` | Putih-abu `#EFEFE9` + nat tegas `#697380` + bevel normal map |
+| Bercak Minyak Goreng | `MeshPhysicalMaterial` | `0.05` | `0.02` | Kuning-amber `#F0AC14`, `clearcoat: 1.0`, tetesan 3D mengkilap |
+| `SandalIjo` | `MeshStandardMaterial` | `0.56–0.68` | `0.0` | Alas atas hijau beralur `#2B8E5B` + tali Y hijau berusuk `#288554` + sol bawah putih gading `#EBE8DF` |
 
-## 3. Resep Pencahayaan Studio 3 Titik + Rim Light
-- **Mode Malam Jam 02:00 (`0.00–1.59s`):**
-  - `HemisphereLight`: langit biru malam `#4A78B8`, pantulan lantai `#1A2438`, intensitas `0.85`.
-  - Moonlight Key (`DirectionalLight` dari jendela kiri-atas): biru perak `#8EC0FF`, intensitas `1.65`, shadow aktif.
-  - Warm Rim / Hallway Leak (`PointLight` tipis dekat pintu/saklar): `#A0C8FF` agar siluet jari ke saklar & wajah `MasDimas` tajam terbaca.
-- **Mode Lampu Neon Menyala (`1.60–41.28s`):**
-  - **Key Light (`DirectionalLight`):** Putih-hangat netral `#FFF9EF`, intensitas `2.4`, shadow map `2048×2048` (`bias -0.0004`, `normalBias 0.02`).
-  - **Ceiling Neon Tube (`PointLight` + emissive mesh `#FFFFFF`):** Cahaya atas menyebar rata ke seluruh meja, wastafel, dan dinding keramik, intensitas `3.2`.
-  - **Fill Light (`HemisphereLight`):** `#EEF5FF` atas / `#D8C7B2` pantulan hangat bawah, intensitas `1.15`.
-  - **Rim Light (`DirectionalLight` dari belakang-samping):** Biru-putih tipis `#CBE4FF`, intensitas `1.15` untuk memisahkan siluet karakter dan kecoak dari latar belakang.
-- **Post-Processing (`EffectComposer`):**
-  - `RenderPass` -> `UnrealBloomPass(strength: 0.16, radius: 0.35, threshold: 1.05)` (bloom tipis hanya menyentuh tabung neon menyala, kilau minyak, dan garis angin *cyan* bullet-time!) -> `OutputPass` (`AgXToneMapping`, `toneMappingExposure: 1.08`).
+---
 
-## 4. Palet Warna Kontras & Golden Hero Zone
-- **Palet Utama:** Crimson `#A62C2B` (kaus), Kuning Emas `#F7C924` (garis kaus, kuah mi, minyak), Hijau Swallow `#23A455` (sandal), Karamel `#9E5122` (kecoak), Cyan Elektrik `#38F0FF` (gelombang angin *cerci* bullet-time), Keramik Terang `#ECEBE6` (latar netral bersih).
-- **Golden Hero Zone (`1080×1920`):** `x: 100–900px, y: 260–1250px`. Pastikan wajah ekspresif `MasDimas` di Shot 06 berada pada `y ≈ 420–980px` agar 100% bebas dari subtitle karaoke (`MarginV=380`, pita `y ≈ 1460–1560px`).
+## 3. Golden Hero Zone 9:16 (`1080×1920`)
+- **Golden Hero Zone:** `x: 100–900px, y: 260–1250px`.
+- Wajah panik `MasDimas` di klimaks Shot 06 wajib berada di tengah-atas Golden Hero Zone (`y ≈ 520–800px`), 100% aman di atas pita subtitle karaoke (`MarginV=380`, `y ≈ 1460–1540px`).

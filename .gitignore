@@ -37,6 +37,7 @@ node_modules/
 04_episodes/*/storyboard_grid.png
 04_episodes/*/storyboard_sheet_*.png
 04_episodes/*/style_frame_*.png
+04_episodes/*/comparison_sheet_*.png
 
 # Heavy binary media / archives / Blender files anywhere in repo (cached in Google Drive)
 *.blend

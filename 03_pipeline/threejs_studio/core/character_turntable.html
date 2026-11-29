@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Jadi Apa v5.0 — img2threejs Character Turntable Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #E4E4E2; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/03_pipeline/threejs_studio/node_modules/three/build/three.module.js",
+      "three/addons/": "/03_pipeline/threejs_studio/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="turntable-canvas"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import {
+      buildMasDimas,
+      setMasDimasExpression,
+      setMasDimasPose,
+      buildKecoakClay,
+      updateKecoakClay,
+      buildSandalHijau,
+    } from '/03_pipeline/threejs_studio/core/characters.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const W = Number(params.get('w')) || 520;
+    const H = Number(params.get('h')) || 520;
+
+    const canvas = document.getElementById('turntable-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#E3E3E0');
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.22;
+
+    const camera = new THREE.PerspectiveCamera(34, W / H, 0.01, 20);
+
+    // Clean light studio cyclorama floor with soft contact shadow
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 12),
+      new THREE.ShadowMaterial({ opacity: 0.22 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // 3-point clay studio lighting + crisp rim light
+    scene.add(new THREE.HemisphereLight('#F6F8FF', '#D0C6B8', 0.68));
+    const key = new THREE.DirectionalLight('#FFF8EE', 1.85);
+    key.position.set(1.8, 3.2, 2.4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.015;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight('#CBE4FF', 1.15);
+    rim.position.set(-1.8, 2.2, -2.0);
+    scene.add(rim);
+
+    const fill = new THREE.DirectionalLight('#FFEEDB', 0.48);
+    fill.position.set(-2.0, 1.2, 1.8);
+    scene.add(fill);
+
+    const masDimas = buildMasDimas();
+    setMasDimasExpression(masDimas, 'calm', false);
+    setMasDimasPose(masDimas, {
+      lShoulderZ: -0.08, rShoulderZ: 0.08,
+      lElbowX: -0.08, rElbowX: -0.08,
+      lGrip: 0.20, rGrip: 0.20,
+    });
+    scene.add(masDimas.root);
+
+    const kecoak = buildKecoakClay();
+    updateKecoakClay(kecoak, { t: 0, alert: 0.2, cerciBend: 0, wingSpread: 0 });
+    scene.add(kecoak.root);
+
+    const sandal = buildSandalHijau();
+    scene.add(sandal);
+
+    window.renderAssetView = (asset, view) => {
+      masDimas.root.visible = asset === 'mas_dimas';
+      kecoak.root.visible = asset === 'kecoak';
+      sandal.visible = asset === 'sandal';
+
+      if (asset === 'mas_dimas') {
+        masDimas.root.position.set(0, 0, 0);
+        masDimas.root.rotation.set(0, view === 'three_quarter' ? -0.52 : 0.0, 0);
+        camera.fov = 34;
+        camera.updateProjectionMatrix();
+        camera.position.set(0, 0.94, 3.35);
+        camera.lookAt(0, 0.88, 0);
+      } else if (asset === 'kecoak') {
+        kecoak.root.position.set(0, 0, 0);
+        if (view === 'front') {
+          kecoak.root.rotation.set(0, 0.22, 0);
+          camera.fov = 34;
+          camera.updateProjectionMatrix();
+          camera.position.set(0.0, 0.068, 0.165);
+          camera.lookAt(0, 0.025, 0.0);
+        } else {
+          kecoak.root.rotation.set(0, -0.78, 0);
+          camera.fov = 34;
+          camera.updateProjectionMatrix();
+          camera.position.set(0.0, 0.088, 0.165);
+          camera.lookAt(0, 0.024, -0.006);
+        }
+      } else if (asset === 'sandal') {
+        sandal.position.set(0, 0.016, 0);
+        if (view === 'front') {
+          // Top-front angled view showing green grooved footbed + smooth continuous Y-strap
+          sandal.rotation.set(-Math.PI / 2, 0, 0.0);
+          camera.fov = 34;
+          camera.updateProjectionMatrix();
+          camera.position.set(0, 0.34, 0.32);
+          camera.lookAt(0, 0.015, 0);
+        } else {
+          // Exact 3/4 view matching Polymer_clay_rubber_flip-flop_257e70c4.jpg!
+          sandal.rotation.set(-Math.PI / 2, 0, -0.68);
+          camera.fov = 34;
+          camera.updateProjectionMatrix();
+          camera.position.set(0.0, 0.25, 0.36);
+          camera.lookAt(0, 0.015, 0);
+        }
+      }
+
+      renderer.render(scene, camera);
+    };
+
+    window.READY = true;
+  </script>
+</body>
+</html>
