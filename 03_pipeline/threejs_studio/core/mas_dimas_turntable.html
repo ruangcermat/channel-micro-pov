@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Mas Dimas — img2threejs Studio Comparison Turntable</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #E3E3E1; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/03_pipeline/threejs_studio/node_modules/three/build/three.module.js",
+      "three/addons/": "/03_pipeline/threejs_studio/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="turntable-canvas"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { loadMasDimasGLB } from '/03_pipeline/threejs_studio/core/mas_dimas_glb.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const W = Number(params.get('w')) || 440;
+    const H = Number(params.get('h')) || 520;
+
+    const canvas = document.getElementById('turntable-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 0.96;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#E3E3E1');
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.06;
+
+    const camera = new THREE.PerspectiveCamera(32, W / H, 0.02, 20);
+
+    // Clean studio floor receiving soft contact shadow
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 12),
+      new THREE.ShadowMaterial({ opacity: 0.24 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // 3-point tactile matte-clay studio lighting (rich contrast matching reference photos!)
+    scene.add(new THREE.HemisphereLight('#F4F6FA', '#BEB5AA', 0.62));
+
+    const key = new THREE.DirectionalLight('#FFF7EC', 1.65);
+    key.position.set(1.6, 3.2, 2.8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.015;
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight('#FFEEDB', 0.36);
+    fill.position.set(-2.2, 1.4, 2.2);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight('#D2E6FF', 0.85);
+    rim.position.set(-1.6, 2.4, -2.4);
+    scene.add(rim);
+
+    const masDimas = await loadMasDimasGLB();
+    scene.add(masDimas.root);
+
+    window.renderShot = (shot) => {
+      masDimas.setExpression(shot.expr || 'calm');
+      masDimas.setPose(shot.pose || {});
+      masDimas.root.rotation.set(0, shot.yaw || 0, 0);
+      masDimas.root.position.set(0, 0, 0);
+
+      camera.fov = shot.fov || 32;
+      camera.updateProjectionMatrix();
+      const [cx, cy, cz] = shot.camPos || [0, 0.88, 3.45];
+      const [tx, ty, tz] = shot.lookAt || [0, 0.85, 0];
+      camera.position.set(cx, cy, cz);
+      camera.lookAt(tx, ty, tz);
+
+      renderer.render(scene, camera);
+    };
+
+    window.READY = true;
+  </script>
+</body>
+</html>

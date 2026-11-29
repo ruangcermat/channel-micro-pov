@@ -22,6 +22,11 @@ import {
   createSandalGreenFootbedMaterial,
   createSandalGreenStrapMaterial,
 } from './materials_clay.js';
+export {
+  loadMasDimasGLB,
+  setMasDimasGLBExpression,
+  setMasDimasGLBPose,
+} from './mas_dimas_glb.js';
 
 function enableShadows(obj) {
   obj.traverse((child) => {
