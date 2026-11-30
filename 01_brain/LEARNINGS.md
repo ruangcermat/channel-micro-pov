@@ -18,8 +18,9 @@ File ini menyimpan aturan permanen hasil pelajaran produksi dan diperbarui setia
    - Semua benda pegangan WAJIB di-*parent* ke sisi dalam telapak tangan (`hand_socket_R` `-X` lokal `wrist.R`, mis. `attachSandalToRightHand()`), seluruh furniture & kaki di-ground via `Box3`, dan wajah diberi *soft face bounce light* agar tetap terbaca jelas di bawah lampu plafon.
    - **Aturan Mixamo Reminder:** Gerakan dasar memakai animasi tulang kode; jika episode membutuhkan gerak manusia kompleks (lari, jatuh, terpeleset, menari), agen WAJIB menuliskan `MIXAMO REMINDER` di laporan storyboard.
 
-4. **(d) Adaptive Pro Low-Res Storyboard Gate (Hard Gate 1) WAJIB Permanen di Setiap Episode:**
-   - Sebelum render video final 1080p, setiap episode WAJIB melewati **Hard Gate 1: Adaptive Pro Low-Res Storyboard** (`270×480` per panel, 6–8 panel per lembar, jumlah panel adaptif tanpa batas kaku) lengkap dengan **Kartu Info Produksi** (`PANEL/SCENE/TIME`, `VO`, `ACTION & POSE`, `CAMERA`, `AUDIO`) dan simulasi kotak subtitle (`MarginV=380`) pada dialog penting & klimaks ending.
+4. **(d) Adaptive Pro Low-Res Storyboard Gate (Hard Gate 1) & In-Action Storyboard Rule WAJIB Permanen:**
+   - Sebelum render video final 1080p, setiap episode WAJIB melewati **Hard Gate 1: Adaptive Pro Low-Res Storyboard** (`270×480` per panel, 6–8 panel per lembar, jumlah panel adaptif tanpa batas kaku) lengkap dengan **Kartu Info Produksi** (`PANEL/SCENE/TIME`, `VO`, `ACTION & POSE`, `CAMERA`, `AUDIO`), **Safe Hero Zone (`x: 80–880, y: 260–1300`)**, dan simulasi kotak subtitle (**`MarginV=420`**, aman di atas 22% caption UI) pada dialog penting & klimaks ending.
+   - **In-Action Storyboard Rule (Permanen EP002+):** Untuk seluruh episode EP002+, setiap panel storyboard WAJIB menangkap momen **in-action / puncak kontak aksi** (misal jari benar-benar sedang menyentuh saklar, tangan sedang menggenggam prop, atau momen tumbukan), bukan frame tanggung sebelum/sesudah aksi, agar logika gerakan langsung terverifikasi dari gambar diam.
    - **Larangan Keras:** DILARANG menjalankan render video final 1080p sebelum lulus self-audit dan mendapat persetujuan eksplisit user: **`ACC STORYBOARD`**.
 
 ---

@@ -1137,45 +1137,71 @@ export function buildCockroachPovRig() {
 
   const headMat = makeClayMaterial('#A65D34', { roughness: 0.54, normalScale: 0.14 });
   const antennaMat = makeClayMaterial('#7E3F1D', { roughness: 0.52, normalScale: 0.12 });
+  const legDarkMat = makeClayMaterial('#6B3418', { roughness: 0.54, normalScale: 0.12 });
   const wingMat = createCockroachWingMaterial();
 
-  const headCrest = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 12), headMat);
-  headCrest.scale.set(1.42, 0.52, 0.85);
-  headCrest.position.set(0, -0.072, -0.095);
+  // Sleek low-profile head dome positioned cleanly at bottom foreground (0% wall clipping!)
+  const headCrest = new THREE.Mesh(new THREE.SphereGeometry(0.032, 18, 12), headMat);
+  headCrest.scale.set(1.28, 0.42, 0.62);
+  headCrest.position.set(0, -0.064, -0.095);
   rig.add(headCrest);
 
+  // Antennae rise cleanly ABOVE the 22% bottom short-form UI caption zone!
   const buildPovAntenna = (side) => {
     const p = new THREE.Group();
-    p.position.set(side * 0.018, -0.058, -0.088);
+    p.position.set(side * 0.015, -0.052, -0.090);
     rig.add(p);
     const pts = [
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(side * 0.020, 0.018, -0.035),
-      new THREE.Vector3(side * 0.040, 0.032, -0.075),
-      new THREE.Vector3(side * 0.054, 0.024, -0.108),
+      new THREE.Vector3(side * 0.014, 0.022, -0.032),
+      new THREE.Vector3(side * 0.026, 0.044, -0.068),
+      new THREE.Vector3(side * 0.034, 0.056, -0.102),
     ];
-    p.add(new THREE.Mesh(buildTaperedTubeGeometry(pts, 0.0026, 0.0012, 16, 8), antennaMat));
+    p.add(new THREE.Mesh(buildTaperedTubeGeometry(pts, 0.0024, 0.0010, 16, 8), antennaMat));
     return p;
   };
   const leftAnt = buildPovAntenna(-1);
   const rightAnt = buildPovAntenna(1);
 
+  // 2 thin articulated 3-segment front legs clearly inside the 9:16 Safe-Zone (lower-left & lower-right above 22% UI!)
   const legsGroup = new THREE.Group();
   rig.add(legsGroup);
   const buildPovLeg = (side) => {
     const lp = new THREE.Group();
-    lp.position.set(side * 0.048, -0.068, -0.105);
+    // Placed inside 9:16 portrait width (`x = ±0.034`) and high enough (`y = -0.054`) so tips sit clearly above 22% UI!
+    lp.position.set(side * 0.034, -0.054, -0.098);
     legsGroup.add(lp);
-    const seg1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.0042, 0.032, 6, 8), antennaMat);
-    seg1.rotation.z = side * 0.45;
-    seg1.rotation.x = 0.5;
-    seg1.position.set(side * 0.005, 0.014, -0.012);
-    lp.add(seg1);
-    const seg2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.0030, 0.028, 6, 8), headMat);
-    seg2.rotation.z = side * 0.18;
-    seg2.rotation.x = 0.85;
-    seg2.position.set(side * 0.009, 0.032, -0.028);
-    lp.add(seg2);
+
+    // Femur (angled slightly outward-upward)
+    const femur = new THREE.Mesh(new THREE.CapsuleGeometry(0.0028, 0.024, 5, 8), legDarkMat);
+    femur.position.set(side * 0.006, 0.011, -0.010);
+    femur.rotation.set(0.45, 0, -side * 0.46);
+    lp.add(femur);
+
+    // Joint + Tibia (bent inward-upward like real insect foreleg!)
+    const knee = new THREE.Group();
+    knee.position.set(side * 0.013, 0.022, -0.020);
+    lp.add(knee);
+
+    const tibia = new THREE.Mesh(new THREE.CapsuleGeometry(0.0020, 0.026, 5, 8), antennaMat);
+    tibia.position.set(-side * 0.006, 0.012, -0.012);
+    tibia.rotation.set(0.62, 0, side * 0.36);
+    knee.add(tibia);
+
+    // Thin segmented Tarsus + tiny double claw tip!
+    const tarsus = new THREE.Mesh(new THREE.CapsuleGeometry(0.0013, 0.016, 4, 6), headMat);
+    tarsus.position.set(-side * 0.012, 0.024, -0.026);
+    tarsus.rotation.set(0.95, 0, side * 0.22);
+    knee.add(tarsus);
+
+    for (const cOff of [-0.0022, 0.0022]) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.0009, 0.006, 5), legDarkMat);
+      claw.position.set(-side * 0.014 + cOff, 0.031, -0.035);
+      claw.rotation.set(-0.65, 0, side * 0.25 + cOff * 45);
+      knee.add(claw);
+    }
+
+    lp.userData.knee = knee;
     return lp;
   };
   const leftLeg = buildPovLeg(-1);
@@ -1186,7 +1212,7 @@ export function buildCockroachPovRig() {
 
   const buildPovWing = (side) => {
     const wp = new THREE.Group();
-    wp.position.set(side * 0.028, -0.052, -0.095);
+    wp.position.set(side * 0.028, -0.050, -0.095);
     wingsGroup.add(wp);
     const geo = new THREE.PlaneGeometry(0.135, 0.068);
     geo.translate(side * 0.058, 0.018, 0);
@@ -1222,6 +1248,7 @@ export function updateCockroachPovRig(pov, {
   t = 0,
   antennaStiff = 0,
   showLegs = false,
+  legMode = 'sprint', // 'idle' (#01-#04) | 'sprint' (#09-#13) | 'flail' (#14-#15)
   legSpeed = 24,
   legFlail = 0,
   wingSpread = 0,
@@ -1232,15 +1259,34 @@ export function updateCockroachPovRig(pov, {
 
   const sway = (1 - antennaStiff * 0.85) * Math.sin(t * 5.2) * 0.14;
   const twitch = antennaStiff * Math.sin(t * 32) * 0.03;
-  pov.leftAnt.rotation.set(antennaStiff * 0.35 + twitch, sway, -antennaStiff * 0.22);
-  pov.rightAnt.rotation.set(antennaStiff * 0.35 - twitch, -sway, antennaStiff * 0.22);
+  pov.leftAnt.rotation.set(antennaStiff * 0.26 + twitch, sway, -antennaStiff * 0.18);
+  pov.rightAnt.rotation.set(antennaStiff * 0.26 - twitch, -sway, antennaStiff * 0.18);
 
   pov.legsGroup.visible = showLegs;
   if (showLegs) {
-    const amp = legFlail > 0.5 ? 0.45 : 0.28;
-    const freq = legFlail > 0.5 ? 36 : legSpeed;
-    pov.leftLeg.rotation.set(Math.sin(t * freq) * amp, 0, Math.cos(t * freq * 0.8) * amp * 0.6);
-    pov.rightLeg.rotation.set(Math.sin(t * freq + Math.PI) * amp, 0, -Math.cos(t * freq * 0.8) * amp * 0.6);
+    if (legMode === 'idle') {
+      // Subtle grounded resting twitch in #01-#04 (resting on bowl edge/bottom!)
+      const twL = Math.sin(t * 6.5) * 0.06 + antennaStiff * Math.sin(t * 24) * 0.04;
+      const twR = Math.cos(t * 5.8) * 0.06 - antennaStiff * Math.sin(t * 22) * 0.04;
+      pov.leftLeg.rotation.set(-0.18 + twL, 0.08, 0.05);
+      pov.rightLeg.rotation.set(-0.18 + twR, -0.08, -0.05);
+      if (pov.leftLeg.userData.knee) pov.leftLeg.userData.knee.rotation.set(0.12 + twL * 0.6, 0, 0);
+      if (pov.rightLeg.userData.knee) pov.rightLeg.userData.knee.rotation.set(0.12 + twR * 0.6, 0, 0);
+    } else if (legMode === 'flail' || legFlail > 0.35) {
+      // Frantic oil-slip flailing (#14-#15)!
+      const freq = 42;
+      pov.leftLeg.rotation.set(Math.sin(t * freq) * 0.52, Math.cos(t * freq * 0.7) * 0.28, Math.cos(t * freq * 0.9) * 0.36);
+      pov.rightLeg.rotation.set(Math.sin(t * freq + 2.1) * 0.52, -Math.cos(t * freq * 0.75) * 0.28, -Math.cos(t * freq * 0.85) * 0.36);
+      if (pov.leftLeg.userData.knee) pov.leftLeg.userData.knee.rotation.set(Math.cos(t * freq) * 0.45, 0, 0);
+      if (pov.rightLeg.userData.knee) pov.rightLeg.userData.knee.rotation.set(Math.sin(t * freq) * 0.45, 0, 0);
+    } else {
+      // High-speed alternating 90° vertical ceramic sprint (#10-#13)!
+      const ph = t * legSpeed;
+      pov.leftLeg.rotation.set(Math.sin(ph) * 0.36, Math.cos(ph) * 0.14, Math.cos(ph) * 0.16);
+      pov.rightLeg.rotation.set(Math.sin(ph + Math.PI) * 0.36, -Math.cos(ph) * 0.14, -Math.cos(ph) * 0.16);
+      if (pov.leftLeg.userData.knee) pov.leftLeg.userData.knee.rotation.set(Math.max(0, Math.sin(ph)) * 0.34, 0, 0);
+      if (pov.rightLeg.userData.knee) pov.rightLeg.userData.knee.rotation.set(Math.max(0, Math.sin(ph + Math.PI)) * 0.34, 0, 0);
+    }
   }
 
   pov.wingsGroup.visible = wingSpread > 0.01;

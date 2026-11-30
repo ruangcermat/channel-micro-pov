@@ -33,7 +33,7 @@ Dokumen ini **100% agent-agnostic** (siap langsung dilanjutkan oleh Opus 5.5, Ge
 - **Lokasi Lokal & Google Drive (`04_episodes/ep001_kecoak_dapur/`):**
   - `vo_master.wav` (ElevenLabs **`Senandika`**, `voice_id: eESTQeTcGUli0jYysKtx`, `eleven_v4`, 1-Take, `41.28s`, lulus QC `faster-whisper`)
   - `vo_timing_manifest.json` (timestamp exact segmen & word-level untuk sinkronisasi 100% koreografi)
-  - `subtitles.ass` (`MarginV=380`, karaoke bawah, nol *top badge* kuning)
+  - `subtitles.ass` (`MarginV=420`, karaoke bawah, nol *top badge* kuning)
 - **ATURAN KERAS:** WAJIB memakai cache VO `Senandika` yang sudah ada. **JANGAN PERNAH regenerasi VO** saat membangun atau merevisi visual!
 
 ---
@@ -45,19 +45,24 @@ Dokumen ini **100% agent-agnostic** (siap langsung dilanjutkan oleh Opus 5.5, Ge
 2. **Aturan Mixamo Reminder (`MIXAMO REMINDER`):**
    - Gerakan dasar (berdiri, menoleh, membungkuk, ayun tangan, ambil sandal, ekspresi wajah) gunakan animasi tulang kode + 52 ARKit morphs (atau Quaternius CC0).
    - Jika episode membutuhkan gerakan manusia kompleks (berlari, jatuh, terpeleset, melompat, menari, dll.), agen WAJIB mencantumkan bagian **`MIXAMO REMINDER`** di laporan storyboard dengan nama klip gratis Mixamo (*FBX without Skin, 30 fps*) untuk diunduh user ke `02_assets/animations/`.
-3. **Hard Gate 1 — Adaptive Pro Storyboard Gate:**
-   - Sebelum render video final `1080×1920 @ 30fps`, WAJIB render **Storyboard Profesional Low-Res (`270×480` per panel, 6–8 panel/sheet, jumlah panel adaptif tanpa batas kaku)** lengkap dengan kartu info produksi + simulasi subtitle `MarginV=380` pada panel penting & ending.
+3. **Safe-Zone Short-Form (TikTok / Shorts / Reels) & Subtitle `MarginV=420`:**
+   - Seluruh objek kunci (wajah karakter, tubuh & *cerci* kecoak di cutaway, prop penting) WAJIB berada di dalam **Safe Hero Zone (`x: 80–880px, y: 260–1300px`)** — bebas dari **22% zona caption bawah (`y > 1500px`)** dan **16% zona tombol kanan (`x > 907px`)**.
+   - Posisi subtitle karaoke resmi adalah **`MarginV=420`** (aman tepat di atas 22% caption UI dan di bawah subjek `y ≤ 1300px`).
+   - Pada adegan True FPV darat/memanjat, ujung antena & 2 kaki depan beruas wajib naik cukup tinggi ke area aman agar tetap terbaca walau 22% terbawah tertutup UI.
+4. **Hard Gate 1 — Adaptive Pro Storyboard Gate & In-Action Rule:**
+   - **In-Action Storyboard Rule (Permanen EP002+):** Untuk seluruh episode EP002+, setiap panel storyboard WAJIB menangkap momen **in-action / puncak kontak aksi** (misal jari benar-benar sedang menyentuh saklar, tangan sedang menggenggam prop, atau momen tumbukan), bukan frame tanggung sebelum/sesudah aksi, agar logika gerakan langsung terverifikasi dari gambar diam.
+   - Sebelum render video final `1080×1920 @ 30fps`, WAJIB render **Storyboard Profesional Low-Res (`270×480` per panel, 6–8 panel/sheet, jumlah panel adaptif tanpa batas kaku)** lengkap dengan kartu info produksi + **overlay simulasi UI Short-Form (`22% bawah`, `16% kanan`, `Safe Hero Zone`, & kotak subtitle `MarginV=420`)** pada panel kunci & klimaks.
    - **DILARANG KERAS** menjalankan render video final `--final` sebelum user membalas secara eksplisit: **`ACC STORYBOARD`**.
-4. **Keamanan & Rahasia:**
+5. **Keamanan & Rahasia:**
    - DILARANG keras menulis atau men-commit token rahasia (`HF_TOKEN`, API key ElevenLabs, dll.) ke file mana pun di repo GitHub.
 
 ---
 
 ## 4. Status Terkini Proyek & Backlog
 - **Episode Aktif:** `EP001 — Tragedi Wastafel Jam 2 Pagi` (`04_episodes/ep001_kecoak_dapur/`)
-  - ✅ VO `Senandika` 1-Take (`41.28s`) + `vo_timing_manifest.json` + `subtitles.ass` terkunci.
+  - ✅ VO `Senandika` 1-Take (`41.28s`) + `vo_timing_manifest.json` + `subtitles.ass` (`MarginV=420`) terkunci.
   - ✅ Karakter `mas_dimas.glb` (`23.4K` tris, 52 ARKit morphs, grip telapak tangan `hand_socket_R`) resmi **ACC**.
-  - ✅ Set dapur kosan reusable `core/sets/kitchen_kosan.js` (wastafel stainless + mangkok mi + `KecoakClay`, dinding keramik + noda minyak + rak piring gantung, lantai keramik, pintu kayu + saklar Broco + jam `02:00` + rak sandal) resmi **ACC**.
-  - 🔄 **Tahap Saat Ini (Hard Gate 1):** Koreografi lengkap `scene_ep001.js` + Storyboard Profesional Low-Res (`storyboard_sheet_1..4.png`) siap direview. Menunggu **`ACC STORYBOARD`** sebelum render video final 1080p + audio mix `-14 LUFS`.
+  - ✅ Set dapur kosan reusable `core/sets/kitchen_kosan.js` (wastafel stainless + mangkok mi + sisa bumbu/minyak dinding mangkok + `KecoakClay`, dinding keramik + noda minyak + rak piring gantung, lantai keramik, pintu kayu + saklar Broco + jam `02:00` + rak sandal) resmi **ACC**.
+  - ✅ Storyboard ACC + Render Final `1080×1920 @ 30fps` (`final_ep001.mp4`, 4-layer audio `-14 LUFS`, burn-in `subtitles.ass` `MarginV=420`).
 - **Backlog Minor (Pasca-EP001):**
   - Polesan ekstra siluet/helai rambut `Mas Dimas` (`Human.short01`) — simpan untuk iterasi setelah EP001 tayang, JANGAN ubah model saat EP001 masih tahap storyboard/render.

@@ -243,31 +243,81 @@ try {
         const im = await loadImg(it.img);
         ctx.drawImage(im, x0, y0, PANEL_W, PANEL_H);
 
-        // Optional Subtitle Safe-Zone Simulation Overlay (`MarginV=380` on 1920px = 95px from bottom on 480px!)
-        if (it.subtitleSim) {
-          const marginPx = Math.round((380 / 1920) * PANEL_H); // 95 px from bottom
-          const boxH = 38;
-          const boxY = y0 + PANEL_H - marginPx - boxH;
-          const boxX = x0 + 14;
-          const boxW = PANEL_W - 28;
-
-          // Safe-zone guide outline
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-          ctx.lineWidth = 1.5;
+        // Short-Form UI Safe-Zone Simulation Overlay (TikTok / Shorts / Reels: 22% bottom caption, 16% right buttons, Safe Hero Zone 80-880 x 260-1300)
+        if (it.showSafeZoneUI) {
+          // 1. Bottom 22% platform caption/profile zone (`y = 78%..100%`)
+          const capY = y0 + Math.round(PANEL_H * 0.78);
+          const capH = PANEL_H - Math.round(PANEL_H * 0.78);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+          ctx.fillRect(x0, capY, PANEL_W, capH);
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.70)';
+          ctx.lineWidth = 1;
           ctx.setLineDash([4, 3]);
-          ctx.strokeRect(boxX - 4, boxY - 4, boxW + 8, boxH + 8);
+          ctx.beginPath();
+          ctx.moveTo(x0, capY);
+          ctx.lineTo(x0 + PANEL_W, capY);
+          ctx.stroke();
+
+          // 2. Right 16% platform buttons zone (`x = 84%..100%, y = 42%..78%`)
+          const btnW = Math.round(PANEL_W * 0.16);
+          const btnX = x0 + PANEL_W - btnW;
+          const btnY = y0 + Math.round(PANEL_H * 0.42);
+          const btnH = capY - btnY;
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+          ctx.fillRect(btnX, btnY, btnW, btnH);
+          ctx.strokeRect(btnX, btnY, btnW, btnH);
+
+          // Tiny vertical button icons indicator inside right 16% zone
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          for (let b = 0; b < 4; b++) {
+            ctx.beginPath();
+            ctx.arc(btnX + btnW / 2, btnY + 22 + b * 36, 9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. Safe Hero Zone guide (`x: 80-880px, y: 260-1300px` on 1080x1920)
+          const shX = x0 + Math.round((80 / 1080) * PANEL_W);
+          const shY = y0 + Math.round((260 / 1920) * PANEL_H);
+          const shW = Math.round((800 / 1080) * PANEL_W);
+          const shH = Math.round((1040 / 1920) * PANEL_H);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.strokeRect(shX, shY, shW, shH);
           ctx.setLineDash([]);
 
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          ctx.fillStyle = 'rgba(252, 165, 165, 0.90)';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('CAPTION UI 22% (DO NOT COVER HERO)', x0 + 8, capY + 13);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.88)';
+          ctx.fillText('SAFE HERO ZONE', shX + 4, shY + 11);
+        }
+
+        // Karaoke Subtitle Safe-Zone Simulation Overlay (`MarginV=420` on 1920px = 105px from bottom -> sits strictly ABOVE 22% UI!)
+        if (it.subtitleSim) {
+          const marginPx = Math.round((420 / 1920) * PANEL_H); // 105 px from bottom (y=375 bottom edge -> strictly above capY=374!)
+          const boxH = 34;
+          const boxY = y0 + PANEL_H - marginPx - boxH;
+          const boxX = x0 + 16;
+          const boxW = Math.round(PANEL_W * 0.80);
+
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(boxX - 2, boxY - 2, boxW + 4, boxH + 4);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.76)';
           ctx.fillRect(boxX, boxY, boxW, boxH);
 
           ctx.fillStyle = '#FACC15';
-          ctx.font = 'bold 13px sans-serif';
+          ctx.font = 'bold 12px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(it.subtitleSim, x0 + PANEL_W / 2, boxY + 23);
-          ctx.fillStyle = '#7DD3FC';
-          ctx.font = 'bold 9px sans-serif';
-          ctx.fillText('SAFE-ZONE SUBTITLE SIM (MarginV=380)', x0 + PANEL_W / 2, boxY - 7);
+          ctx.fillText(it.subtitleSim, boxX + boxW / 2, boxY + 21);
+          ctx.fillStyle = '#FDE047';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.fillText('SUBTITLE (MarginV=420)', boxX + boxW / 2, boxY - 5);
           ctx.textAlign = 'left';
         }
 

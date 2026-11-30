@@ -1,0 +1,26 @@
+{
+  "episode": "EP001",
+  "duration_s": 41.28,
+  "vo": "audio/vo_master.wav",
+  "vo_gain_db": -6.0,
+  "room_tone": { "sfx": "room_tone_night", "gain_db": -32.0, "hard_cut_s": 40.45 },
+  "bgm": { "sfx": "bgm_night_sneaky", "gain_db": -22.0, "duck_db": -9.0, "fade_in_s": 0.6, "fade_out_start_s": 38.2, "cut_s": 38.95 },
+  "silence_from_s": 40.45,
+  "silence_fade_ms": 40,
+  "cues": [
+    { "t": 1.60, "sfx": "light_switch", "gain_db": -4.0, "note": "Broco switch pressed — ceiling lamp ON" },
+    { "t": 9.30, "sfx": "sandal_grab", "gain_db": -9.0, "note": "SandalIjo snatched from rack" },
+    { "t": 13.60, "sfx": "sandal_whoosh", "gain_db": -6.0, "note": "Bullet-time swing" },
+    { "t": 14.85, "sfx": "sandal_slap", "gain_db": -3.0, "note": "Sandal slams the bowl" },
+    { "t": 14.88, "sfx": "broth_splash", "gain_db": -9.0, "note": "Leftover broth splash" },
+    { "t": 15.85, "sfx": "scurry_ticks", "gain_db": -12.0, "duck_under_vo_db": -8.0, "loop_until": 22.40, "note": "90° wall sprint" },
+    { "t": 23.60, "sfx": "oil_slip", "gain_db": -10.0, "note": "Oil slick slip" },
+    { "t": 25.10, "sfx": "scurry_ticks", "gain_db": -13.0, "duck_under_vo_db": -8.0, "loop_until": 25.70, "note": "Leg scramble after slip" },
+    { "t": 25.15, "sfx": "oil_slip", "gain_db": -12.0, "note": "Second slip" },
+    { "t": 26.40, "sfx": "sandal_whoosh", "gain_db": -7.0, "note": "Rising sandal threat" },
+    { "t": 30.90, "sfx": "wing_buzz", "gain_db": -9.0, "duck_under_vo_db": -5.0, "loop_until": 40.45, "fade_out_ms": 0, "note": "Wings open — buzz until impact" },
+    { "t": 38.00, "sfx": "sandal_drop", "gain_db": -8.0, "note": "Mas Dimas drops the sandal" },
+    { "t": 40.06, "sfx": "gasp_terror", "gain_db": -6.0, "note": "Terror gasp right after 'BANG.'" },
+    { "t": 40.37, "sfx": "impact_thud", "gain_db": -3.0, "note": "Bug hits face — hard cut to black @40.45" }
+  ]
+}

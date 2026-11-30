@@ -211,49 +211,232 @@ function buildInstantNoodleBowl() {
   rimRing.position.y = 0.087;
   g.add(rimRing);
 
-  const brothMat = createNoodleBrothMaterial();
-  const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.014, 24), brothMat);
-  broth.position.y = 0.046;
+  const brothMat = new THREE.MeshPhysicalMaterial({
+    color: '#E6A312',
+    roughness: 0.06,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    transparent: true,
+    opacity: 0.68,
+  });
+  // Thin leftover oily yellow broth puddle strictly at the BOTTOM of the bowl (far below the 0.088m rim!)
+  const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.056, 0.006, 24), brothMat);
+  broth.position.y = 0.019;
   g.add(broth);
 
+  // Subtle oily sheen residue ring clinging low on the inner wall
+  const sheenRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.062, 0.072, 24),
+    new THREE.MeshPhysicalMaterial({
+      color: '#E6A618',
+      roughness: 0.05,
+      clearcoat: 1.0,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  sheenRing.rotation.x = -Math.PI / 2;
+  sheenRing.position.y = 0.023;
+  g.add(sheenRing);
+
+  // ONLY 5 truly organic, asymmetric thin curly leftover noodle strands lying flat on the bowl floor (ZERO DNA pattern!)
   const noodleMat = createNoodleMaterial();
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const rad = 0.020 + (i % 4) * 0.014;
-    const curvePts = [];
-    for (let s = 0; s <= 10; s++) {
-      const f = s / 10;
-      const ang = a + f * 1.45;
-      const r = rad + Math.sin(f * Math.PI * 3.5 + i) * 0.010;
-      const y = 0.052 + Math.sin(f * Math.PI * 2.5 + i * 0.7) * 0.005;
-      curvePts.push(new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r));
-    }
-    const curve = new THREE.CatmullRomCurve3(curvePts);
-    const strand = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.0028, 6, false), noodleMat);
+  const leftoverStrands = [
+    [[-0.044, 0.024, -0.012], [-0.028, 0.025, -0.026], [-0.006, 0.024, -0.018], [0.016, 0.025, -0.030], [0.034, 0.026, -0.015]],
+    [[-0.032, 0.024,  0.024], [-0.012, 0.026,  0.012], [ 0.004, 0.025,  0.028], [0.026, 0.024,  0.018], [0.042, 0.027,  0.030]],
+    [[-0.018, 0.025, -0.038], [ 0.002, 0.024, -0.022], [-0.008, 0.026,  0.002], [0.012, 0.025,  0.010], [0.006, 0.024,  0.034]],
+    [[-0.046, 0.027,  0.008], [-0.030, 0.025,  0.002], [-0.020, 0.026, -0.010], [-0.034, 0.025, -0.022]],
+    [[ 0.022, 0.025, -0.004], [ 0.036, 0.027,  0.006], [ 0.028, 0.026,  0.022], [ 0.048, 0.031,  0.010]],
+    // 1 tiny stray curly leftover fragment clinging low on the inner wall slope (still far below rim!)
+    [[ 0.052, 0.036,  0.018], [ 0.060, 0.043,  0.004], [ 0.056, 0.046, -0.012]],
+  ];
+  for (const rawPts of leftoverStrands) {
+    const curve = new THREE.CatmullRomCurve3(rawPts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+    const strand = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.0021, 6, false), noodleMat);
     g.add(strand);
   }
+
+  // USED-BOWL RESIDUE: thin glossy yellow-orange seasoning-oil film, tide marks, drips & fine
+  // spice/chili/scallion specks clinging to the INNER ceramic wall (realistic "habis dimakan" look).
+  const residueLining = buildBowlResidueLining();
+  if (residueLining) g.add(residueLining);
 
   return g;
 }
 
+/**
+ * Procedural CanvasTexture of used instant-noodle bowl inner-wall residue.
+ * Canvas top (v=1) = upper inner wall, canvas bottom (v=0) = near bowl floor. Horizontally wraps.
+ */
+function createBowlResidueTexture() {
+  if (typeof document === 'undefined') return null;
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  let seed = 90210;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  ctx.clearRect(0, 0, S, S);
+
+  // 1. Soft amber oil film rising from floor (strongest at bottom, fades out up the wall)
+  const film = ctx.createLinearGradient(0, S, 0, S * 0.35);
+  film.addColorStop(0.0, 'rgba(222,144,24,0.64)');
+  film.addColorStop(0.45, 'rgba(230,154,30,0.32)');
+  film.addColorStop(1.0, 'rgba(236,170,40,0.0)');
+  ctx.fillStyle = film;
+  ctx.fillRect(0, 0, S, S);
+
+  // 2. Wavy tide marks (broth level lines left as the soup was eaten) — wrap seamlessly
+  const tides = [
+    { v: 0.30, a: 0.66, w: 6.0, col: '214,128,22' },
+    { v: 0.47, a: 0.50, w: 4.0, col: '222,140,26' },
+    { v: 0.63, a: 0.34, w: 3.0, col: '228,150,30' },
+  ];
+  for (const td of tides) {
+    const baseY = S * (1 - td.v);
+    const ph1 = rnd() * Math.PI * 2, ph2 = rnd() * Math.PI * 2;
+    ctx.strokeStyle = `rgba(${td.col},${td.a})`;
+    ctx.lineWidth = td.w;
+    ctx.beginPath();
+    for (let x = 0; x <= S; x += 4) {
+      const u = x / S;
+      const y = baseY + Math.sin(u * Math.PI * 2 * 3 + ph1) * 6 + Math.sin(u * Math.PI * 2 * 7 + ph2) * 2.5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // faint film band just below each tide line
+    const band = ctx.createLinearGradient(0, baseY, 0, baseY + 26);
+    band.addColorStop(0, `rgba(${td.col},${td.a * 0.45})`);
+    band.addColorStop(1, `rgba(${td.col},0)`);
+    ctx.fillStyle = band;
+    ctx.fillRect(0, baseY, S, 26);
+  }
+
+  // 3. Oil drips running down from the tide marks
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * S;
+    const y0 = S * (1 - (0.28 + rnd() * 0.36));
+    const len = 18 + rnd() * 70;
+    const w = 1.5 + rnd() * 3.0;
+    const gr = ctx.createLinearGradient(0, y0, 0, y0 + len);
+    gr.addColorStop(0, 'rgba(216,130,22,0.60)');
+    gr.addColorStop(1, 'rgba(220,136,24,0.0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.ellipse(x, y0 + len / 2, w, len / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(206,120,20,0.42)';
+    ctx.beginPath();
+    ctx.arc(x, y0 + len * 0.92, w * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4. Seasoning-oil smears (spoon/noodle swipes) in orange-red chili oil tones
+  for (let i = 0; i < 12; i++) {
+    const x = rnd() * S;
+    const y = S * (1 - (0.12 + rnd() * 0.45));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rnd() - 0.5) * 0.9);
+    const rx = 14 + rnd() * 30, ry = 3 + rnd() * 7;
+    const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    const red = rnd() < 0.4;
+    sg.addColorStop(0, red ? 'rgba(200,78,22,0.42)' : 'rgba(224,142,26,0.46)');
+    sg.addColorStop(1, 'rgba(224,142,26,0.0)');
+    ctx.fillStyle = sg;
+    ctx.scale(1, ry / rx);
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. Fine spice specks: chili flakes, dried scallion, pepper/brown seasoning powder, fried shallot
+  const speckCols = [
+    ['139,30,16', 0.85], ['168,44,18', 0.80], ['88,52,18', 0.85],
+    ['63,107,42', 0.85], ['48,36,22', 0.80], ['196,110,30', 0.75],
+  ];
+  for (let i = 0; i < 620; i++) {
+    const v = Math.pow(rnd(), 1.7) * 0.72; // denser low on the wall
+    const x = rnd() * S;
+    const y = S * (1 - v);
+    const [col, a] = speckCols[Math.floor(rnd() * speckCols.length)];
+    ctx.fillStyle = `rgba(${col},${a})`;
+    const r = 0.6 + rnd() * (rnd() < 0.08 ? 2.6 : 1.3);
+    ctx.beginPath();
+    if (rnd() < 0.3) ctx.ellipse(x, y, r * 1.8, r * 0.7, rnd() * Math.PI, 0, Math.PI * 2);
+    else ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildBowlResidueLining() {
+  const tex = createBowlResidueTexture();
+  if (!tex) return null;
+  // Follow the inner ceramic wall profile, inset ~1.1 mm toward the axis (y: 0.018 -> 0.080)
+  const innerR = (y) => (y <= 0.052 ? 0.058 + (y - 0.014) * (0.032 / 0.038) : 0.090 + (y - 0.052) * (0.013 / 0.038));
+  const pts = [];
+  const N = 14;
+  for (let i = 0; i <= N; i++) {
+    const y = 0.018 + (0.080 - 0.018) * (i / N);
+    pts.push(new THREE.Vector2(innerR(y) - 0.0011, y + 0.0004));
+  }
+  const mat = new THREE.MeshPhysicalMaterial({
+    map: tex,
+    color: '#FFFFFF',
+    roughness: 0.07,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  const lining = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), mat);
+  lining.name = 'BowlInnerResidue';
+  lining.renderOrder = 2;
+  lining.receiveShadow = true;
+  return lining;
+}
+
+/**
+ * 2-tier thigh/hip-height wooden sandal rack (0.64 m top shelf) so Mas Dimas can grab SandalIjo naturally!
+ */
 function buildLowSandalRack(woodMat) {
   const g = new THREE.Group();
-  g.name = 'LowSandalRack';
-  const legGeo = new THREE.BoxGeometry(0.028, 0.24, 0.028);
-  for (const [lx, lz] of [[-0.24, -0.13], [0.24, -0.13], [-0.24, 0.13], [0.24, 0.13]]) {
+  g.name = 'TwoTierSandalRack';
+  const rackH = 0.66;
+  const legGeo = new THREE.BoxGeometry(0.032, rackH, 0.032);
+  for (const [lx, lz] of [[-0.25, -0.14], [0.25, -0.14], [-0.25, 0.14], [0.25, 0.14]]) {
     const leg = new THREE.Mesh(legGeo, woodMat);
-    leg.position.set(lx, 0.12, lz);
+    leg.position.set(lx, rackH / 2, lz);
     leg.castShadow = true;
     leg.receiveShadow = true;
     g.add(leg);
   }
-  const railGeo = new THREE.BoxGeometry(0.50, 0.016, 0.042);
-  for (const rz of [-0.08, 0.0, 0.08]) {
-    const slatTop = new THREE.Mesh(railGeo, woodMat);
-    slatTop.position.set(0, 0.22, rz);
-    slatTop.castShadow = true;
-    slatTop.receiveShadow = true;
-    g.add(slatTop);
+  const railGeo = new THREE.BoxGeometry(0.52, 0.018, 0.048);
+  // Lower tier (0.24m) & Upper tier (0.64m — hip/thigh height!)
+  for (const shelfY of [0.24, 0.64]) {
+    for (const rz of [-0.09, 0.0, 0.09]) {
+      const slat = new THREE.Mesh(railGeo, woodMat);
+      slat.position.set(0, shelfY, rz);
+      slat.castShadow = true;
+      slat.receiveShadow = true;
+      g.add(slat);
+    }
   }
   return g;
 }
@@ -285,10 +468,14 @@ export async function buildKosanKitchenSet(scene, renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const hdrTex = await hdrLoader.loadAsync(`${PROPS_BASE}/hdri/small_empty_room_3_1k.hdr`);
   hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = pmrem.fromEquirectangular(hdrTex).texture;
-  scene.environmentIntensity = 0.22;
+  const envMapTex = pmrem.fromEquirectangular(hdrTex).texture;
+  scene.environment = null;
   hdrTex.dispose();
   pmrem.dispose();
+
+  const hemiFill = new THREE.HemisphereLight('#BFD2FF', '#6E5540', 0.36);
+  hemiFill.name = 'AmbientHemiFill';
+  root.add(hemiFill);
 
   scene.background = new THREE.Color('#0E1320');
   scene.fog = new THREE.Fog('#121726', 5.8, 12.0);
@@ -432,31 +619,40 @@ export async function buildKosanKitchenSet(scene, renderer) {
   const oilPatchMat = createOilPatchMaterial();
   const oilPatch = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.46), oilPatchMat);
   oilPatch.name = 'WallGlossyOilSplatter';
-  oilPatch.position.set(SINK_X, 1.54, BACK_Z + 0.011);
+  oilPatch.castShadow = false;
+  oilPatch.receiveShadow = false;
+  oilPatch.position.set(SINK_X, 1.54, BACK_Z + 0.010);
   root.add(oilPatch);
 
+  // Ultra-flat slick glossy semi-transparent amber cooking-oil sheen streaks (NOT thick cream pancakes!)
   const oilDropMat = new THREE.MeshPhysicalMaterial({
-    color: '#F2A912',
-    roughness: 0.05,
+    color: '#E8A310',
+    roughness: 0.04,
     metalness: 0.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
+    clearcoatRoughness: 0.03,
+    reflectivity: 1.0,
+    ior: 1.47,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.48,
+    depthWrite: false,
   });
   let seed = 4211;
   const nextRand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let i = 0; i < 24; i++) {
-    const r = 0.008 + nextRand() * 0.015;
-    const dm = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), oilDropMat);
-    dm.scale.set(1.0, 1.5, 0.35);
+  for (let i = 0; i < 22; i++) {
+    const r = 0.007 + nextRand() * 0.013;
+    const dm = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), oilDropMat);
+    // Razor-flat against ceramic tile (`scale.z = 0.04`), elongated slightly vertically like running oil streaks!
+    dm.scale.set(0.85 + nextRand() * 0.45, 1.35 + nextRand() * 0.85, 0.04);
+    dm.castShadow = false;
+    dm.receiveShadow = false;
     dm.position.set(
       SINK_X + (nextRand() - 0.5) * 0.34,
       1.53 + (nextRand() - 0.5) * 0.30,
-      BACK_Z + 0.012
+      BACK_Z + 0.0108
     );
     root.add(dm);
   }
@@ -573,10 +769,10 @@ export async function buildKosanKitchenSet(scene, renderer) {
   sinkGroup.add(drain);
 
   const faucetCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(SINK_X - 0.08, 0.85, -1.39),
-    new THREE.Vector3(SINK_X - 0.08, 1.08, -1.38),
-    new THREE.Vector3(SINK_X - 0.08, 1.12, -1.27),
-    new THREE.Vector3(SINK_X - 0.08, 1.05, -1.21),
+    new THREE.Vector3(SINK_X + 0.22, 0.85, -1.39),
+    new THREE.Vector3(SINK_X + 0.22, 1.08, -1.38),
+    new THREE.Vector3(SINK_X + 0.22, 1.12, -1.27),
+    new THREE.Vector3(SINK_X + 0.22, 1.05, -1.21),
   ]);
   const faucetMesh = new THREE.Mesh(new THREE.TubeGeometry(faucetCurve, 20, 0.014, 12, false), chromeMat);
   faucetMesh.castShadow = true;
@@ -726,18 +922,22 @@ export async function buildKosanKitchenSet(scene, renderer) {
     roughness: 0.68,
     metalness: 0.0,
   });
+  // 2-tier waist/thigh-height sandal rack right next to the closed bedroom door!
   const sandalRack = buildLowSandalRack(woodMat);
   sandalRack.rotation.y = -Math.PI / 2;
-  sandalRack.position.set(RIGHT_X - 0.24, 0.0, 0.86);
+  sandalRack.position.set(RIGHT_X - 0.22, 0.0, 0.90);
   root.add(sandalRack);
 
+  // Pair of green SandalIjo sitting neatly on TOP TIER (`y = 0.65m`) so Mas Dimas snatches them naturally!
+  const SANDAL_TOP_Y = 0.65;
   const floorSandals = [];
-  for (const [sx, sz, sRot] of [[RIGHT_X - 0.56, 0.68, -1.42], [RIGHT_X - 0.56, 0.86, -1.66]]) {
+  for (const [sx, sz, sRot] of [[RIGHT_X - 0.22, 0.78, -1.52], [RIGHT_X - 0.22, 1.00, -1.62]]) {
     const sf = buildSandalHijau();
     unifyMaterial(sf, { minRoughness: 0.58, maxRoughness: 0.72, maxMetalness: 0.05 });
     sf.rotation.x = -Math.PI / 2;
-    const { wrapper: sfWrap } = fitAndGroundProp(sf, { targetMaxDim: 0.25, targetY: 0.0, rotY: sRot });
-    sfWrap.position.set(sx, 0.0, sz);
+    const { wrapper: sfWrap } = fitAndGroundProp(sf, { targetMaxDim: 0.25, targetY: SANDAL_TOP_Y, rotY: sRot });
+    sfWrap.position.x = sx;
+    sfWrap.position.z = sz;
     root.add(sfWrap);
     floorSandals.push(sfWrap);
   }
@@ -765,7 +965,7 @@ export async function buildKosanKitchenSet(scene, renderer) {
       source: 'Poly Haven CC0',
       targetHeight: 0.24,
       targetY: COUNTER_Y,
-      pos: [-0.42, 0, -1.28],
+      pos: [-0.46, 0, -1.30],
       rotY: 0.48,
     }),
     loadCC0('models/small_oil_can_01/small_oil_can_01_1k.gltf', {
@@ -773,7 +973,7 @@ export async function buildKosanKitchenSet(scene, renderer) {
       source: 'Poly Haven CC0',
       targetHeight: 0.21,
       targetY: COUNTER_Y,
-      pos: [-0.24, 0, -1.32],
+      pos: [-0.46, 0, -1.04],
       rotY: -0.25,
     }),
     loadCC0('models/wooden_cutting_board/wooden_cutting_board_1k.gltf', {
@@ -828,24 +1028,27 @@ export async function buildKosanKitchenSet(scene, renderer) {
       source: 'Poly Haven CC0',
       targetHeight: 0.46,
       targetY: 0.0,
-      pos: [1.34, 0, -1.08],
+      pos: [1.12, 0, -1.16],
       rotY: -0.4,
     }),
+    // Relocated chairs against right/back wall beside door (safe clearance from sandal rack, visible in #01-#08 & #19!)
     loadCC0('models/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf', {
       name: 'PH_MonoblocChair',
       source: 'Poly Haven CC0',
       targetHeight: 0.80,
       targetY: 0.0,
-      pos: [-1.30, 0, 1.15],
-      rotY: 2.35,
+      pos: [0.92, 0, 1.56],
+      rotY: 3.02,
+      tintColor: '#A97B52',
+      tintStrength: 0.52,
     }),
     loadCC0('models/quaternius/Stool.glb', {
       name: 'Quaternius_Stool',
       source: 'Quaternius CC0',
-      targetHeight: 0.46,
+      targetHeight: 0.48,
       targetY: 0.0,
-      pos: [-1.25, 0, 1.75],
-      rotY: 0.42,
+      pos: [1.46, 0, -0.78],
+      rotY: -0.42,
     }),
   ]);
 
@@ -863,6 +1066,31 @@ export async function buildKosanKitchenSet(scene, renderer) {
   sponge.rotation.y = 0.28;
   root.add(sponge);
 
+  // Apply selective PMREM envMap ONLY to metallic/glossy/wet surfaces + skip shadow pass on tiny clutter
+  const envMats = [];
+  const skipShadowNames = new Set([
+    'PH_CardboardBox', 'PH_WaterGallon', 'PH_TrashCan', 'PH_ElectricStove',
+    'PH_ElectricKettle', 'PH_EnamelPot', 'PH_BrassPan', 'PH_OilBottle',
+    'PH_DishSoapBottle', 'PH_BleachBottle', 'PH_CuttingBoard', 'PH_WoodenSpoon',
+  ]);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    let p = o;
+    while (p && p !== root) {
+      if (skipShadowNames.has(p.name)) { o.castShadow = false; break; }
+      p = p.parent;
+    }
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of mats) {
+      if ((m.metalness || 0) > 0.25 || (m.clearcoat || 0) > 0.45) {
+        m.envMap = envMapTex;
+        m.envMapIntensity = 0.22;
+        m.needsUpdate = true;
+        envMats.push(m);
+      }
+    }
+  });
+
   /**
    * Deterministic lighting switch (`on` in `[0..1]`):
    *   0.0 = 02:00 AM deep midnight blue (overhead lamp OFF, moonlight rim + Broco indicator LED)
@@ -874,13 +1102,17 @@ export async function buildKosanKitchenSet(scene, renderer) {
   const _rimOn = new THREE.Color('#6CA3FF');
   function setLightState(on = 1.0) {
     const k = Math.max(0, Math.min(1, on));
+    keyLight.visible = k > 0.002;
     keyLight.intensity = 18.0 * k;
     faceBounce.intensity = 1.95 * k + 0.35 * (1 - k);
     faceBounce.color.set(k > 0.3 ? '#FFE8CC' : '#3C6BD4');
     rimLight.intensity = 1.12 * k + 1.45 * (1 - k);
     rimLight.color.lerpColors(_rimNight, _rimOn, k);
+    nightMoonFill.visible = (1 - k) > 0.002;
     nightMoonFill.intensity = 1.10 * (1 - k);
-    scene.environmentIntensity = 0.08 + 0.14 * k;
+    hemiFill.intensity = 0.16 + 0.24 * k;
+    const ei = 0.08 + 0.16 * k;
+    for (const m of envMats) m.envMapIntensity = ei;
     scene.background.lerpColors(_colNight, _colDay, k);
     if (scene.fog) scene.fog.color.copy(scene.background);
     bulbMat.emissiveIntensity = 3.5 * k;

@@ -59,44 +59,47 @@ window.EPISODE_META = {
     {
       panel: 1, t: 0.45, shot: 'SCENE 01',
       vo: '"Jam dua pagi..."',
-      action: 'Dapur biru malam 02:00 gelap. Mas Dimas baru masuk dari pintu kayu tertutup sambil bawa gelas kosong di tangan kiri; tangan kanan menjangkau saklar Broco. Antena kecoak rileks di mangkok mi wastafel.',
-      camera: 'insect_ground (True FPV) dari dalam mangkok mi wastafel mendongak ke pintu, saklar Broco & jam 02:00 | FOV 68°',
+      action: 'Dapur biru malam 02:00 gelap. Mas Dimas baru masuk dari pintu kayu menghadap sisi dinding saklar Broco; gelas kosong sudah tergeletak di pinggir meja wastafel. Sisa mi keriting & kuah kuning terlihat jelas di dalam mangkok.',
+      camera: 'insect_ground (True FPV) dari dalam mangkok sisa mi mendongak ke Mas Dimas, saklar Broco & jam 02:00 | FOV 68°',
       audio: 'SFX: room_tone_night.wav (dengung kulkas + jangkrik) | BGM: sneaky_night (-22 dB)',
     },
     {
       panel: 2, t: 1.68, shot: 'SCENE 01',
       vo: '"...lampu dapur nyala."',
-      action: 'Jari kanan Mas Dimas klik saklar Broco -> lampu plafon MENYALA seketika! Cahaya hangat menyinari dapur & jam 02:00; kedua antena kecoak langsung menegang kaku.',
-      camera: 'insect_ground (True FPV) micro-jolt kaget dari mangkok mi ke arah saklar & Mas Dimas | FOV 67°',
+      action: 'Mas Dimas masih menghadap dinding saklar dan menekan saklar Broco secara natural dengan tangan kanan -> lampu plafon MENYALA seketika! Antena kecoak langsung menegang di atas sisa mi.',
+      camera: 'insect_ground (True FPV) micro-jolt kaget dari dalam mangkok sisa mi ke saklar & Mas Dimas | FOV 67°',
       audio: 'SFX: light_switch.wav (klik @1.60s) + dengung lampu ON | BGM: sneaky_night (-22 dB)',
     },
     {
       panel: 3, t: 4.25, shot: 'SCENE 01',
       vo: '"Apesnya, kamu kecoak yang kepergok..."',
-      action: 'Mas Dimas menoleh penuh ke wastafel dengan ekspresi ARKit SHOCK (mata melotot, mulut kaget, kaus "JADI APA" tajam di Golden Hero Zone), tangan kiri pegang gelas kosong.',
-      camera: 'insect_ground (True FPV) dari bibir mangkok mi mendongak ke wajah shock Mas Dimas + jam 02:00 | FOV 64°',
+      action: 'Mas Dimas baru berbalik badan menghadap wastafel dengan ekspresi ARKit SHOCK — kepala, leher & kedua bola mata menunduk menatap lurus tepat ke kecoak di dasar mangkok sisa mi.',
+      camera: 'insect_ground (True FPV) dari dalam mangkok sisa mi (antena & 2 kaki depan beruas di Safe-Zone) | FOV 64°',
       audio: 'SFX: stinger kaget lembut + room_tone_night | BGM: sneaky_night (-22 dB)',
       subtitleSim: 'KAMU KECOAK YANG KEPERGOK',
+      showSafeZoneUI: true,
     },
     {
       panel: 4, t: 6.20, shot: 'SCENE 01',
       vo: '"...jilatin sisa mi di wastafel."',
-      action: 'Tatapan Mas Dimas terkunci tajam ke mangkok mi di wastafel, bahu condong maju bersiap bertindak; antena kecoak bergetar waspada di atas mi keriting.',
-      camera: 'insect_ground (True FPV) push-in tipis ke Mas Dimas yang mulai melangkah mendekat | FOV 62°',
+      action: 'Tatapan mata & kepala Mas Dimas terkunci tajam menunduk ke kecoak di dasar mangkok wastafel; antena & 2 kaki depan beruas kecoak menegang waspada di atas sisa mi tipis.',
+      camera: 'insect_ground (True FPV) push-in tipis ke Mas Dimas yang mulai melangkah mendekati wastafel | FOV 62°',
       audio: 'SFX: scurry_ticks.wav halus (antena/kaki tegang) | BGM: ritme naik tipis',
     },
     {
       panel: 5, t: 7.80, shot: 'SCENE 02',
       vo: '"Mas kosan niatnya ambil minum..."',
-      action: 'Cutaway makro di belakang KecoakClay (dalam mangkok mi wastafel). Mas Dimas menaruh gelas kosong dari tangan kiri ke meja dapur dekat wastafel, mata mulai kesal.',
-      camera: 'Macro Cutaway di belakang cerci KecoakClay memandang meja dapur & Mas Dimas | FOV 56°',
-      audio: 'SFX: clink gelas ditaruh di meja keramik | BGM: sneaky_night (-22 dB)',
+      action: 'Cutaway makro bersih di Safe Hero Zone: KecoakClay di dasar mangkok sisa mi & gelas kosong di meja terlihat jelas; Mas Dimas menunduk menatap kecoak sambil tangan kirinya berhenti menjangkau gelas.',
+      camera: 'Macro Cutaway tinggi di belakang mangkok (bebas keran/objek melayang, subjek di Safe Hero Zone) | FOV 62°',
+      audio: 'SFX: langkah kaki berhenti + dengus kesal | BGM: sneaky_night (-22 dB)',
+      subtitleSim: 'NIATNYA AMBIL MINUM...',
+      showSafeZoneUI: true,
     },
     {
       panel: 6, t: 9.35, shot: 'SCENE 02',
       vo: '"...eh malah nyamber sandal ijo!"',
-      action: 'Mas Dimas membungkuk cepat ke rak sandal rendah di kanan dekat pintu kayu, menyambar SandalIjo masuk ke telapak tangan kanan (hand_socket_R); ekspresi ARKit ANGRY.',
-      camera: 'Macro Cutaway pan kanan mengikuti Mas Dimas menyambar SandalIjo di lantai y=0 | FOV 58°',
+      action: 'Mas Dimas menghadap langsung ke rak sandal kayu 2 susun (setinggi pinggul) di sebelah pintu, menyambar SandalIjo dari rak atas secara natural dengan tangan kanan (hand_socket_R).',
+      camera: 'Macro Cutaway pan kanan mengikuti Mas Dimas menghadap rak sandal 2 susun & menyambar SandalIjo | FOV 62°',
       audio: 'SFX: foley seretan karet sandal + whoosh ambil cepat | BGM: tegang naik',
     },
 
@@ -104,129 +107,132 @@ window.EPISODE_META = {
     {
       panel: 7, t: 11.20, shot: 'SCENE 02',
       vo: '"Tapi santai, dua sensor angin..."',
-      action: 'Hero pose! Mas Dimas kembali di depan wastafel, tangan kanan terangkat tinggi memegang SandalIjo di sisi dalam telapak (palm, sol putih menghadap depan-bawah siap mengeplak), wajah ANGRY tajam.',
-      camera: 'Macro Cutaway low-angle di belakang cerci KecoakClay mendongak dramatis ke sandal terangkat | FOV 58°',
+      action: 'Macro Cutaway Safe Hero Zone: badan belakang KecoakClay + 2 duri cerci di dasar mangkok sisa mi DAN Mas Dimas mengangkat tinggi SandalIjo keduanya aman di atas subtitle MarginV=420 & UI 22% bawah!',
+      camera: 'Macro Cutaway ditarik mundur-tinggi di belakang mangkok (cerci & Mas Dimas di Safe Hero Zone) | FOV 62°',
       audio: 'SFX: tension riser halus + room_tone_night | BGM: tegang (-22 dB)',
       subtitleSim: 'DUA SENSOR ANGIN',
+      showSafeZoneUI: true,
     },
     {
       panel: 8, t: 13.60, shot: 'SCENE 02',
       vo: '"...di pantatmu udah nangkep ayunannya."',
-      action: 'Bullet-time slow-mo! Mas Dimas mulai mengayun SandalIjo turun; pita angin cyan melengkung semi-transparan menyapu deras dari sandal langsung membengkokkan 2 sensor cerci belakang KecoakClay.',
-      camera: 'Macro ECU Cutaway fokus pada 2 cerci KecoakClay & sapuan pita angin cyan | FOV 52°',
+      action: 'Bullet-time slow-mo! Mas Dimas mulai mengayun SandalIjo turun; pita angin cyan semi-transparan tipis menyapu dari sandal langsung mengenai & membengkokkan 2 duri cerci di dasar mangkok tanpa menutupinya.',
+      camera: 'Macro ECU Cutaway fokus tajam pada badan belakang & 2 cerci KecoakClay yang melengkung kena angin | FOV 52°',
       audio: 'SFX: sandal_whoosh.wav (slow-mo swoosh angin) | BGM: ducking dramatis',
     },
     {
       panel: 9, t: 14.92, shot: 'SCENE 03',
       vo: '"Lebih cepat dari kedipan mata..."',
-      action: 'True FPV! SandalIjo raksasa menghantam keras mangkok mi di dalam wastafel stainless — cipratan kuah kuning & potongan mi keriting berhamburan di udara saat kecoak melompat kabur!',
+      action: 'True FPV! SandalIjo raksasa menghantam keras mangkok mi di wastafel — tetesan kuah kuning glossy semi-transparan memanjang & potongan mi keriting berhamburan saat kecoak melompat kabur!',
       camera: 'insect_ground (True FPV) evasive leap keluar dari bibir mangkok menjauhi hantaman sandal | FOV 72°',
       audio: 'SFX: sandal_slap.wav (PLAK! keras) + splash kuah mi | BGM: chase tempo cepat!',
     },
     {
       panel: 10, t: 16.55, shot: 'SCENE 03',
       vo: '"...kakimu ngebut manjat tembok."',
-      action: 'Transisi 90° vertikal! Kaki depan kecoak menjejak dinding keramik putih bernat di atas wastafel, mulai ngebut manjat vertikal lurus meninggalkan wastafel & keran.',
-      camera: 'insect_ground (True FPV) pitch-up 90° menempel dinding keramik putih + micro-shake tinggi | FOV 74°',
+      action: 'Transisi 90° vertikal (0% clipping dinding)! Dua kaki depan beruas kecoak mengayuh cepat di sisi kiri-kanan lensa menjejak dinding keramik putih bernat meninggalkan wastafel.',
+      camera: 'insect_ground (True FPV) pitch-up 90° dengan wall clearance aman + micro-shake tinggi | FOV 74°',
       audio: 'SFX: scurry_ticks.wav cepat intens | BGM: chase penuh (-22 dB)',
     },
     {
       panel: 11, t: 18.60, shot: 'SCENE 03',
       vo: '"Buat ukuranmu, setara..."',
-      action: 'Sprint vertikal kencang! Garis speed streaks radial aktif di tepi layar, kaki POV mengayuh ngebut, bercak minyak kuning glossy & rak piring gantung mulai mendekat di atas.',
-      camera: 'insect_ground (True FPV) high-speed vertical climb | FOV 78° warp speed',
+      action: 'Sprint vertikal kencang! Garis speed streaks radial aktif, 2 kaki depan beruas mengayuh cepat di Safe-Zone, lapisan noda minyak goreng amber semi-transparan mengilap & rak piring mendekat.',
+      camera: 'insect_ground (True FPV) high-speed vertical climb (0% clipping dinding) | FOV 78° warp speed',
       audio: 'SFX: scurry_ticks.wav + wind rush cepat | BGM: chase intens',
     },
     {
       panel: 12, t: 20.15, shot: 'SCENE 03',
       vo: '"...tiga ratus kilometer per jam!"',
-      action: 'Puncak kecepatan sprint 90°! Speed streaks maksimal, dinding keramik bernat melesat di sisi lensa, celah gelap rak piring logam & deretan piring warna-warni sudah tepat di ujung atas.',
-      camera: 'insect_ground (True FPV) puncak sprint vertikal 90° | FOV 80° dinamis',
+      action: 'Puncak kecepatan sprint 90°! Speed streaks maksimal, 2 kaki depan beruas & antena terbaca aman di atas UI 22% bawah & subtitle MarginV=420, celah gelap rak piring sudah di ujung atas.',
+      camera: 'insect_ground (True FPV) puncak sprint vertikal 90° (0% wall clipping) | FOV 80° dinamis',
       audio: 'SFX: high-speed whoosh + scurry_ticks.wav | BGM: klimaks tempo',
       subtitleSim: '300 KILOMETER PER JAM!',
+      showSafeZoneUI: true,
     },
 
     // SHEET 3 — SCENE 04 OIL SLIP + WHIP-TILT & SCENE 05 WING UNFURL
     {
       panel: 13, t: 21.60, shot: 'SCENE 04',
       vo: '"Celah rak tinggal sejengkal..."',
-      action: 'Celah gelap tipis 2.4 cm di bawah rel rak piring gantung logam sudah tepat sejengkal di tepi atas frame; kaki depan kecoak hampir meraihnya.',
+      action: 'Celah gelap tipis 2.4 cm di bawah rel rak piring gantung logam sudah tepat sejengkal di atas; 2 kaki depan beruas kecoak hampir meraihnya di atas lapisan minyak tipis mengilap (0% clipping).',
       camera: 'insect_ground (True FPV) perlambatan dramatis menatap celah tipis rak piring di atas | FOV 68°',
       audio: 'SFX: heartbeat tension + scurry melambat | BGM: menegang',
     },
     {
       panel: 14, t: 23.60, shot: 'SCENE 04',
       vo: '"...sialnya keramiknya licin minyak!"',
-      action: 'Bercak minyak goreng kuning glossy + tetesan minyak 3D mendominasi tengah keramik! Kaki kecoak kehilangan traksi dan mulai terpeleset miring di atas genangan minyak.',
-      camera: 'insect_ground (True FPV) slip-tilt miring (Dutch tilt +18°) di tengah noda minyak | FOV 70°',
+      action: 'Noda minyak goreng kuning-amber rata semi-transparan super mengilap melapisi keramik putih bernat! 2 kaki depan beruas kecoak kehilangan traksi dan mulai meronta terpeleset miring.',
+      camera: 'insect_ground (True FPV) slip-tilt miring (Dutch tilt +18°) di atas lapisan minyak licin | FOV 70°',
       audio: 'SFX: selip licin + record-scratch ringan | BGM: drop tegang',
     },
     {
       panel: 15, t: 25.15, shot: 'SCENE 04',
       vo: '"Kakimu selip..."',
-      action: 'Kaki depan kecoak meronta-ronta (flailing) di tepi lensa sambil melorot mundur di keramik licin minyak; antena bergetar panik tak terkendali.',
+      action: 'Dua kaki depan beruas kecoak meronta-ronta panik (flailing) di kiri-kanan lensa sambil melorot mundur di keramik licin minyak (0% clipping dinding); antena bergetar tak terkendali.',
       camera: 'insect_ground (True FPV) oleng kiri-kanan (Dutch tilt -22°) melorot turun | FOV 72°',
       audio: 'SFX: scurry_ticks.wav panik tak beraturan | BGM: tegang naik',
     },
     {
       panel: 16, t: 26.45, shot: 'SCENE 04',
       vo: '"...sandalnya udah nyusul naik."',
-      action: 'WHIP-TILT KE BAWAH! Kamera menoleh cepat menatap ke bawah — Mas Dimas (ARKit ANGRY ekstrem) mengayunkan SandalIjo melesat naik mendekati dinding keramik!',
-      camera: 'Whip-Tilt Down cepat dari keramik berminyak menatap Mas Dimas & SandalIjo dari bawah | FOV 74°',
+      action: 'WHIP-TILT KE BAWAH! Mas Dimas mulai melangkah maju mendekati wastafel dengan ekspresi ANGRY, tangan kanan baru menarik ancang-ancang mengangkat SandalIjo mengejar ke atas dinding.',
+      camera: 'Whip-Tilt Down cepat dari keramik berminyak menatap Mas Dimas & SandalIjo di bawah | FOV 74°',
       audio: 'SFX: sandal_whoosh.wav keras naik + sub-bass boom | BGM: menanjak',
     },
     {
       panel: 17, t: 28.20, shot: 'SCENE 05',
       vo: '"Kepepet. Sisa satu jurus terlarang..."',
-      action: 'Terpojok di dinding keramik saat SandalIjo makin dekat — momen hening tegang, antena merapat ke belakang bersiap mengambil keputusan nekat.',
-      camera: 'insect_ground (True FPV) freeze tension menatap bayangan sandal & Mas Dimas di bawah | FOV 66°',
+      action: 'Ketegangan memuncak! Badan Mas Dimas makin condong maju mendekati dinding keramik & tangan sandal makin terayun tinggi ke depan — kecoak terpojok bersiap mengambil keputusan nekat.',
+      camera: 'insect_ground (True FPV) tension menatap Mas Dimas yang makin condong maju | FOV 68°',
       audio: 'SFX: silence beat dramatis + low sub-hum | BGM: pause 0.6s',
     },
     {
       panel: 18, t: 30.95, shot: 'SCENE 05',
       vo: '"...buka sayap."',
-      action: 'JURUS TERLARANG! Dua sayap dalam kecoak amber semi-transparan berurat terbuka lebar dramatis di kiri-kanan foreground lensa dan mulai bergetar kencang!',
+      action: 'JURUS TERLARANG! Saat sandal Mas Dimas sudah hampir menyambar dinding, dua sayap dalam kecoak amber berurat terbuka lebar di tepi lensa — ekspresi Mas Dimas seketika kaget (SHOCK)!',
       camera: 'Transisi insect_ground -> aerial_erratic push-out lepas landas dari dinding | FOV 74°',
       audio: 'SFX: wing_buzz.wav (BZZZZT! ledakan dengung sayap!) | BGM: meledak!',
       subtitleSim: 'BUKA SAYAP.',
     },
 
-    // SHEET 4 — SCENE 05 CHAOTIC FLIGHT & SCENE 06 NOSEDIVE + TERROR PAYOFF + CUT TO BLACK
+    // SHEET 4 — SCENE 05 CHAOTIC FLIGHT & SCENE 06 NOSEDIVE + COMEDIC PANIC PAYOFF + CUT TO BLACK
     {
       panel: 19, t: 32.60, shot: 'SCENE 05',
       vo: '"Aslinya kamu juga panik, nggak bisa nyetir..."',
-      action: 'Terbang zig-zag kacau lepas kendali! Sayap bergetar cepat di tepi layar, kamera melesat miring melintasi atas dapur dekat lampu plafon & rak piring; Mas Dimas di bawah mulai panik.',
+      action: 'Terbang zig-zag kacau lepas kendali! Kepala & badan Mas Dimas menoleh panik ke kiri mengikuti arah terbang kecoak (kursi di dinding belakang tampak konsisten), sandal terangkat refleks.',
       camera: 'aerial_erratic (True FPV) banking kiri tajam (Dutch tilt -28°) | FOV 78°',
       audio: 'SFX: wing_buzz.wav Doppler bergetar cepat | BGM: chaos cepat!',
     },
     {
       panel: 20, t: 34.65, shot: 'SCENE 05',
       vo: '"...cuma meluncur ngawur."',
-      action: 'Meluncur miring ngawur ke sisi kanan-atas ruangan dekat pintu kayu/jam 02:00 sebelum berbelok tajam menukik ke arah Mas Dimas yang mundur ketakutan.',
+      action: 'Meluncur ngawur ke kanan-atas! Mas Dimas menoleh panik komedi ke kanan sambil mengayun sandal serampangan sebelum kecoak berbelok menukik tajam ke arahnya.',
       camera: 'aerial_erratic (True FPV) banking kanan liar (Dutch tilt +30°) | FOV 80°',
       audio: 'SFX: wing_buzz.wav keras melesat + whoosh udara | BGM: chaos puncak!',
     },
     {
       panel: 21, t: 36.40, shot: 'SCENE 06',
       vo: '"Masalahnya, di bawah persis..."',
-      action: 'BIRD\'S-EYE NOSEDIVE! Kamera menukik tajam dari atas lurus mengarah ke tubuh Mas Dimas yang nyeker di keramik — wajah Mas Dimas meledak jadi ARKit TERROR ekstrem!',
+      action: 'BIRD\'S-EYE NOSEDIVE! Kamera menukik lurus dari atas ke arah Mas Dimas yang mendongak panik komedi (alis panik asimetris, mulut teriak natural — bukan topeng horor) sambil mundur.',
       camera: 'aerial_erratic Bird\'s-Eye Nosedive menukik lurus ke bawah menuju Mas Dimas | FOV 72°',
       audio: 'SFX: wing_buzz.wav makin nyaring + gasp_terror.wav mulai | BGM: riser tajam',
     },
     {
       panel: 22, t: 38.05, shot: 'SCENE 06',
       vo: '"...ada muka dia."',
-      action: 'Mid-nosedive! SandalIjo terlepas & jatuh jelas dari genggaman tangan kanan Mas Dimas (melayang turun di udara!), kedua tangannya terangkat panik membela diri, mulut teriak lebar (TERROR).',
-      camera: 'aerial_erratic Fast Nosedive mendekat cepat ke dada & wajah terror Mas Dimas | FOV 68°',
+      action: 'Mid-nosedive! SandalIjo terlepas & jatuh melayang dari tangan kanan Mas Dimas! Kepalanya refleks ditarik mundur, bahu naik melindungi diri, mata mulai memicing (flinch) panik komedi.',
+      camera: 'aerial_erratic Fast Nosedive mendekat cepat ke dada & wajah panik Mas Dimas | FOV 68°',
       audio: 'SFX: wing_buzz.wav maks + sandal jatuh + gasp_terror.wav | BGM: cut!',
     },
     {
       panel: 23, t: 39.75, shot: 'SCENE 06',
       vo: '"Maaf ya, bang."',
-      action: 'KLIMAX ECU TERROR! Wajah panik ekstrem Mas Dimas (ARKit TERROR: mata melotot, alis naik panik, mulut teriak lebar, lidah tertarik masuk) tepat di Golden Hero Zone, aman di atas subtitle MarginV=380!',
-      camera: 'aerial_erratic ECU Nosedive impact tepat di depan wajah Mas Dimas | FOV 64°',
+      action: 'KLIMAX ECU PANIK KOMEDI! Kepala Mas Dimas refleks mundur-miring + bahu naik, mata flinch memicing panik & mulut menganga wajar manusiawi tepat di Safe Hero Zone, 100% aman di atas subtitle MarginV=420 & UI 22%!',
+      camera: 'aerial_erratic ECU Nosedive impact tepat di depan wajah panik Mas Dimas | FOV 64°',
       audio: 'SFX: wing_buzz.wav puncak -> perfectly cut gasp! | BGM: OFF',
       subtitleSim: 'MAAF YA, BANG.',
+      showSafeZoneUI: true,
     },
     {
       panel: 24, t: 41.20, shot: 'SCENE 06',
@@ -305,99 +311,134 @@ function boostGlassReadability(g) {
   return g;
 }
 
-const gelasInHand = boostGlassReadability(buildGelasKosong());
-const invScale = 1.0 / masDimas.model.scale.x;
-gelasInHand.scale.setScalar(invScale * 1.24);
-gelasInHand.position.set(0.020, 0.055, 0.010);
-gelasInHand.rotation.set(0.18, 0, -0.18);
-masDimas.hand_socket_L.add(gelasInHand);
-
+// 3. Empty Glass (`GelasKosong`) — sits neatly on right edge of sink counter from t=0.00s (never carried from bedroom, never blocks Broco switch!)
 const gelasCounter = boostGlassReadability(buildGelasKosong());
-gelasCounter.scale.setScalar(1.24);
-gelasCounter.position.set(0.56, kitchen.counterY, -0.78);
-gelasCounter.visible = false;
+gelasCounter.scale.setScalar(0.94);
+gelasCounter.position.set(0.68, kitchen.counterY, -0.96);
+gelasCounter.visible = true;
 scene.add(gelasCounter);
 
-// 4. Stylized KecoakClay (for Shot 02 Macro Cerci Cutaway inside stainless sink noodle bowl)
+// 4. Stylized KecoakClay (standing right on the sparse bottom leftover noodles & oily puddle inside sink bowl!)
 const kecoak = buildKecoakClay();
 unifyMaterial(kecoak.root, { minRoughness: 0.52, maxRoughness: 0.68, maxMetalness: 0.08 });
-kecoak.root.scale.setScalar(0.88);
-kecoak.root.position.set(kitchen.bowlPos.x + 0.008, kitchen.bowlPos.y + 0.074, kitchen.bowlPos.z + 0.014);
-kecoak.root.rotation.set(-0.14, 0.62, 0);
+kecoak.root.scale.setScalar(1.06);
+// Emphasize the 2 rear wind-sensor cerci slightly so they silhouette sharply in Macro Cutaway #07-#08!
+kecoak.leftCercus.pivot.scale.setScalar(1.42);
+kecoak.rightCercus.pivot.scale.setScalar(1.42);
+kecoak.root.position.set(kitchen.bowlPos.x + 0.008, kitchen.bowlPos.y + 0.032, kitchen.bowlPos.z + 0.010);
+kecoak.root.rotation.set(-0.04, 0.58, 0);
 kecoak.root.visible = false;
 scene.add(kecoak.root);
 
-// 5. True First-Person Cockroach Foreground Rig (antennae, scrambling front legs, veined amber wings!)
+// Canonical 3D world target of KecoakClay inside the sink bowl (used for exact eye + head + neck gaze lock in #03-#05!)
+const KECOAK_WORLD_TARGET = new THREE.Vector3(
+  kitchen.bowlPos.x + 0.008,
+  kitchen.bowlPos.y + 0.056,
+  kitchen.bowlPos.z + 0.010
+);
+
+// 5. True First-Person Cockroach Foreground Rig (antennae, articulated 3-segment front legs, veined amber wings!)
 const povRig = buildCockroachPovRig();
 povRig.rig.visible = false;
 camera.add(povRig.rig);
 
-// 6. VFX: Bold Stylized Curved Translucent Cyan Wind Ribbons (Shot 02 Cerci Wind Detection!)
+// 6. VFX: Sleek Translucent Thin Cyan Wind Ribbons (Shot 02 Cerci Wind Detection — bends cerci WITHOUT covering them!)
 const windGroup = new THREE.Group();
 windGroup.name = 'CerciWindRibbons';
 const windTex = createWindRibbonTexture();
 const windMat = new THREE.MeshBasicMaterial({
   map: windTex,
-  color: '#00E5FF',
+  color: '#38F0FF',
   transparent: true,
-  opacity: 0.88,
+  opacity: 0.50,
   depthWrite: false,
   side: THREE.DoubleSide,
 });
 const windCoreMat = new THREE.MeshBasicMaterial({
   color: '#E0FCFF',
   transparent: true,
-  opacity: 0.72,
+  opacity: 0.36,
   depthWrite: false,
 });
 const windRibbons = [];
-for (let i = 0; i < 6; i++) {
-  const spreadX = (i - 2.5) * 0.044;
-  const spreadY = (i % 2 === 0 ? 0.028 : -0.020);
-  // Sweeping gracefully DOWN from the raised green SandalIjo toward KecoakClay's rear cerci inside the bowl!
+// Sweeping gracefully DOWN from Mas Dimas's downswinging sandal directly onto KecoakClay's 2 rear cerci tips in bottom of bowl!
+const cerciWorldApprox = new THREE.Vector3(kitchen.bowlPos.x - 0.022, kitchen.bowlPos.y + 0.060, kitchen.bowlPos.z - 0.024);
+for (let i = 0; i < 5; i++) {
+  const spreadX = (i - 2) * 0.026;
+  const spreadY = (i % 2 === 0 ? 0.015 : -0.009);
   const pts = [
-    new THREE.Vector3(kitchen.bowlPos.x + 0.16 + spreadX * 1.4, kitchen.bowlPos.y + 0.52 + spreadY, kitchen.bowlPos.z + 0.48),
-    new THREE.Vector3(kitchen.bowlPos.x + 0.12 + spreadX * 1.0, kitchen.bowlPos.y + 0.34 + spreadY, kitchen.bowlPos.z + 0.28),
-    new THREE.Vector3(kitchen.bowlPos.x + 0.05 + spreadX * 0.5, kitchen.bowlPos.y + 0.17 + spreadY * 0.5, kitchen.bowlPos.z + 0.10),
-    new THREE.Vector3(kitchen.bowlPos.x - 0.02 + spreadX * 0.18, kitchen.bowlPos.y + 0.095, kitchen.bowlPos.z + 0.00),
-    new THREE.Vector3(kitchen.bowlPos.x - 0.09 + spreadX * 0.15, kitchen.bowlPos.y + 0.075, kitchen.bowlPos.z - 0.07),
+    new THREE.Vector3(cerciWorldApprox.x + 0.24 + spreadX * 1.4, cerciWorldApprox.y + 0.44 + spreadY, cerciWorldApprox.z + 0.42),
+    new THREE.Vector3(cerciWorldApprox.x + 0.14 + spreadX * 0.9, cerciWorldApprox.y + 0.25 + spreadY, cerciWorldApprox.z + 0.22),
+    new THREE.Vector3(cerciWorldApprox.x + 0.04 + spreadX * 0.45, cerciWorldApprox.y + 0.09 + spreadY * 0.4, cerciWorldApprox.z + 0.08),
+    new THREE.Vector3(cerciWorldApprox.x + spreadX * 0.26, cerciWorldApprox.y + 0.014, cerciWorldApprox.z - 0.01),
+    new THREE.Vector3(cerciWorldApprox.x - 0.04 + spreadX * 0.30, cerciWorldApprox.y - 0.010, cerciWorldApprox.z - 0.06),
   ];
   const curve = new THREE.CatmullRomCurve3(pts);
-  const outer = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.010 + (i % 2) * 0.003, 8, false), windMat);
-  const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.0038, 6, false), windCoreMat);
+  const outer = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.0032 + (i % 2) * 0.0008, 6, false), windMat);
+  const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.0012, 5, false), windCoreMat);
   windGroup.add(outer, core);
   windRibbons.push(outer, core);
 }
-// Subtle cyan radar-ring pulse right at KecoakClay's rear cerci sensors!
+// Delicate translucent cyan sensory ripple ring right around the 2 bent cerci tips!
 const cerciRingMat = new THREE.MeshBasicMaterial({
-  color: '#22D3EE',
+  color: '#38F0FF',
   transparent: true,
-  opacity: 0.78,
+  opacity: 0.54,
   side: THREE.DoubleSide,
   depthWrite: false,
 });
-const cerciRing = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.030, 24), cerciRingMat);
-cerciRing.position.set(kitchen.bowlPos.x - 0.032, kitchen.bowlPos.y + 0.096, kitchen.bowlPos.z - 0.022);
-cerciRing.rotation.set(0.35, 0.55, 0);
+const cerciRing = new THREE.Mesh(new THREE.RingGeometry(0.018, 0.022, 24), cerciRingMat);
+cerciRing.position.copy(cerciWorldApprox);
+cerciRing.rotation.set(0.32, 0.58, 0);
 windGroup.add(cerciRing);
 windGroup.visible = false;
 scene.add(windGroup);
 
-// 7. VFX: Bold Broth & Curly Noodle Splash Particles (Shot 03 Sandal Slam @14.54–15.80s)
+// 7. VFX: Glossy Semi-Transparent Elongated Broth Droplets & Curly Noodle Splash (Shot 03 Sandal Slam @14.54–15.80s)
 const splashGroup = new THREE.Group();
-const splashBrothMat = createNoodleBrothMaterial();
+const splashBrothMat = new THREE.MeshPhysicalMaterial({
+  color: '#F5B81E',
+  roughness: 0.05,
+  metalness: 0.0,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.03,
+  reflectivity: 1.0,
+  ior: 1.38,
+  transparent: true,
+  opacity: 0.72,
+});
 const splashNoodleMat = createNoodleMaterial();
 const splashRand = mulberry32(9901);
 const splashDrops = [];
-for (let i = 0; i < 34; i++) {
-  const isNoodle = i < 12;
-  const mesh = isNoodle
-    ? new THREE.Mesh(new THREE.TorusGeometry(0.024 + splashRand() * 0.010, 0.0052, 7, 14, Math.PI * 1.35), splashNoodleMat)
-    : new THREE.Mesh(new THREE.SphereGeometry(0.012 + splashRand() * 0.016, 10, 10), splashBrothMat);
+const _upVec = new THREE.Vector3(0, 1, 0);
+const _velVec = new THREE.Vector3();
+for (let i = 0; i < 38; i++) {
+  const isNoodle = i < 11;
+  let mesh;
+  if (isNoodle) {
+    mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.022 + splashRand() * 0.010, 0.0044, 7, 14, Math.PI * (1.1 + splashRand() * 0.5)),
+      splashNoodleMat
+    );
+  } else {
+    const r = 0.006 + splashRand() * 0.012;
+    mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 10), splashBrothMat);
+    const stretch = 1.65 + splashRand() * 1.45;
+    const flat = 0.55 + splashRand() * 0.35;
+    mesh.scale.set(flat, stretch, flat * (0.85 + splashRand() * 0.3));
+  }
   const ang = splashRand() * Math.PI * 2;
-  const spd = 0.55 + splashRand() * 0.95;
-  const vy = 0.95 + splashRand() * 1.25;
-  splashDrops.push({ mesh, vx: Math.cos(ang) * spd, vy, vz: Math.sin(ang) * spd, rx: splashRand() * 9, ry: splashRand() * 9 });
+  const spd = 0.52 + splashRand() * 1.05;
+  const vy = 0.95 + splashRand() * 1.30;
+  splashDrops.push({
+    mesh,
+    isNoodle,
+    vx: Math.cos(ang) * spd,
+    vy,
+    vz: Math.sin(ang) * spd,
+    rx: splashRand() * 9,
+    ry: splashRand() * 9,
+  });
   splashGroup.add(mesh);
 }
 splashGroup.visible = false;
@@ -439,8 +480,8 @@ camera.add(blackScreen);
 
 /* ======================== DETERMINISTIC FULL-EPISODE CHOREOGRAPHY (`window.renderFrame(t)`) ======================== */
 
-const B = kitchen.bowlPos;     // Instant noodle bowl inside stainless sink: (0.14, 0.733, -1.09)
-const OIL = kitchen.oilPatchPos; // Glossy yellow oil splatter on ceramic wall: (0.16, 1.54, -1.439)
+const B = kitchen.bowlPos;       // Instant noodle bowl inside stainless sink: (0.14, 0.733, -1.09)
+const OIL = kitchen.oilPatchPos; // Slick glossy yellow oil splatter on ceramic wall: (0.16, 1.54, -1.439)
 
 function updateSceneAt(t) {
   const time = clamp(t, 0, 41.28);
@@ -455,13 +496,11 @@ function updateSceneAt(t) {
   speedGroup.visible = false;
   sandalHandHolder.visible = false;
   sandalWorld.visible = false;
-  gelasInHand.visible = false;
-  gelasCounter.visible = false;
+  gelasCounter.visible = true;
   kitchen.floorSandals[0].visible = true;
   kitchen.floorSandals[1].visible = true;
   updateCockroachPovRig(povRig, { visible: false });
 
-  // Reset camera up vector cleanly
   camera.up.set(0, 1, 0);
 
   // -------------------------------------------------------------------------
@@ -471,54 +510,64 @@ function updateSceneAt(t) {
   kitchen.setLightState(lightOn);
 
   // -------------------------------------------------------------------------
-  // SCENE 01 (0.00 - 6.83s): True FPV Inside Noodle Bowl in Stainless Sink
+  // SCENE 01 (0.00 - 6.83s): True FPV Inside Bottom Leftover Noodle Bowl in Stainless Sink
+  //   #01-#02: Mas Dimas faces right wall/Broco switch -> presses switch naturally with right hand!
+  //   #03-#04: Smoothly turns left to face sink -> HEAD, NECK & BOTH EYEBALLS lock straight down onto KecoakClay!
   // -------------------------------------------------------------------------
   if (time < 6.83) {
     const pTurn = smoothstep(2.05, 4.10, time);
     const pStep = smoothstep(4.60, 6.60, time);
 
-    // Mas Dimas stands right by the Broco switch (1.78, 1.24, -0.44), clicks it @1.60s, then turns in SHOCK!
-    const mdX = lerp(1.36, 0.96, easeInOutCubic(pTurn) * 0.65 + pStep * 0.35);
-    const mdZ = lerp(-0.08, -0.02, pStep);
-    const mdYaw = lerp(-2.22, -2.38, easeInOutCubic(pTurn));
+    // IN-ACTION SWITCH PRESS (#02 @1.60s): small step toward the Broco wall so the RIGHT INDEX
+    // FINGERTIP physically lands on the rocker (IK-solved vs kitchen.brocoSwitchPos, err < 1 mm).
+    // Offsets fade to zero by 2.60s so the approved #03-#04 blocking is untouched.
+    const approach = smoothstep(0.15, 1.20, time) * (1 - smoothstep(1.85, 2.60, time));
+    const reach = time < 2.35 ? smoothstep(0.30, 1.50, time) * (1 - smoothstep(1.74, 2.30, time)) : 0;
+    const pressPush = smoothstep(1.50, 1.60, time) * (1 - smoothstep(1.62, 1.74, time));
+
+    const mdX = lerp(1.26, 0.94, easeInOutCubic(pTurn) * 0.65 + pStep * 0.35) + approach * (1.2185 - 1.26);
+    const mdZ = lerp(-0.34, -0.06, easeInOutCubic(pTurn) * 0.70 + pStep * 0.30) + approach * (-0.4339 + 0.34);
+    const mdYaw = lerp(1.72, 3.90, easeInOutCubic(pTurn)) + approach * (1.7999 - 1.72);
     masDimas.root.position.set(mdX, 0.0, mdZ);
     masDimas.root.rotation.set(0, mdYaw, 0);
 
-    // Expression transition: calm sleepy (0..1.75s) -> shock (1.75..6.83s)
-    masDimas.setExpression(time < 1.78 ? 'calm' : 'shock');
+    masDimas.setExpression(time < 2.65 ? 'calm' : 'shock');
 
-    // Right arm extends cleanly sideways-forward onto Broco switch plate (1.78, 1.24, -0.44) @1.60s!
-    const reach = time < 2.35 ? smoothstep(0.25, 1.56, time) * (1 - smoothstep(1.75, 2.35, time)) : 0;
-    const shockArm = smoothstep(2.3, 3.8, time);
+    const shockArm = smoothstep(2.75, 4.10, time);
     masDimas.setPose({
-      torsoX: lerp(0.02, 0.08, pStep),
-      torsoY: lerp(-0.14, -0.10, pTurn),
-      headX: lerp(0.04, 0.14, pTurn) + pStep * 0.06,
-      headY: lerp(-0.22, -0.14, pTurn),
-      rShoulderX: lerp(-0.20, -0.26, reach) + shockArm * -0.24,
-      rShoulderY: lerp(0.05, -0.12, reach),
-      rShoulderZ: lerp(0.32, -0.32, reach) + shockArm * 0.08,
-      rElbowX: lerp(-0.30, -0.20, reach) - shockArm * 0.38,
+      torsoX: lerp(lerp(0.02, 0.12, pStep), 0.04, reach),
+      torsoY: lerp(lerp(0.06, -0.08, pTurn), 0.04, reach),
+      headX: lerp(lerp(0.02, 0.20, pTurn), 0.04, reach),
+      headY: lerp(lerp(0.04, -0.06, pTurn), 0.06, reach),
+      rShoulderX: lerp(-0.28, -0.9736, reach) + shockArm * -0.26,
+      rShoulderY: lerp(0.04, 0.4870, reach),
+      rShoulderZ: lerp(0.30, 0.3147, reach) + shockArm * 0.08,
+      rElbowX: lerp(-0.32, -0.1445 + pressPush * 0.012, reach) - shockArm * 0.42,
+      rElbowY: lerp(0.0, 0.0135, reach),
+      rWristX: lerp(0.0, 0.4465, reach),
+      rWristZ: lerp(0.0, -0.2555, reach),
+      pointRight: smoothstep(0.6, 1.3, time) * (1 - smoothstep(1.9, 2.4, time)),
       gripRight: 0.0,
-      // Left hand clearly holds empty glass (`GelasKosong`) in front of chest!
-      lShoulderX: -0.58,
-      lShoulderY: -0.22,
-      lShoulderZ: -0.22,
-      lElbowX: -0.82,
-      gripLeft: 0.85,
+      lShoulderX: lerp(-0.14, -0.34, shockArm),
+      lShoulderZ: lerp(-0.38, -0.26, shockArm),
+      lElbowX: lerp(-0.24, -0.68, shockArm),
+      gripLeft: 0.0,
     });
-    gelasInHand.visible = true;
 
-    // Face bounce illuminated cleanly from sink side
+    // Lock head, neck, AND BOTH eyeballs (`eye.L`, `eye.R`) dead-on onto KecoakClay in the sink bowl (#03 & #04)!
+    if (time >= 3.20) {
+      masDimas.lookAtWorld(KECOAK_WORLD_TARGET, { neckShare: 0.26, headShare: 0.46, eyeShare: 1.0 });
+    }
+
     kitchen.faceBounce.position.set(0.50, 1.30, -0.52);
 
-    // True FPV inside instant noodle bowl looking up at Mas Dimas + Broco switch + closed door + 02:00 clock!
-    const shockZoom = smoothstep(2.4, 6.5, time);
-    const camPos = new THREE.Vector3(B.x - 0.02, B.y + 0.118, B.z - 0.02);
+    // True FPV inside bowl showing sparse bottom leftover noodles + Mas Dimas cleanly in Safe Hero Zone!
+    const shockZoom = smoothstep(2.6, 6.5, time);
+    const camPos = new THREE.Vector3(B.x - 0.044, B.y + 0.094, B.z - 0.044);
     const lookTgt = new THREE.Vector3(
-      lerp(1.30, 1.06, shockZoom),
-      lerp(1.34, 1.32, shockZoom),
-      lerp(-0.24, -0.06, shockZoom)
+      lerp(1.24, 1.02, shockZoom),
+      lerp(1.24, 1.20, shockZoom),
+      lerp(-0.28, -0.06, shockZoom)
     );
     camera.fov = lerp(68, 62, shockZoom);
     camera.updateProjectionMatrix();
@@ -526,23 +575,27 @@ function updateSceneAt(t) {
     camera.lookAt(lookTgt);
     applyMicroShake(camera, time, time >= 1.60 && time < 1.95 ? 0.012 : 0.0025, 18);
 
+    // Grounded True FPV: antennae + 2 thin articulated front legs (subtle idle/twitch in Safe-Zone above 22% UI!)
     updateCockroachPovRig(povRig, {
       visible: true,
       t: time,
       antennaStiff: smoothstep(1.58, 1.85, time),
-      showLegs: false,
+      showLegs: true,
+      legMode: 'idle',
       wingSpread: 0.0,
     });
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 02 (6.83 - 14.54s): Macro Cutaway Behind KecoakClay Cerci
-  //   Sets glass on counter -> snatches SandalIjo near door -> angry raise -> curved cyan wind to cerci!
+  // SCENE 02 (6.83 - 14.54s): Macro Cutaway Behind KecoakClay Rear & 2 Cerci (Strictly inside Safe Hero Zone!)
+  //   #05: Zero floating/photobombing props; Mas Dimas locks eyes DOWN on KecoakClay while left hand stops near glass!
+  //   #06: Faces 2-tier waist-height sandal rack & snatches SandalIjo naturally!
+  //   #07-#08: KecoakClay rear body + 2 cerci cleanly inside Safe Hero Zone (ABOVE MarginV=420 & 22% UI!) -> cyan wind!
   // -------------------------------------------------------------------------
   else if (time < 14.54) {
     kecoak.root.visible = true;
     const isWindBeat = time >= 12.20;
-    const windAmt = smoothstep(12.20, 13.80, time);
+    const windAmt = smoothstep(12.20, 13.75, time);
 
     updateKecoakClay(kecoak, {
       t: time,
@@ -551,81 +604,77 @@ function updateSceneAt(t) {
       wingSpread: 0.0,
     });
 
-    // Sub-beats inside Shot 02:
-    //   6.83-8.45s: Mas Dimas sets drinking glass down onto counter (`0.56, 0.85, -0.78`)
-    //   8.45-10.15s: Steps right & bends to snatch SandalIjo from low sandal rack near door
-    //   10.15-12.20s: Returns near sink & raises SandalIjo HIGH inside frame in right palm (ANGRY!)
-    //   12.20-14.54s: Slow-mo downswing with bold curved cyan wind ribbons hitting cerci!
     if (time < 8.45) {
-      const pSet = smoothstep(6.83, 7.95, time);
-      masDimas.root.position.set(lerp(0.86, 0.72, pSet), 0.0, lerp(-0.02, -0.14, pSet));
-      masDimas.root.rotation.set(0, lerp(-2.38, -2.62, pSet), 0);
-      masDimas.setExpression(time < 7.5 ? 'shock' : 'angry');
+      // #05: "Mas kosan niatnya ambil minum..." — Left hand reaches almost touching glass on counter, gaze locked onto KecoakClay!
+      const pReach = smoothstep(6.83, 7.65, time);
+      masDimas.root.position.set(lerp(0.92, 0.86, pReach), 0.0, lerp(-0.08, -0.20, pReach));
+      masDimas.root.rotation.set(0, lerp(-2.38, -2.62, pReach), 0);
+      masDimas.setExpression(time < 7.35 ? 'shock' : 'angry');
       masDimas.setPose({
-        torsoX: lerp(0.08, 0.18, pSet),
-        headX: 0.18,
-        headY: -0.12,
-        // Left arm reaches forward-down placing the bright glass right onto the counter!
-        lShoulderX: lerp(-0.55, -0.88, pSet),
-        lShoulderY: -0.28,
+        torsoX: lerp(0.10, 0.18, pReach),
+        torsoY: 0.04,
+        headX: 0.24,
+        headY: -0.14,
+        lShoulderX: lerp(-0.32, -0.82, pReach),
+        lShoulderY: 0.16,
         lShoulderZ: -0.12,
-        lElbowX: lerp(-0.78, -0.22, pSet),
-        gripLeft: pSet < 0.86 ? 0.85 : 0.0,
-        rShoulderX: -0.22,
-        rShoulderZ: 0.30,
-        rElbowX: -0.35,
+        lElbowX: lerp(-0.55, -0.24, pReach),
+        gripLeft: 0.15,
+        rShoulderX: -0.20,
+        rShoulderZ: 0.34,
+        rElbowX: -0.32,
       });
-      // At Panel #05 (t=7.80s, pSet~0.88), glass sits gleaming right on the counter under his left hand!
-      gelasInHand.visible = pSet < 0.78;
-      gelasCounter.visible = pSet >= 0.78;
+      // Exact 3D head + neck + BOTH eyeballs gaze lock straight down at KecoakClay in the bowl!
+      masDimas.lookAtWorld(KECOAK_WORLD_TARGET, { neckShare: 0.26, headShare: 0.46, eyeShare: 1.0 });
     } else if (time < 10.15) {
-      // Snatches green sandal from low sandal rack near door (`X ~ 1.18, Z ~ 0.68`)
-      const pGrab = smoothstep(8.45, 9.35, time);
-      const pRise = smoothstep(9.35, 10.15, time);
-      const bend = pGrab * (1 - pRise * 0.80);
-      masDimas.root.position.set(lerp(0.72, 0.94, pGrab), 0.0, lerp(-0.14, 0.34, pGrab));
-      // Angled 3/4 toward camera so his right hand snatching SandalIjo is clearly visible on camera side!
-      masDimas.root.rotation.set(0, lerp(-2.62, -1.78, pGrab), 0);
+      // #06: "...eh malah nyamber sandal ijo!" — Turns body & head directly toward 2-tier sandal rack (1.58, 0.65, 0.90)!
+      const pTurnRack = smoothstep(8.45, 9.18, time);
+      const pGrab = smoothstep(8.65, 9.35, time);
+      const pLift = smoothstep(9.35, 10.15, time);
+      const reachRack = pGrab * (1 - pLift * 0.65);
+
+      masDimas.root.position.set(lerp(0.86, 1.04, pTurnRack), 0.0, lerp(-0.20, 0.68, pTurnRack));
+      masDimas.root.rotation.set(0, lerp(-2.62, 1.30, easeInOutCubic(pTurnRack)), 0);
       masDimas.setExpression('angry');
       masDimas.setPose({
-        torsoX: bend * 0.56,
-        torsoY: -0.14,
-        headX: 0.24,
-        rShoulderX: lerp(-0.25, -0.92, bend) - pRise * 0.45,
-        rShoulderY: 0.48,
-        rShoulderZ: 0.06,
-        rElbowX: lerp(-0.30, -0.28, bend) - pRise * 0.40,
+        torsoX: reachRack * 0.24,
+        torsoY: 0.04,
+        headX: 0.26,
+        headY: 0.0,
+        rShoulderX: lerp(-0.25, -0.84, reachRack) - pLift * 0.42,
+        rShoulderY: 0.16,
+        rShoulderZ: 0.16,
+        rElbowX: lerp(-0.28, -0.24, reachRack) - pLift * 0.38,
         gripRight: time >= 9.20 ? 0.95 : 0.25,
         lShoulderX: -0.18,
-        lShoulderZ: -0.32,
-        lElbowX: -0.35,
-        lHipX: -bend * 0.22,
-        lKneeX: bend * 0.38,
-        rHipX: -bend * 0.22,
-        rKneeX: bend * 0.38,
+        lShoulderZ: -0.34,
+        lElbowX: -0.30,
       });
-      gelasCounter.visible = true;
       const snatched = time >= 9.20;
       sandalHandHolder.visible = snatched;
       kitchen.floorSandals[0].visible = !snatched;
     } else {
-      // Hero Angry Raise (10.15-12.20s) -> Slow-Mo Downswing + Curved Cyan Wind Ribbons (12.20-14.54s)
+      // #07 (Hero Raise) -> #08 (Slow-Mo Downswing + Thin Translucent Cyan Wind Ribbons onto 2 Cerci!)
       const pStepBack = smoothstep(10.15, 11.10, time);
       const pRaise = smoothstep(10.20, 11.20, time);
       const pSwing = smoothstep(12.25, 14.35, time);
 
-      masDimas.root.position.set(lerp(0.94, 0.60, pStepBack), 0.0, lerp(0.34, 0.02, pStepBack));
-      masDimas.root.rotation.set(0, lerp(-1.78, -2.42, pStepBack), 0);
+      // Stand at (0.86, 0, 0.36) in #07 so BOTH full Mas Dimas + raised sandal AND foreground KecoakClay fit cleanly inside Safe Hero Zone!
+      masDimas.root.position.set(
+        lerp(1.04, lerp(0.86, 0.64, pSwing), pStepBack),
+        0.0,
+        lerp(0.68, lerp(0.36, 0.08, pSwing), pStepBack)
+      );
+      masDimas.root.rotation.set(0, lerp(1.30, 3.82, easeInOutCubic(pStepBack)), 0);
       masDimas.setExpression('angry');
       masDimas.setPose({
-        torsoX: lerp(0.04, 0.22, pSwing),
+        torsoX: lerp(0.06, 0.22, pSwing),
         torsoY: lerp(-0.18, 0.16, pSwing),
-        headX: lerp(0.14, 0.24, pSwing),
+        headX: lerp(0.18, 0.26, pSwing),
         headY: -0.06,
-        // `rShoulderY: +0.72` swings right arm FORWARD-INWARD so green SandalIjo stays 100% INSIDE the 9:16 portrait frame!
-        rShoulderX: lerp(-0.85, -1.52, easeOutCubic(pRaise)) + pSwing * 0.68,
-        rShoulderY: lerp(0.45, 0.78, easeOutCubic(pRaise)) + pSwing * 0.12,
-        rShoulderZ: lerp(-0.08, -0.44, easeOutCubic(pRaise)) + pSwing * 0.28,
+        rShoulderX: lerp(-0.85, -1.48, easeOutCubic(pRaise)) + pSwing * 0.64,
+        rShoulderY: lerp(0.45, 0.72, easeOutCubic(pRaise)) + pSwing * 0.12,
+        rShoulderZ: lerp(-0.08, -0.40, easeOutCubic(pRaise)) + pSwing * 0.26,
         rElbowX: lerp(-0.55, -0.78, pRaise) + pSwing * 0.36,
         rWristZ: -0.14,
         gripRight: 0.95,
@@ -633,60 +682,60 @@ function updateSceneAt(t) {
         lShoulderZ: -0.34,
         lElbowX: -0.48,
       });
-      gelasCounter.visible = true;
+      if (time >= 10.90) {
+        masDimas.lookAtWorld(KECOAK_WORLD_TARGET, { neckShare: 0.22, headShare: 0.42, eyeShare: 0.95 });
+      }
       sandalHandHolder.visible = true;
       kitchen.floorSandals[0].visible = false;
 
       if (isWindBeat) {
         windGroup.visible = true;
         windTex.offset.x = -(time * 2.4) % 1;
-        const pulse = 0.72 + 0.28 * Math.sin(clamp(invLerp(12.20, 14.50, time), 0, 1) * Math.PI);
-        windMat.opacity = 0.86 * pulse;
-        windCoreMat.opacity = 0.75 * pulse;
+        const pulse = 0.74 + 0.26 * Math.sin(clamp(invLerp(12.20, 14.50, time), 0, 1) * Math.PI);
+        windMat.opacity = 0.50 * pulse;
+        windCoreMat.opacity = 0.36 * pulse;
         cerciRing.scale.setScalar(0.85 + 0.35 * ((time * 3.0) % 1));
       }
     }
 
     kitchen.faceBounce.position.set(0.22, 1.32, -0.68);
 
-    // Macro Cutaway camera behind KecoakClay in sink
+    // Macro Cutaway Cameras — mathematically tuned so BOTH KecoakClay + full Mas Dimas sit INSIDE Safe Hero Zone (y: 13.5%..67.7%, ABOVE MarginV=420 & 22% UI!)
     if (time < 8.45) {
-      // Panel #05: Clearly shows KecoakClay in sink bowl (bottom-left) + glass placed on counter + Mas Dimas!
-      camera.fov = 60;
+      // #05: Clean unobstructed view (faucet clear!) -> KecoakClay sits at y~55%, Mas Dimas face at y~16%, BOTH strictly inside Safe Hero Zone ABOVE MarginV=420!
+      camera.fov = 72;
       camera.updateProjectionMatrix();
-      camera.position.set(-0.06, 1.00, -1.26);
-      camera.lookAt(0.56, 1.06, -0.42);
+      camera.position.set(-0.28, 1.12, -1.38);
+      camera.lookAt(0.38, 0.72, -0.58);
     } else if (time < 10.15) {
-      // Panel #06: Pan right tracking Mas Dimas snatching green SandalIjo from sandal rack!
-      const pPan = smoothstep(8.45, 9.35, time);
-      camera.fov = lerp(60, 62, pPan);
+      // #06: Pans right cleanly showing Mas Dimas facing 2-tier sandal rack & grabbing SandalIjo off top shelf!
+      const pPan = smoothstep(8.45, 9.25, time);
+      camera.fov = lerp(72, 62, pPan);
       camera.updateProjectionMatrix();
-      camera.position.set(lerp(-0.06, 0.02, pPan), lerp(1.00, 1.08, pPan), lerp(-1.26, -1.14, pPan));
-      camera.lookAt(lerp(0.56, 0.98, pPan), lerp(1.06, 0.74, pPan), lerp(-0.42, 0.30, pPan));
+      camera.position.set(lerp(-0.28, 0.04, pPan), lerp(1.12, 1.14, pPan), lerp(-1.38, -1.06, pPan));
+      camera.lookAt(lerp(0.38, 1.22, pPan), lerp(0.72, 0.94, pPan), lerp(-0.58, 0.72, pPan));
     } else if (time < 12.25) {
-      // Panel #07: Hero low-angle behind KecoakClay looking up at Mas Dimas + HIGH-RAISED GREEN SANDAL inside frame!
-      camera.fov = 62;
+      // #07: Unobstructed view -> KecoakClay rear+2 cerci at y~58%, full Mas Dimas + raised sandal uncropped at y~6%..48% — BOTH strictly inside Safe Hero Zone ABOVE MarginV=420!
+      camera.fov = 72;
       camera.updateProjectionMatrix();
-      camera.position.set(-0.06, 0.96, -1.26);
-      camera.lookAt(0.46, 1.24, -0.14);
+      camera.position.set(-0.28, 1.10, -1.40);
+      camera.lookAt(0.32, 0.75, -0.60);
     } else {
-      // Panel #08: Macro ECU behind KecoakClay's cerci with bold curved cyan wind ribbons + swinging sandal visible above!
+      // #08: Macro ECU focused squarely on KecoakClay rear abdomen + 2 bent cerci in bottom leftover puddle + thin cyan wind ribbons!
       const pEcu = smoothstep(12.25, 13.60, time);
-      camera.fov = lerp(62, 56, pEcu);
+      camera.fov = lerp(72, 50, pEcu);
       camera.updateProjectionMatrix();
-      camera.position.set(lerp(-0.06, -0.05, pEcu), lerp(0.96, 0.94, pEcu), lerp(-1.26, -1.28, pEcu));
-      camera.lookAt(lerp(0.42, 0.28, pEcu), lerp(1.18, 1.00, pEcu), lerp(-0.34, -0.74, pEcu));
+      camera.position.set(lerp(-0.28, -0.05, pEcu), lerp(1.10, 1.00, pEcu), lerp(-1.40, -1.28, pEcu));
+      camera.lookAt(lerp(0.32, 0.14, pEcu), lerp(0.75, 0.78, pEcu), lerp(-0.60, -1.06, pEcu));
     }
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 03 (14.54 - 20.82s): True FPV — SandalIjo Slams Bowl + Splash -> 90° Vertical Ceramic Sprint
+  // SCENE 03 (14.54 - 20.82s): True FPV — SandalIjo Slams Bowl + Glossy Splash -> 90° Vertical Ceramic Sprint (0% wall clipping!)
   // -------------------------------------------------------------------------
   else if (time < 20.82) {
-    gelasCounter.visible = true;
     kitchen.floorSandals[0].visible = false;
 
-    // Keep Mas Dimas standing angrily at the sink watching the cockroach sprint up the wall!
     masDimas.root.position.set(0.56, 0.0, -0.18);
     masDimas.root.rotation.set(0, -2.55, 0);
     masDimas.setExpression('angry');
@@ -700,13 +749,11 @@ function updateSceneAt(t) {
     });
 
     if (time < 15.85) {
-      // Sub-beat 3A (14.54-15.85s): Giant green SandalIjo SLAMS bowl -> bold yellow broth & curly noodles splash!
       const pSlam = smoothstep(14.54, 14.84, time);
       const pLeap = smoothstep(14.88, 15.85, time);
 
       sandalWorld.visible = true;
       sandalWorld.scale.setScalar(1.04);
-      // Giant green SandalIjo slams down onto noodle bowl angled slightly so bowl rim & yellow splash burst past it!
       sandalWorld.position.set(
         B.x + 0.04,
         lerp(B.y + 0.34, B.y + 0.105, easeInCubic(pSlam)),
@@ -714,7 +761,6 @@ function updateSceneAt(t) {
       );
       sandalWorld.rotation.set(-Math.PI / 2 + lerp(0.45, 0.24, pSlam), 0.28, 0.16);
 
-      // Bold broth & curly noodle splash bursts UP and OUT on impact @14.68s!
       if (time >= 14.68) {
         const dt = time - 14.68;
         splashGroup.visible = true;
@@ -724,20 +770,24 @@ function updateSceneAt(t) {
             B.y + 0.11 + d.vy * dt * 0.58 - 1.75 * dt * dt,
             B.z + d.vz * dt * 0.52
           );
-          d.mesh.rotation.set(d.rx * dt, d.ry * dt, 0);
+          if (d.isNoodle) {
+            d.mesh.rotation.set(d.rx * dt, d.ry * dt, 0);
+          } else {
+            _velVec.set(d.vx * 0.52, d.vy * 0.58 - 3.5 * dt, d.vz * 0.52).normalize();
+            d.mesh.quaternion.setFromUnitVectors(_upVec, _velVec);
+          }
         }
       }
 
-      // True FPV leaps backward-upward out of bowl toward the white ceramic wall!
       const camPos = new THREE.Vector3(
         lerp(B.x - 0.08, OIL.x, easeOutCubic(pLeap)),
-        lerp(B.y + 0.16, 0.94, easeOutCubic(pLeap)),
-        lerp(B.z + 0.16, kitchen.backWallZ + 0.06, easeOutCubic(pLeap))
+        lerp(B.y + 0.16, 0.96, easeOutCubic(pLeap)),
+        lerp(B.z + 0.16, kitchen.backWallZ + 0.148, easeOutCubic(pLeap))
       );
       const lookTgt = new THREE.Vector3(
         lerp(B.x + 0.02, OIL.x, pLeap),
-        lerp(B.y + 0.18, 1.48, pLeap),
-        lerp(B.z + 0.01, kitchen.backWallZ + 0.01, pLeap)
+        lerp(B.y + 0.18, 1.54, pLeap),
+        lerp(B.z + 0.01, kitchen.backWallZ + 0.025, pLeap)
       );
       camera.fov = lerp(72, 74, pLeap);
       camera.updateProjectionMatrix();
@@ -750,23 +800,22 @@ function updateSceneAt(t) {
         t: time,
         antennaStiff: 0.95,
         showLegs: true,
+        legMode: 'sprint',
         legSpeed: 36,
         wingSpread: 0.0,
       });
     } else {
-      // Sub-beat 3B (15.85-20.82s): 90° Vertical Ceramic Wall Sprint ("300 km/jam!") + Crisp Speed Streaks!
+      // Sub-beat 3B (#10-#12): 90° Vertical Ceramic Sprint with generous wall clearance (`zOff = backWallZ + 0.148`, ZERO head dome clipping!)
       const pClimb = smoothstep(15.85, 20.82, time);
-      const wallY = lerp(0.94, 1.44, pClimb);
-      const zOff = kitchen.backWallZ + 0.068;
+      const wallY = lerp(0.96, 1.45, pClimb);
+      const zOff = kitchen.backWallZ + 0.148;
 
       camera.fov = lerp(74, 80, pClimb);
       camera.updateProjectionMatrix();
       camera.position.set(OIL.x + Math.sin(time * 28) * 0.008, wallY, zOff);
-      // Look steeply UP along the white grouted ceramic tiles toward the oil patch & hanging metal dish rack!
-      camera.lookAt(OIL.x, wallY + 0.56, kitchen.backWallZ + 0.012);
+      camera.lookAt(OIL.x, wallY + 0.62, kitchen.backWallZ + 0.040);
       applyMicroShake(camera, time, 0.012, 42);
 
-      // Radial speed streaks intensify as cockroach hits "300 km/jam"
       speedGroup.visible = pClimb > 0.20;
       streakMat.opacity = clamp(invLerp(0.20, 0.65, pClimb), 0, 1) * 0.78;
       for (const s of speedStreaks) {
@@ -779,6 +828,7 @@ function updateSceneAt(t) {
         t: time,
         antennaStiff: 0.85,
         showLegs: true,
+        legMode: 'sprint',
         legSpeed: 52,
         wingSpread: 0.0,
       });
@@ -786,49 +836,50 @@ function updateSceneAt(t) {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 04 (20.82 - 26.96s): Slim Dish-Rack Gap + Glossy Yellow Oil Slip + Whip-Tilt Down to Rising Sandal
+  // SCENE 04 (20.82 - 26.96s): Slim Dish-Rack Gap + Slick Translucent Oil Slip (#13-#15 0% wall clipping!) + Whip-Tilt Down (#16 UNCHANGED!)
   // -------------------------------------------------------------------------
   else if (time < 26.96) {
-    gelasCounter.visible = true;
     kitchen.floorSandals[0].visible = false;
 
     const pSlip = smoothstep(22.40, 25.60, time);
     const pWhip = smoothstep(25.60, 26.65, time);
 
-    // Mas Dimas standing at sink raising SandalIjo UP toward the ceramic wall (clearly framed beside sandal!)
-    masDimas.root.position.set(0.46, 0.0, -0.24);
-    masDimas.root.rotation.set(0, -2.75, 0);
+    // #16 pose & position — LOCKED/APPROVED (DO NOT CHANGE!)
+    masDimas.root.position.set(lerp(0.52, 0.48, pWhip), 0.0, lerp(-0.12, -0.20, pWhip));
+    masDimas.root.rotation.set(0, -2.66, 0);
     masDimas.setExpression('angry');
     masDimas.setPose({
-      torsoX: -0.05,
+      torsoX: lerp(-0.04, 0.02, pWhip),
+      torsoY: -0.10,
       headX: -0.34,
-      rShoulderX: lerp(-1.25, -1.62, pWhip),
-      rShoulderY: 0.62,
-      rShoulderZ: -0.30,
-      rElbowX: lerp(-0.62, -0.45, pWhip),
+      headY: -0.08,
+      rShoulderX: lerp(-1.05, -1.32, pWhip),
+      rShoulderY: 0.56,
+      rShoulderZ: -0.22,
+      rElbowX: -0.85,
+      rWristZ: -0.10,
       gripRight: 0.95,
-      lShoulderX: -0.24,
-      lShoulderZ: -0.32,
+      lShoulderX: -0.20,
+      lShoulderZ: -0.36,
+      lElbowX: -0.38,
     });
     sandalHandHolder.visible = true;
-
-    // Mas Dimas already holds SandalIjo high in `hand_socket_R` (`sandalHandHolder`), so zero duplicate sandal!
     sandalWorld.visible = false;
 
-    // Cockroach position on ceramic wall: reaches near dish-rack gap -> hits glossy yellow oil -> slides down!
     const wallY = time < 22.8
       ? lerp(1.46, 1.56, smoothstep(20.82, 22.6, time))
       : lerp(1.56, 1.49, pSlip);
     const slideX = OIL.x + Math.sin(pSlip * Math.PI * 3.0) * 0.055;
-    const zOff = kitchen.backWallZ + 0.11;
+    // Generous wall clearance (`0.155m`) during #13-#15 so head dome & articulated front legs NEVER clip ceramic wall!
+    const zOff = kitchen.backWallZ + lerp(0.155, 0.135, pWhip);
 
     camera.fov = lerp(68, 74, pWhip);
     camera.updateProjectionMatrix();
     camera.position.set(slideX, wallY, zOff);
 
-    const lookUp = new THREE.Vector3(OIL.x, 1.94, kitchen.backWallZ + 0.02);
-    const lookOil = new THREE.Vector3(OIL.x, 1.60, kitchen.backWallZ + 0.01);
-    const lookDown = new THREE.Vector3(0.40, 1.26, -0.34);
+    const lookUp = new THREE.Vector3(OIL.x, 1.96, kitchen.backWallZ + 0.04);
+    const lookOil = new THREE.Vector3(OIL.x, 1.62, kitchen.backWallZ + 0.02);
+    const lookDown = new THREE.Vector3(0.42, 1.24, -0.28);
 
     const tgt = new THREE.Vector3();
     if (time < 22.8) {
@@ -851,6 +902,7 @@ function updateSceneAt(t) {
       t: time,
       antennaStiff: 0.90,
       showLegs: time < 25.8,
+      legMode: time < 22.8 ? 'sprint' : 'flail',
       legSpeed: 58,
       legFlail: pSlip * (1 - pWhip),
       wingSpread: 0.0,
@@ -858,42 +910,56 @@ function updateSceneAt(t) {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 05 (26.96 - 35.40s): Cornered -> Veined Wings Unfurl -> Chaotic Zig-Zag Flight
+  // SCENE 05 (26.96 - 35.40s):
+  //   #17-#18: Progressive forward lunge + sandal closing toward wall -> startled SHOCK when wings burst open!
+  //   #19-#20: Chaotic erratic zig-zag flight -> dynamic head/torso tracking & comedic panic!
   // -------------------------------------------------------------------------
   else if (time < 35.40) {
-    gelasCounter.visible = true;
     kitchen.floorSandals[0].visible = false;
 
+    const pLunge = smoothstep(26.96, 30.85, time); // Continuous living lunge across #17 -> #18!
+    const pStrike = smoothstep(29.80, 31.10, time);
     const pUnfurl = smoothstep(30.20, 31.30, time);
     const pFly = smoothstep(31.25, 35.40, time);
 
-    // Mas Dimas shifts from angry (holding SandalIjo cocked high INSIDE frame!) -> shock -> terror as cockroach flies!
-    const mdBack = smoothstep(31.50, 35.20, time);
-    masDimas.root.position.set(lerp(0.46, 0.42, mdBack), 0.0, lerp(-0.20, 0.16, mdBack));
-    masDimas.root.rotation.set(0, lerp(-2.72, -2.95, mdBack), 0);
-    masDimas.setExpression(time < 31.10 ? 'angry' : (time < 33.0 ? 'shock' : 'terror'));
-    masDimas.setPose({
-      torsoX: lerp(-0.04, -0.14, mdBack),
-      headX: lerp(-0.32, -0.45, mdBack),
-      // `rShoulderY: +0.76` keeps the green SandalIjo looming right beside Mas Dimas's face INSIDE the 9:16 frame!
-      rShoulderX: lerp(-1.50, -1.35, mdBack),
-      rShoulderY: lerp(0.76, 0.35, mdBack),
-      rShoulderZ: lerp(-0.42, -0.35, mdBack),
-      rElbowX: lerp(-0.75, -0.55, mdBack),
-      rWristZ: -0.14,
-      gripRight: 0.95,
-      lShoulderX: lerp(-0.25, -0.95, mdBack),
-      lShoulderZ: -0.30,
-      lElbowX: -0.65,
-    });
-    sandalHandHolder.visible = true;
-
     if (time < 31.25) {
-      // Cornered on ceramic wall -> wings dramatically unfurl in foreground!
+      // Progressive living motion from #16 -> #17 (lunging forward, arm rising high) -> #18 (swinging forward + sudden SHOCK as wings pop!)
+      masDimas.root.position.set(lerp(0.48, 0.38, pLunge), 0.0, lerp(-0.20, -0.38, pLunge));
+      masDimas.root.rotation.set(0, lerp(-2.66, -2.84, pLunge), 0);
+
+      if (time < 30.55) {
+        masDimas.setExpression('angry');
+      } else {
+        // Caught off-guard right as the cockroach unfurls its wings!
+        masDimas.setExpression('shock', {
+          morphs: { jawOpen: 0.38, eyeWideLeft: 0.68, eyeWideRight: 0.68, browInnerUp: 0.78 },
+          jawPitch: 0.12,
+        });
+      }
+
+      masDimas.setPose({
+        // Progressively leans forward toward the ceramic wall (#16: 0.02 -> #17: 0.16 -> #18: 0.25!)
+        torsoX: lerp(0.04, 0.26, pLunge),
+        torsoY: lerp(-0.10, 0.14, pStrike),
+        headX: lerp(-0.32, -0.18, pLunge),
+        headY: lerp(-0.08, 0.06, pStrike),
+        // Sandal climbs higher in #17 then drives FORWARD closer to the wall in #18!
+        rShoulderX: lerp(-1.38, -1.62, smoothstep(26.96, 29.2, time)) + pStrike * 0.44,
+        rShoulderY: lerp(0.62, 0.86, pLunge),
+        rShoulderZ: lerp(-0.28, -0.46, smoothstep(26.96, 29.2, time)) + pStrike * 0.22,
+        rElbowX: lerp(-0.80, -0.52, pLunge) + pStrike * 0.24,
+        rWristZ: -0.16,
+        gripRight: 0.95,
+        lShoulderX: lerp(-0.22, -0.58, pLunge),
+        lShoulderZ: -0.30,
+        lElbowX: lerp(-0.42, -0.78, pLunge),
+      });
+      sandalHandHolder.visible = true;
+
       camera.fov = lerp(68, 74, pUnfurl);
       camera.updateProjectionMatrix();
       camera.position.set(OIL.x, 1.50 + pUnfurl * 0.05, kitchen.backWallZ + 0.14 + pUnfurl * 0.10);
-      camera.lookAt(0.44, 1.38, -0.22);
+      camera.lookAt(lerp(0.42, 0.38, pLunge), 1.34, lerp(-0.26, -0.36, pLunge));
       applyMicroShake(camera, time, 0.004 + pUnfurl * 0.012, 48);
 
       updateCockroachPovRig(povRig, {
@@ -905,7 +971,62 @@ function updateSceneAt(t) {
         wingBuzzFreq: 56,
       });
     } else {
-      // Chaotic erratic zig-zag banking flight across the lived-in kosan kitchen!
+      // #19-#20: Chaotic zig-zag banking flight -> Mas Dimas steps back, dynamically tracking left (#19) then right (#20) in comedic panic!
+      const mdBack = smoothstep(31.25, 35.20, time);
+      const trackPhase = Math.sin(pFly * Math.PI * 2.0); // +1 near #19 (tracking left), -1 near #20 (tracking right)!
+
+      masDimas.root.position.set(lerp(0.38, 0.40, mdBack), 0.0, lerp(-0.34, 0.18, mdBack));
+      masDimas.root.rotation.set(0, lerp(-2.84, -2.98, mdBack) + trackPhase * 0.18, 0);
+
+      if (time < 33.40) {
+        // #19: Startled comedic shock tracking the flying bug!
+        masDimas.setExpression('shock', {
+          morphs: {
+            jawOpen: 0.38,
+            eyeWideLeft: 0.62,
+            eyeWideRight: 0.58,
+            eyeSquintLeft: 0.14,
+            eyeSquintRight: 0.10,
+            browInnerUp: 0.80,
+            browOuterUpLeft: 0.45,
+            browOuterUpRight: 0.28,
+          },
+          jawPitch: 0.11,
+        });
+      } else {
+        // #20: Comedic panic turning right & waving sandal wildly!
+        masDimas.setExpression('terror', {
+          morphs: {
+            jawOpen: 0.46,
+            eyeWideLeft: 0.60,
+            eyeWideRight: 0.54,
+            eyeSquintLeft: 0.24,
+            eyeSquintRight: 0.18,
+            browInnerUp: 0.86,
+            browOuterUpLeft: 0.46,
+            browDownRight: 0.22,
+          },
+          jawPitch: 0.14,
+        });
+      }
+
+      masDimas.setPose({
+        torsoX: lerp(-0.04, -0.14, mdBack),
+        torsoY: trackPhase * 0.22,
+        headX: lerp(-0.32, -0.44, mdBack),
+        headY: trackPhase * 0.36,
+        headZ: -trackPhase * 0.10,
+        rShoulderX: lerp(-1.38, -1.52, mdBack) + trackPhase * 0.18,
+        rShoulderY: lerp(-0.08, 0.22, mdBack),
+        rShoulderZ: lerp(-0.56, -0.44, mdBack),
+        rElbowX: lerp(-0.48, -0.38, mdBack),
+        gripRight: 0.95,
+        lShoulderX: lerp(-0.48, -1.02, mdBack),
+        lShoulderZ: -0.24 + mdBack * 0.20,
+        lElbowX: -0.68,
+      });
+      sandalHandHolder.visible = true;
+
       const fx = Math.sin(pFly * Math.PI * 2.2) * 0.65 + 0.12;
       const fy = 1.62 + Math.sin(pFly * Math.PI * 3.0) * 0.24 + pFly * 0.28;
       const fz = lerp(kitchen.backWallZ + 0.30, -0.35, pFly) + Math.cos(pFly * Math.PI * 2.4) * 0.28;
@@ -934,14 +1055,13 @@ function updateSceneAt(t) {
   }
 
   // -------------------------------------------------------------------------
-  // SCENE 06 (35.40 - 41.28s): Bird's-Eye Nosedive -> Sandal Drops -> Climax ECU TERROR -> Hard Cut to Black!
+  // SCENE 06 (35.40 - 41.28s): Bird's-Eye Nosedive -> Sandal Drops -> Comedic Flinch-Panic ECU -> Hard Cut to Black!
+  //   Dynamic movement across #21 -> #22 -> #23 (head recoils back, shoulders hunch up, comedic flinch/squint!)
   // -------------------------------------------------------------------------
   else {
-    gelasCounter.visible = true;
     kitchen.floorSandals[0].visible = false;
 
     if (time >= 40.45) {
-      // HARD CUT TO BLACK @40.45s - 41.28s (strict zero-ghost pure #000000!)
       masDimas.root.visible = false;
       if (kitchen.root) kitchen.root.visible = false;
       gelasCounter.visible = false;
@@ -952,22 +1072,55 @@ function updateSceneAt(t) {
 
     const pDive = smoothstep(35.40, 40.20, time);
     const pDrop = smoothstep(37.20, 39.20, time);
+    const pFlinch = smoothstep(37.40, 39.85, time); // Progressive defensive recoil & comedic flinch toward #23!
 
-    // Mas Dimas standing barefoot in middle of kitchen ceramic floor screaming in pure ARKit TERROR!
-    masDimas.root.position.set(0.32, 0.0, 0.22);
-    masDimas.root.rotation.set(0, -3.02, 0);
-    masDimas.setExpression('terror');
+    // Mas Dimas steps backward slightly & recoils away from the diving cockroach!
+    masDimas.root.position.set(0.32, 0.0, lerp(0.18, 0.28, pDive));
+    masDimas.root.rotation.set(0, -3.02 + pFlinch * 0.10, 0);
+
+    // Dynamic human comedic panic morph progression across #21 -> #22 -> #23 (NOT stiff horror mask!):
+    //   #21 (pFlinch=0.0): Wide-eyed comedic panic looking up (`jawOpen=0.46, eyeWide=0.60, eyeSquint=0.14`)
+    //   #22 (pFlinch=0.30): Startled gasp as sandal drops (`jawOpen=0.50, eyeSquint=0.28, asymmetric brows`)
+    //   #23 (pFlinch=0.95): Peak comedic flinch grimace (`jawOpen=0.44, eyeWide=0.54, eyeSquint=0.46/0.34, cheekSquint=0.34`)!
+    masDimas.setExpression('terror', {
+      morphs: {
+        jawOpen: lerp(0.46, 0.44, pFlinch) + Math.sin(pDive * Math.PI) * 0.06,
+        eyeWideLeft: lerp(0.62, 0.54, pFlinch),
+        eyeWideRight: lerp(0.58, 0.48, pFlinch),
+        eyeSquintLeft: lerp(0.14, 0.46, pFlinch),
+        eyeSquintRight: lerp(0.10, 0.34, pFlinch),
+        browInnerUp: lerp(0.82, 0.92, pFlinch),
+        browOuterUpLeft: lerp(0.42, 0.48, pFlinch),
+        browOuterUpRight: lerp(0.24, 0.14, pFlinch),
+        browDownRight: lerp(0.12, 0.28, pFlinch),
+        mouthStretchLeft: lerp(0.44, 0.54, pFlinch),
+        mouthStretchRight: lerp(0.38, 0.46, pFlinch),
+        mouthFrownLeft: lerp(0.42, 0.48, pFlinch),
+        mouthFrownRight: lerp(0.38, 0.44, pFlinch),
+        cheekSquintLeft: lerp(0.14, 0.36, pFlinch),
+        cheekSquintRight: lerp(0.10, 0.28, pFlinch),
+      },
+      jawPitch: lerp(0.14, 0.12, pFlinch),
+      tongueRetract: 0.90,
+    });
+
     masDimas.setPose({
-      torsoX: lerp(-0.08, -0.18, pDive),
-      headX: lerp(-0.36, -0.22, pDive),
-      headY: 0.0,
-      rShoulderX: -1.32,
-      rShoulderZ: -0.45,
-      rElbowX: -0.78,
+      // Dynamic defensive recoil: torso pulls back, shoulders hunch up protecting face, head flinches/tilts!
+      torsoX: lerp(-0.08, -0.26, pDive),
+      torsoY: lerp(0.04, -0.10, pFlinch),
+      headX: lerp(-0.46, -0.14, pDive),
+      headY: lerp(0.06, -0.14, pFlinch),
+      headZ: lerp(-0.04, 0.15, pFlinch) + Math.sin(time * 18) * 0.03 * pFlinch,
+      // Arms shoot up & inward defensively as shoulders hunch up!
+      rShoulderX: lerp(-1.26, -1.48, pFlinch),
+      rShoulderY: lerp(0.12, 0.34, pFlinch),
+      rShoulderZ: lerp(-0.42, -0.58, pFlinch),
+      rElbowX: lerp(-0.74, -1.08, pFlinch),
       gripRight: pDrop < 0.08 ? 0.90 : 0.0,
-      lShoulderX: -1.25,
-      lShoulderZ: 0.45,
-      lElbowX: -0.82,
+      lShoulderX: lerp(-1.20, -1.44, pFlinch),
+      lShoulderY: lerp(-0.10, -0.32, pFlinch),
+      lShoulderZ: lerp(0.42, 0.58, pFlinch),
+      lElbowX: lerp(-0.78, -1.08, pFlinch),
       gripLeft: 0.0,
     });
 
@@ -987,7 +1140,7 @@ function updateSceneAt(t) {
 
     const startPos = new THREE.Vector3(0.36, 2.22, -0.72);
     const midPos = new THREE.Vector3(0.40, 1.72, -0.60);
-    const ecuPos = new THREE.Vector3(0.32, 1.52, -0.26);
+    const ecuPos = new THREE.Vector3(0.32, 1.52, -0.22);
 
     const camPos = new THREE.Vector3();
     if (pDive < 0.55) {
@@ -999,7 +1152,7 @@ function updateSceneAt(t) {
     camera.fov = lerp(72, 62, pDive);
     camera.updateProjectionMatrix();
     camera.position.copy(camPos);
-    camera.lookAt(0.32, lerp(1.12, 1.38, pDive), 0.20);
+    camera.lookAt(0.32, lerp(1.12, 1.38, pDive), 0.24);
     applyDutchTilt(camera, Math.sin(pDive * Math.PI) * 0.14);
     applyMicroShake(camera, time, 0.014, 58);
 

@@ -138,12 +138,21 @@ async function launchStudioBrowser() {
   });
 }
 
-async function openEpisodePage(browser, baseUrl, epRel, width, height) {
+async function openEpisodePage(browser, baseUrl, epRel, width, height, { noAA = false } = {}) {
   const page = await browser.newPage({
     viewport: { width, height },
     deviceScaleFactor: 1,
   });
   await page.addInitScript(WATCH_GL_LOST);
+  if (noAA) {
+    await page.addInitScript(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+        if (type && type.includes('webgl') && attrs) attrs = { ...attrs, antialias: false };
+        return orig.call(this, type, attrs);
+      };
+    });
+  }
   const pageErrors = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
   page.on('console', (msg) => {
@@ -492,32 +501,42 @@ async function runFinal(browser, baseUrl) {
   const fps = Number(getOpt('--fps', 30));
   const outMp4 = path.resolve(getOpt('--out', path.join(outDir, 'video_only.mp4')));
 
-  const { page } = await openEpisodePage(browser, baseUrl, EPISODE_REL, 1080, 1920);
+  const { page } = await openEpisodePage(browser, baseUrl, EPISODE_REL, 1080, 1920, { noAA: true });
   const meta = await page.evaluate(() => window.EPISODE_META);
   const duration = meta.duration;
   const totalFrames = Math.round(duration * fps);
-  console.log(`[final] Piping ${totalFrames} frames (1080x1920 @ ${fps}fps, ${duration}s) directly to FFmpeg -> ${outMp4}`);
+  const fromF = Math.max(0, Number(getOpt('--from', 0)));
+  const toF = Math.min(totalFrames, Number(getOpt('--to', totalFrames)));
+  console.log(`[final] Piping frames ${fromF}..${toF - 1} of ${totalFrames} (1080x1920 @ ${fps}fps, ${duration}s) directly to FFmpeg -> ${outMp4}`);
 
+  // High-quality JPEG (0.98) frames grabbed straight from WebGL canvas (preserveDrawingBuffer: true).
+  // NOTE: page.screenshot() times out and canvas.toDataURL('image/png') takes ~14s/frame on SwiftShader;
+  // JPEG 0.98 runs in ~70ms/frame (~3 min total for 1238 frames at 1080x1920).
   const ff = spawn('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart',
     outMp4,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
 
   const closed = new Promise((resolve) => ff.on('close', resolve));
   const t0 = Date.now();
-  for (let f = 0; f < totalFrames; f++) {
+  for (let f = fromF; f < toF; f++) {
     const t = f / fps;
-    await page.evaluate((sec) => window.renderFrame(sec), t);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
+    const dataUrl = await page.evaluate((sec) => {
+      window.renderFrame(sec);
+      return document.querySelector('canvas').toDataURL('image/jpeg', 0.98);
+    }, t);
+    const buf = Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
     if (!ff.stdin.write(buf)) {
       await new Promise((r) => ff.stdin.once('drain', r));
     }
-    if (f % 60 === 0 || f === totalFrames - 1) {
+    if ((f - fromF) % 15 === 0 || f === toF - 1) {
       const glLost = await page.evaluate(() => window.__glLost);
       if (glLost) throw new Error(`WebGL context lost during final render at frame ${f}`);
-      console.log(`[final] frame ${f + 1}/${totalFrames} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+      const done = f - fromF + 1;
+      const el = (Date.now() - t0) / 1000;
+      console.log(`[final] frame ${f + 1}/${toF} (${el.toFixed(1)}s, ETA ${((el / done) * (toF - fromF - done)).toFixed(0)}s)`);
     }
   }
   ff.stdin.end();

@@ -217,6 +217,62 @@ def synth_fallback_sfx(name: str, out_wav: Path) -> dict[str, Any]:
         # Soft warm night pad
         sig += 0.035 * np.sin(2 * np.pi * 146.83 * t) + 0.025 * np.sin(2 * np.pi * 220.0 * t)
 
+    elif name == "broth_splash":
+        # Small wet splash of leftover broth in a ceramic bowl (bandlimited noise bursts + droplets)
+        dur = 0.70
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        noise = rng.normal(0, 1, len(t))
+        k = np.exp(-np.linspace(-2, 2, 9) ** 2); k /= k.sum()
+        wet = np.convolve(noise, k, mode="same")
+        sig = 0.55 * wet * np.exp(-t / 0.09)
+        for d_t in rng.uniform(0.06, 0.55, 9):
+            i0 = int(d_t * SR); L = int(0.03 * SR)
+            if i0 + L >= len(t):
+                continue
+            tt = np.linspace(0, 0.03, L)
+            f = rng.uniform(900, 2200)
+            sig[i0:i0 + L] += 0.22 * np.exp(-tt / 0.008) * np.sin(2 * np.pi * (f + 3000 * tt) * tt)
+
+    elif name == "sandal_grab":
+        # Rubber sandal snatched off a wooden rack: short scrape + soft rubber knock
+        dur = 0.45
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        noise = rng.normal(0, 1, len(t))
+        k = np.exp(-np.linspace(-2, 2, 31) ** 2); k /= k.sum()
+        scrape = np.convolve(noise, k, mode="same") * np.exp(-((t - 0.12) / 0.08) ** 2)
+        knock = np.exp(-np.maximum(0, t - 0.03) / 0.03) * np.sin(2 * np.pi * 180 * t) * (t > 0.03)
+        sig = 0.6 * scrape + 0.35 * knock
+
+    elif name == "oil_slip":
+        # Tiny slick squeak/skid of insect legs sliding on oily tile
+        dur = 0.42
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        f = 2600 - 1500 * (t / dur)
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        env = np.sin(np.pi * t / dur) ** 1.5
+        noise = rng.normal(0, 1, len(t)) * 0.25
+        sig = 0.32 * env * (np.sin(phase) * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * t)) + noise)
+
+    elif name == "sandal_drop":
+        # Rubber flip-flop dropping onto ceramic floor: flat slap + small bounce
+        dur = 0.55
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        noise = rng.normal(0, 1, len(t))
+        k = np.exp(-np.linspace(-2, 2, 15) ** 2); k /= k.sum()
+        flat = np.convolve(noise, k, mode="same")
+        sig = 0.7 * flat * np.exp(-t / 0.035) + 0.3 * np.sin(2 * np.pi * 120 * t) * np.exp(-t / 0.05)
+        b0 = int(0.19 * SR)
+        sig[b0:] += 0.25 * flat[: len(t) - b0] * np.exp(-t[: len(t) - b0] / 0.025)
+
+    elif name == "impact_thud":
+        # Short punchy body impact (bug hits face/camera) — very short tail for hard cut
+        dur = 0.16
+        t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+        f = 140 * np.exp(-t * 14) + 55
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        noise = rng.normal(0, 1, len(t))
+        sig = 0.9 * np.sin(phase) * np.exp(-t / 0.045) + 0.35 * noise * np.exp(-t / 0.008)
+
     else:
         dur = 0.4
         t = np.linspace(0, dur, int(SR * dur), endpoint=False)
@@ -257,7 +313,8 @@ def prepare_library() -> dict[str, Any]:
         print(f"  [{rec['mode']:21s}] {name:16s} -> {out_wav.name} ({rec['bytes']/1024:.1f} KB) | {rec['source']}", flush=True)
 
     # 2. Synthesized room tone, whoosh, scurry ticks, and subtle -22 dB night BGM
-    for sname in ["room_tone_night", "sandal_whoosh", "scurry_ticks", "bgm_night_sneaky"]:
+    for sname in ["room_tone_night", "sandal_whoosh", "scurry_ticks", "bgm_night_sneaky",
+                  "broth_splash", "sandal_grab", "oil_slip", "sandal_drop", "impact_thud"]:
         out_wav = SFX_DIR / f"{sname}.wav"
         rec = synth_fallback_sfx(sname, out_wav)
         manifest["files"].append(rec)

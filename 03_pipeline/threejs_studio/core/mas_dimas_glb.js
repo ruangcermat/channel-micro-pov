@@ -77,25 +77,31 @@ const ARKIT_EXPRESSION_PRESETS = {
   },
   terror: {
     morphs: {
-      jawOpen: 0.78,
-      eyeWideLeft: 0.96,
-      eyeWideRight: 0.96,
-      browInnerUp: 1.0,
-      browOuterUpLeft: 0.36,
-      browOuterUpRight: 0.36,
-      mouthStretchLeft: 1.0,
-      mouthStretchRight: 1.0,
-      mouthLowerDownLeft: 0.70,
-      mouthLowerDownRight: 0.70,
-      mouthUpperUpLeft: 0.32,
-      mouthUpperUpRight: 0.32,
-      mouthFunnel: 0.0, // Zero small "O" pucker!
-      mouthFrownLeft: 0.74,
-      mouthFrownRight: 0.74,
+      // Natural comedic panic (human stylized flinch — NOT extreme horror mask!)
+      jawOpen: 0.46,
+      eyeWideLeft: 0.58,
+      eyeWideRight: 0.54,
+      eyeSquintLeft: 0.22,
+      eyeSquintRight: 0.16,
+      browInnerUp: 0.85,
+      browOuterUpLeft: 0.42,
+      browOuterUpRight: 0.22,
+      browDownRight: 0.16,
+      mouthStretchLeft: 0.48,
+      mouthStretchRight: 0.42,
+      mouthLowerDownLeft: 0.28,
+      mouthLowerDownRight: 0.25,
+      mouthUpperUpLeft: 0.14,
+      mouthUpperUpRight: 0.12,
+      mouthFunnel: 0.0,
+      mouthFrownLeft: 0.46,
+      mouthFrownRight: 0.42,
+      cheekSquintLeft: 0.18,
+      cheekSquintRight: 0.14,
     },
-    jawPitch: 0.30,
+    jawPitch: 0.14,
     eyePitch: -0.02,
-    tongueRetract: 1.0, // Retract tongue cleanly inside throat cavity!
+    tongueRetract: 0.88,
   },
 };
 
@@ -290,11 +296,14 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL, { targetHeight =
     leftHandSocket: hand_socket_L,
     stats,
     currentExpr: 'calm',
-    setExpression(expr = 'calm') {
-      return setMasDimasGLBExpression(char, expr);
+    setExpression(expr = 'calm', overrides = null) {
+      return setMasDimasGLBExpression(char, expr, overrides);
     },
     setPose(pose = {}) {
       return setMasDimasGLBPose(char, pose);
+    },
+    lookAtWorld(worldTarget, opts = {}) {
+      return setMasDimasGLBLookAt(char, worldTarget, opts);
     },
     getBone(name) {
       return findBone(bones, name);
@@ -334,16 +343,17 @@ export function attachSandalToRightHand(char, sandalObj) {
  * Drive Mas Dimas's facial expression purely via native 52 ARKit morphTargetInfluences
  * across `Kid_body`, `Human.eyebrow001`, and `Human.eyelashes01.001` + synced `jaw`, `tongue`, & `eye` bones — ZERO 2D stickers!
  */
-export function setMasDimasGLBExpression(char, expr = 'calm') {
+export function setMasDimasGLBExpression(char, expr = 'calm', overrides = null) {
   const key = ARKIT_EXPRESSION_PRESETS[expr] ? expr : 'calm';
   const preset = ARKIT_EXPRESSION_PRESETS[key];
   char.currentExpr = key;
 
+  const mergedMorphs = overrides?.morphs ? { ...preset.morphs, ...overrides.morphs } : preset.morphs;
   const targets = char.morphMeshes && char.morphMeshes.length ? char.morphMeshes : (char.headMesh ? [char.headMesh] : []);
   for (const hm of targets) {
     if (hm && hm.morphTargetDictionary && hm.morphTargetInfluences) {
       hm.morphTargetInfluences.fill(0.0);
-      for (const [mName, val] of Object.entries(preset.morphs)) {
+      for (const [mName, val] of Object.entries(mergedMorphs)) {
         const idx = hm.morphTargetDictionary[mName];
         if (idx !== undefined) {
           hm.morphTargetInfluences[idx] = val;
@@ -358,13 +368,14 @@ export function setMasDimasGLBExpression(char, expr = 'calm') {
   char.root.updateMatrixWorld(true);
   char.root.getWorldQuaternion(rootWorldQuatInv).invert();
 
+  const jawPitch = overrides?.jawPitch !== undefined ? overrides.jawPitch : (preset.jawPitch || 0);
   const jaw = findBone(bones, 'jaw');
   if (jaw) {
-    applyCharacterSpaceDelta(jaw, restQuat[jaw.name], rootWorldQuatInv, preset.jawPitch || 0, 0, 0);
+    applyCharacterSpaceDelta(jaw, restQuat[jaw.name], rootWorldQuatInv, jawPitch, 0, 0);
   }
 
   // Retract tongue cleanly INWARD inside mouth cavity during wide-open `terror`/`shock` expressions!
-  const tRetract = preset.tongueRetract || 0.0;
+  const tRetract = overrides?.tongueRetract !== undefined ? overrides.tongueRetract : (preset.tongueRetract || 0.0);
   const tongue00 = findBone(bones, 'tongue00');
   if (tongue00 && restPos[tongue00.name]) {
     tongue00.position.copy(restPos[tongue00.name]);
@@ -384,13 +395,85 @@ export function setMasDimasGLBExpression(char, expr = 'calm') {
     }
   }
 
+  const eyePitch = overrides?.eyePitch !== undefined ? overrides.eyePitch : (preset.eyePitch || 0);
+  const eyeYaw = overrides?.eyeYaw !== undefined ? overrides.eyeYaw : 0;
   for (const side of ['L', 'R']) {
     const eye = findBone(bones, `eye.${side}`);
     if (eye) {
-      applyCharacterSpaceDelta(eye, restQuat[eye.name], rootWorldQuatInv, preset.eyePitch || 0, 0, 0);
+      applyCharacterSpaceDelta(eye, restQuat[eye.name], rootWorldQuatInv, eyePitch, eyeYaw, 0);
     }
   }
 
+  char.root.updateMatrixWorld(true);
+}
+
+/**
+ * Lock Mas Dimas's `neck01`, `head`, and BOTH eyeballs (`eye.L`, `eye.R`) precisely onto a 3D world target!
+ * Call right after `setPose()` + `setExpression()` so head pitch/yaw and eye gaze aim dead-on at the target.
+ */
+export function setMasDimasGLBLookAt(char, worldTarget, {
+  neckShare = 0.25,
+  headShare = 0.45,
+  eyeShare = 0.95,
+  maxHeadPitch = 0.56,
+  maxHeadYaw = 0.55,
+  maxEyePitch = 0.40,
+  maxEyeYaw = 0.36,
+} = {}) {
+  const { bones, restQuat } = char;
+  char.root.updateMatrixWorld(true);
+
+  const headBone = findBone(bones, 'head');
+  const neckBone = findBone(bones, 'neck01');
+  const eyeL = findBone(bones, 'eye.L');
+  const eyeR = findBone(bones, 'eye.R');
+  if (!headBone) return;
+
+  // Compute target direction in character root space (+Z = forward, +Y = up, +X = character's left)
+  const rootWorldQuatInv = new THREE.Quaternion();
+  char.root.getWorldQuaternion(rootWorldQuatInv).invert();
+
+  const eyeWorld = new THREE.Vector3();
+  if (eyeL && eyeR) {
+    const pL = new THREE.Vector3();
+    const pR = new THREE.Vector3();
+    eyeL.getWorldPosition(pL);
+    eyeR.getWorldPosition(pR);
+    eyeWorld.addVectors(pL, pR).multiplyScalar(0.5);
+  } else {
+    headBone.getWorldPosition(eyeWorld);
+  }
+
+  const dirLocal = worldTarget.clone().sub(eyeWorld).applyQuaternion(rootWorldQuatInv);
+  const horiz = Math.max(0.001, Math.hypot(dirLocal.x, dirLocal.z));
+  // Positive pitch = look DOWN (matches +X rotation in character space!); positive yaw = look LEFT (+X)
+  const rawPitch = Math.atan2(-dirLocal.y, Math.max(0.05, dirLocal.z));
+  const rawYaw = Math.atan2(dirLocal.x, Math.max(0.05, dirLocal.z));
+
+  const clampVal = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const headTotalPitch = clampVal(rawPitch * (neckShare + headShare), -maxHeadPitch, maxHeadPitch);
+  const headTotalYaw = clampVal(rawYaw * (neckShare + headShare), -maxHeadYaw, maxHeadYaw);
+  const neckP = headTotalPitch * (neckShare / (neckShare + headShare));
+  const headP = headTotalPitch * (headShare / (neckShare + headShare));
+  const neckY = headTotalYaw * (neckShare / (neckShare + headShare));
+  const headY = headTotalYaw * (headShare / (neckShare + headShare));
+
+  if (neckBone) {
+    applyCharacterSpaceDelta(neckBone, restQuat[neckBone.name], rootWorldQuatInv, neckP, neckY, 0);
+    neckBone.updateMatrixWorld(true);
+  }
+  applyCharacterSpaceDelta(headBone, restQuat[headBone.name], rootWorldQuatInv, headP, headY, 0);
+  headBone.updateMatrixWorld(true);
+
+  // Drive both eyeballs with the remaining exact angle to hit the 3D target dead-on!
+  const remPitch = clampVal((rawPitch - headTotalPitch) * eyeShare, -maxEyePitch, maxEyePitch);
+  const remYaw = clampVal((rawYaw - headTotalYaw) * eyeShare, -maxEyeYaw, maxEyeYaw);
+  for (const eye of [eyeL, eyeR]) {
+    if (eye) {
+      applyCharacterSpaceDelta(eye, restQuat[eye.name], rootWorldQuatInv, remPitch, remYaw, 0);
+      eye.updateMatrixWorld(true);
+    }
+  }
   char.root.updateMatrixWorld(true);
 }
 
@@ -475,6 +558,34 @@ export function setMasDimasGLBPose(char, pose = {}) {
   };
   applyGrip('R', pose.gripRight || 0);
   applyGrip('L', pose.gripLeft || 0);
+
+  // Index-finger "point/press" hand shape (index straight, middle/ring/pinky + thumb curled)
+  // Used for in-action contact beats (e.g. pressing a wall light switch).
+  const applyPoint = (side, amt) => {
+    if (!amt || amt <= 0.01) return;
+    const curl = amt * 0.95;
+    for (let f = 3; f <= 5; f++) {
+      for (let s = 1; s <= 3; s++) {
+        const fb = findBone(bones, `finger${f}-${s}.${side}`);
+        if (fb) {
+          const qCurl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), curl * (s === 1 ? 1.05 : 0.95));
+          fb.quaternion.copy(restQuat[fb.name]).multiply(qCurl);
+        }
+      }
+    }
+    for (let s = 1; s <= 3; s++) {
+      const fb = findBone(bones, `finger2-${s}.${side}`);
+      if (fb) fb.quaternion.copy(restQuat[fb.name]);
+    }
+    const thumb = findBone(bones, `finger1-2.${side}`);
+    if (thumb) {
+      const sgn = side === 'R' ? -1 : 1;
+      const qThumb = new THREE.Quaternion().setFromEuler(new THREE.Euler(curl * 0.40, 0, sgn * curl * 0.50));
+      thumb.quaternion.copy(restQuat[thumb.name]).multiply(qThumb);
+    }
+  };
+  applyPoint('R', pose.pointRight || 0);
+  applyPoint('L', pose.pointLeft || 0);
 
   // Legs (gently bring A-pose legs slightly inward to natural shoulder-width stance unless overridden)
   const lHipZ = pose.lHipZ !== undefined ? pose.lHipZ : -0.06;

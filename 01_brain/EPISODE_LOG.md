@@ -4,7 +4,7 @@ Setiap episode yang sudah disetujui naskahnya WAJIB dicatat di sini agar Gemini 
 
 | ID | Tanggal | Judul Kerja | Objek POV | Semesta | Ringkasan Alur & Fakta Utama | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EP001** | 2026-11-26 | POV Kamu Jadi Kecoak di Dapur Jam 2 Pagi | Kecoak | Semesta Kosan | Terjebak lampu dapur jam 2 pagi saat nyeruput kuah mi. Fakta: sensor angin *cerci* di belakang tubuh, lari setara 300 km/jam, dan terbang ke wajah manusia karena buruk navigasi & cari area bayangan tergelap. Ending: "Maaf ya, bang." | `READY_FOR_PROD` |
+| **EP001** | 2026-11-30 | POV Kamu Jadi Kecoak di Dapur Jam 2 Pagi (`final_ep001.mp4`) | Kecoak | Semesta Kosan | Terjebak lampu dapur jam 2 pagi saat jilatin sisa mi di wastafel. Fakta: sensor angin *cerci* di pantat, lari setara 300 km/jam, selip minyak keramik, dan terbang ke wajah manusia karena panik & cari area bayangan tergelap. Ending: "Maaf ya, bang." (`1080×1920 @ 30fps`, `41.28s`, `-14.0 LUFS`, `MarginV=420`). | `FINAL_COMPLETED` |
 
 ---
 

@@ -23,9 +23,14 @@ Kamu adalah sutradara film pendek 9:16, bukan pembuat demo teknis. Episode dinil
 - **Zero Clipping Properti:** Properti yang dipegang (gelas kosong di tangan kiri, sandal jepit hijau di tangan kanan) WAJIB terikat pada soket telapak tangan (`leftHandSocket`/`rightHandSocket`) dengan jarak aman dari torso dan wajah.
 - **Swap Ekspresi Tajam:** Pastikan perubahan ekspresi wajah (`calm` -> `shock` -> `angry` -> `terror`) terbaca jelas bahkan pada thumbnail storyboard `270×480`!
 
-## 4. Golden Hero Zone & Zona Subtitle (`1080×1920`)
-- **Golden Hero Zone:** `x: 100–900px, y: 260–1250px`.
-- **Zona Subtitle (`MarginV=380`):** Subtitle karaoke menempati pita bawah `y ≈ 1460–1560px` pada frame `1080×1920`. Wajah karakter pada momen klimaks (mis. Shot 06 `"Maaf ya, bang."`) WAJIB berada di sepertiga atas/tengah (`y: 350–1050px`) agar **100% tidak pernah tertabrak subtitle**.
+## 4. Safe-Zone Short-Form (TikTok / Shorts / Reels) & Zona Subtitle (`1080×1920`)
+- **Safe Hero Zone WAJIB:** `x: 80–880px, y: 260–1300px`. Seluruh objek kunci cerita (wajah/ekspresi manusia, badan belakang & *cerci* `KecoakClay` pada cutaway, serta aksi prop utama) WAJIB berada di dalam kotak aman ini agar **0% elemen penting tertutup UI platform**.
+- **Zona Terlarang UI Platform:**
+  - **22% Bawah (`y > 1500px`):** Tertutup profil/caption/audio bar TikTok, Shorts, dan Reels.
+  - **16% Kanan (`x > 907px`, `y: 800–1500px`):** Tertutup tombol Like/Comment/Share/Remix.
+- **Zona Subtitle Karaoke (`MarginV=420`):** Subtitle karaoke ditempatkan di **`MarginV=420`** (`y ≈ 1340–1500px`), aman tepat di atas zona caption 22% bawah sekaligus di bawah Safe Hero Zone (`y ≤ 1300px`), sehingga tidak pernah menabrak wajah/subjek utama.
+- **Foreground True FPV Safe-Zone:** Ujung antena dan 2 kaki depan beruas kecoak dinaikkan cukup tinggi ke area kiri-tengah bawah yang aman agar tetap terbaca jelas meski 22% terbawah tertutup UI platform.
+- **Verifikasi Storyboard:** Pada Hard Gate 1, overlay tipis semi-transparan simulasi UI Short-Form (22% bawah + 16% kanan + Safe Hero Zone + kotak subtitle `MarginV=420`) WAJIB ditampilkan pada panel-panel kunci dialog/cutaway/klimaks.
 
 ## 5. Arsitektur Lightweight Asset-First Multi-Sumber & Lived-In World (WAJIB)
 - **Asset-First Multi-Sumber (Tanpa Login):** Untuk SEMUA objek di episode (properti ruangan, furnitur, kendaraan, makanan, hewan, dsb.), WAJIB cari & unduh aset gratis CC0/bebas komersial tanpa login lewat `core/asset_fetcher.py` dari **multi-sumber** (**Poly Haven API**, **Kenney.nl**, **Quaternius**, **Poly Pizza**, **OpenGameArt / Wikimedia**, dan **MakeHuman/MPFB2** untuk karakter manusia tambahan). Hanya buat prosedural lewat kode jika objek benar-benar tidak tersedia di sumber CC0 (mis. kuah mi, bercak minyak, efek angin *cerci*, atau rig antena/sayap POV).
@@ -35,9 +40,10 @@ Kamu adalah sutradara film pendek 9:16, bukan pembuat demo teknis. Episode dinil
 - **Pengingat Mixamo Otomatis (`MIXAMO REMINDER`):** Untuk gerak dasar (berdiri, jalan santai, mengayun tangan, menoleh, ekspresi wajah ARKit), gunakan animasi tulang kode / Quaternius CC0. **ATURAN KERAS:** Jika naskah/adegan episode membutuhkan gerakan manusia kompleks (*lari, jatuh, terpeleset, melompat ekstrem, joget, berguling*, dll.), sutradara WAJIB menampilkan blok **`MIXAMO REMINDER`** di laporan episode berisi daftar nama animasi Mixamo gratis yang perlu diunduh user ke `02_assets/animations/`.
 
 ## 6. Hard Gate 1 — Adaptive Pro Studio Storyboard (WAJIB)
+- **In-Action Storyboard Rule (Permanen EP002+):** Untuk seluruh episode **EP002+**, setiap panel storyboard **WAJIB menangkap momen *in-action* / puncak kontak aksi** (misal jari benar-benar sedang menyentuh saklar, tangan sedang menggenggam prop, atau momen tumbukan), **bukan** frame tanggung sebelum/sesudah aksi, agar logika gerakan langsung terverifikasi dari gambar diam.
 - Sebelum menjalankan `--final` (render video 30fps 1080p), wajib jalankan `core/render_pro_storyboard.mjs` untuk menghasilkan:
   1. **`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, ...** (`270×480` per panel, maks **6–8 panel per lembar** agar teks sangat tajam & terbaca, jumlah lembar adaptif sesuai kepadatan cerita).
   2. **Production Info Card lengkap** di samping setiap panel: Header (`PANEL #XX | SCENE XX | 00:XX.Xs`), `VO:`, `ACTION & POSE:`, `CAMERA:`, dan `AUDIO:`.
-  3. **Simulasi Zona Subtitle (`MarginV=380`)** pada dialog penting & klimaks (membuktikan wajah/mulut 100% aman dari subtitle).
+  3. **Simulasi Zona Subtitle (`MarginV=420`)** + overlay Safe Hero Zone pada dialog penting & klimaks (membuktikan wajah/mulut 100% aman dari subtitle & UI platform).
   4. **`storyboard_audit.json`** hasil Anti-Clipping, Grounding (`Box3`), Golden Hero Zone, dan Black-Frame Self-Audit.
 - Loloskan seluruh panel melalui **Automated + Visual Audit**, perbaiki semua cacat, unggah ke Drive, push kode ke `main`, lalu **STOP TOTAL** menunggu balasan **`ACC STORYBOARD`**.
