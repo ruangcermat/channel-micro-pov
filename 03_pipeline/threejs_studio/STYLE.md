@@ -1,24 +1,23 @@
-# STYLE.md — Resep Visual Tactile Matte Clay / Stylized Toy 3D (Jadi Apa v5.0 — Anti-Slop Standard)
+# STYLE.md — Resep Visual Stylized Semi-Matte / Asset-First 3D (Jadi Apa v5.1)
 
-Dokumen ini mengunci 1 bahasa visual tunggal untuk seluruh 4 semesta channel **Jadi Apa** (**@jadiapa3d**): **Tactile Matte Clay / Stylized Toy 3D** yang taktil, berdimensi, hangat, kontras, dan bebas dari tampilan "AI slop / dinding datar polos".
+Dokumen ini mengunci 1 bahasa visual tunggal untuk seluruh 4 semesta channel **Jadi Apa** (**@jadiapa3d**): **Stylized Semi-Matte 3D** berbasis **Multi-Source CC0 Assets** yang disatukan lewat `core/material_unifier.js` (`roughness 0.55–0.75`) dan karakter hero **MPFB2 + 52 ARKit**.
 
 ---
 
-## 1. Standar Anti-Slop (WAJIB Dipatuhi Lintas Episode)
-1. **Dinding Bertekstur & Corner Ambient Occlusion (Anti-Dinding Polos):**
-   - DILARANG menggunakan warna solid datar untuk dinding ruangan. Gunakan `createPlasterWallMaterial()` (tekstur plester kosan taktil + *micro-stucco normal map* + gradasi AO sudut plafon/lantai/dinding) ditambah strip *contact AO* lembut di pertemuan meja-dinding, bawah kabinet, dan tepi bawah rak piring.
-2. **Pencahayaan 3 Titik + Rim Light Kuat + Soft Shadows (`2048×2048`):**
-   - **Mode Malam Jam 02:00 (`0.00–1.59s`):** Gelap biru malam safir-indigo dramatis dan kaya (`#07142E`, moonlight key `#2E72FF` + rim biru-perak `#82C8FF`, kontras bayangan dalam — BUKAN abu-abu kusam!).
-   - **Mode Lampu Neon Menyala (`1.60–41.28s`):** Kontras tajam seketika saat saklar ditekan — *warm-neutral studio key* (`#FFF6E6`, shadow map `2048×2048` soft), overhead neon fill terukur, dan **rim light tegas (`#BCE0FF`)** untuk memisahkan siluet `MasDimas` dan `KecoakClay` dari latar belakang.
-   - **Bloom Terbatas:** `UnrealBloomPass` dengan ambang tinggi (`threshold: 1.55`, `strength: 0.14`) agar HANYA tabung neon menyala & pita angin *cyan* yang berpendar — nol *milky washout* pada keramik atau kulit.
-3. **Geometri Karakter Hasil Rekonstruksi `img2threejs` (Bukan Tabung Sosis / Bola Tumpuk):**
-   - **`MasDimas`:** Kepala & rahang terpahat, 22 helai rambut *textured crop* meruncing (`buildTaperedLockGeometry`), torso kaus *lofted* kontinyu tanpa garis jahitan UV, lengan meruncing + **telapak tangan lengkap 5 jari** yang menggenggam gelas/sandal bebas kliping, celana pendek charcoal `#363B40`, kaki nyeker 5 jari.
-   - **`KecoakClay`:** Kepala bulat karamel + mata putih besar ekspresif + 2 antena melengkung + pronotum & 2 pelat sayap punggung (*elytra*) berjahitan tengah + segmen perut beralur + 6 kaki beruas + 2 *cerci* belakang + 2 sayap dalam amber semi-transparan berurat.
-   - **`SandalIjo`:** Alas atas **hijau matte beralur konsentris (`#2B8E5B`)**, sol bawah tebal **putih gading (`#EBE8DF`)**, dan **1 tali Y hijau melengkung mulus menyatu** tanpa patah.
+## 1. Standar Anti-Slop v5.1 (WAJIB Dipatuhi Lintas Episode)
+1. **Lived-In World & Penyatuan Material (`unifyMaterial()`):**
+   - Setiap ruangan wajib hidup dengan ~12–18 properti CC0 (Poly Haven, Kenney.nl, Quaternius) yang disatukan melalui `core/material_unifier.js` (`roughness 0.55–0.75`, mata/kaca tetap glossy `0.08–0.18`, logam satin-matte) plus *contact AO* pada pertemuan dinding/meja/rak.
+2. **Pencahayaan Sinematik Ringan (1 HDRI + 1 Key + 1 Rim + Soft Face Bounce):**
+   - **Mode Malam Jam 02:00 (`0.00–1.59s`):** Biru malam safir-indigo dramatis (`#091632`, moonlight key `#356CE8` + rim biru-perak `#4A86FF`, lampu plafon OFF, LED saklar Broco menyala).
+   - **Mode Lampu Plafon Menyala (`1.60–41.28s`):** **1 Poly Haven 1K HDRI** (`small_empty_room_3_1k.hdr`) + **1 Warm Overhead Key Light** (`#FFE3B5`, PCF soft shadows) + **1 Cool Midnight Rim Light** (`#6CA3FF`) + **Soft Face Bounce Fill** (`#FFE8CC`) agar wajah & ekspresi ARKit Mas Dimas selalu cerah terbaca.
+3. **Karakter Hero MPFB2 + Properti Anti-Clipping:**
+   - **`MasDimas` (`assets/mas_dimas/mas_dimas.glb`):** `23.4K` tris, `163` bones, **52 Apple ARKit `morphTargets`** serempak di wajah, alis, dan bulu mata (`calm`, `shock`, `angry`, `terror` + retraksi lidah — 0% stiker 2D), rambut matte (`roughness = 0.85`) bervolume di mahkota atas-depan, kaus `"JADI APA"` + garis kuning tajam (`anisotropy = 8`), nyeker di `y = 0.0`, serta grip properti di sisi dalam telapak tangan (`hand_socket_R`, `attachSandalToRightHand()`).
+   - **`KecoakClay`:** Karapas karamel bersegmen, mata glossy, 2 antena lentur, 6 kaki beruas, 2 *cerci* belakang, dan 2 sayap amber semi-transparan berurat.
+   - **`SandalIjo`:** Alas atas hijau beralur (`#2B8E5B`), sol bawah tebal putih gading (`#EBE8DF`), dan tali Y hijau mulus.
 4. **Efek VFX Organik & Ekspresi Klimaks Jujur:**
-   - **Efek Angin *Cerci*:** Wajib berupa **pita angin *cyan* tipis, melengkung, semi-transparan** (`createWindRibbonTexture()`) yang menyapu turun dari arah ayunan sandal hijau ke *cerci* kecoak — DILARANG batang kaku lurus.
-   - **Celah Gelap Rak Piring:** Berupa **garis bayangan sempit natural (`~2.2 cm`) di tepi atas frame**, bukan balok hitam besar yang memakan tengah layar; keramik putih bernat & bercak minyak kuning *glossy* tetap mendominasi tengah layar.
-   - **Ekspresi `terror` Klimaks:** Wajib terbaca 100% **panik ketakutan ekstrem** — mata melotot dengan pupil mengecil titik, alis terangkat panik (`/ \`) + kerut dahi, mulut menganga lebar melengkung turun berteriak ngeri (DILARANG melengkung seperti senyum `:D`!).
+   - **Efek Angin *Cerci*:** Pita angin *cyan* tipis, melengkung, semi-transparan (`createWindRibbonTexture()`) menyapu dari ayunan sandal ke *cerci* kecoak.
+   - **Celah Gelap Rak Piring:** Garis bayangan sempit natural (`2.4 cm`) di tepi atas keramik putih bernat; bercak minyak goreng kuning *glossy* (`clearcoat: 1.0`) tepat di tengah jalur lari vertikal 90°.
+   - **Ekspresi `terror` Klimaks:** `mouthFunnel = 0.0`, bukaan `jaw` + `mouthStretch` lebar + `eyeWide` + `browInnerUp` + retraksi lidah ke dalam mulut — terlihat panik ketakutan secara alami.
 
 ---
 

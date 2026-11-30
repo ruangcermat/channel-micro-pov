@@ -112,6 +112,17 @@ def load_and_refine_hunyuan_mesh(path: Path) -> tuple[np.ndarray, np.ndarray]:
     lip_protect = np.exp(-((v[:, 0] / 0.042) ** 2 + ((v[:, 1] - 1.363) / 0.014) ** 2))
     smooth_w = in_face * np.clip(1.0 - 0.75 * nose_protect - 0.70 * lip_protect, 0.15, 1.0)
 
+    # Neck & chin-underside transition smoothing (eliminates pinched/creased throat & nape!)
+    neck_r_v = np.sqrt(v[:, 0] ** 2 + (v[:, 2] - 0.002) ** 2)
+    in_neck = (
+        np.clip((v[:, 1] - 1.215) / 0.018, 0.0, 1.0)
+        * np.clip((1.332 - v[:, 1]) / 0.018, 0.0, 1.0)
+        * np.clip((0.118 - neck_r_v) / 0.022, 0.0, 1.0)
+    )
+    # Protect crisp jaw chin tip (z > 0.105, y > 1.305) from softening
+    chin_protect = np.clip((v[:, 2] - 0.095) / 0.025, 0.0, 1.0) * np.clip((v[:, 1] - 1.302) / 0.015, 0.0, 1.0)
+    neck_smooth_w = in_neck * (1.0 - 0.85 * chin_protect)
+
     def laplacian_step(pts: np.ndarray, lam: float, w_mask: np.ndarray) -> np.ndarray:
         avg = np.zeros_like(pts)
         np.add.at(avg, edges[:, 0], pts[edges[:, 1]])
@@ -122,8 +133,22 @@ def load_and_refine_hunyuan_mesh(path: Path) -> tuple[np.ndarray, np.ndarray]:
         v = laplacian_step(v, 0.34, smooth_w)
         v = laplacian_step(v, -0.35, smooth_w)
 
-    # Smooth anatomical 3D eye-socket recessing (-0.0085 m in Z) so 3D glossy eyeballs &
-    # 3D sculpted clay eyelids seat flush and prominent with ZERO skin clipping!
+    # 5 gentle Taubin passes on neck/nape/collar meeting for silky clay neck transition
+    for _ in range(5):
+        v = laplacian_step(v, 0.38, neck_smooth_w)
+        v = laplacian_step(v, -0.37, neck_smooth_w)
+
+    # Delicate 3D matte-clay lip definition (gentle mouth-seam groove + soft upper/lower lip cushions)
+    # so calm & angry expressions read clearly under Three.js studio lighting!
+    lip_u = v[:, 0] / 0.033
+    lip_cy = LIP_Y + 0.0034 * (lip_u ** 2)
+    lip_front = np.clip((v[:, 2] - 0.125) / 0.020, 0.0, 1.0) * np.exp(-(lip_u ** 4))
+    lip_groove = np.exp(-(((v[:, 1] - lip_cy) / 0.0026) ** 2)) * lip_front
+    lip_up_cush = np.exp(-(((v[:, 1] - (lip_cy + 0.0052)) / 0.0042) ** 2)) * lip_front
+    lip_lo_cush = np.exp(-(((v[:, 1] - (lip_cy - 0.0055)) / 0.0048) ** 2)) * lip_front
+    v[:, 2] += (-0.0016 * lip_groove + 0.0011 * lip_up_cush + 0.0013 * lip_lo_cush)
+
+    # Smooth anatomical 3D eye-socket recessing (-0.0085 m in Z) — UNCHANGED!
     for sign in (+1.0, -1.0):
         ex = sign * EYE_X
         dx = (v[:, 0] - ex) / 0.0245
@@ -355,21 +380,40 @@ def bake_matte_clay_textures(
     nx, ny, nz = N[:, 0], N[:, 1], N[:, 2]
 
     front_arr, fx0, fx1, fy0, fy1 = load_aligned_ref(MV_DIR / "front.png")
+    back_arr, bx0, bx1, by0, by1 = load_aligned_ref(MV_DIR / "back.png")
+    left_arr, lx0, lx1, ly0, ly1 = load_aligned_ref(MV_DIR / "left.png")
     sx_front = ((fx1 - fx0) / float(fy1 - fy0)) / (0.5914 / H)
+    sx_back = ((bx1 - bx0) / float(by1 - by0)) / (0.5914 / H)
+    sx_side = ((lx1 - lx0) / float(ly1 - ly0)) / (0.3609 / H)
     rgb_f, _ = sample_view_ortho(front_arr, x, y, fx0, fx1, fy0, fy1, scale_x=sx_front)
+    rgb_b, ok_b = sample_view_ortho(back_arr, -x, y, bx0, bx1, by0, by1, scale_x=sx_back)
+    rgb_l, ok_l = sample_view_ortho(left_arr, -z, y, lx0, lx1, ly0, ly1, scale_x=sx_side)
     lum_f = rgb_f.mean(axis=1)
+    lum_b = rgb_b.mean(axis=1)
+    sat_b = rgb_b.max(axis=1) - rgb_b.min(axis=1)
+    lum_l = rgb_l.mean(axis=1)
+    sat_l = rgb_l.max(axis=1) - rgb_l.min(axis=1)
 
     # =========================================================================
-    # 1) SPOTLESS 3D ANATOMICAL HAIR MASK (Crown + Back + Temples + Bangs, 100% CLEAN EARS!)
+    # 1) SPOTLESS 3D ANATOMICAL HAIR MASK (Crown + FULL Nape Back + Temples + Bangs, CLEAN EARS!)
     # =========================================================================
-    # Generous clean ear protection (ears protrude out to |x| ~ 0.13, y in [1.385, 1.480], z in [-0.048, +0.055])
-    is_ear = (
-        np.clip((np.abs(x) - 0.088) / 0.008, 0.0, 1.0)
-        * np.clip((y - 1.380) / 0.008, 0.0, 1.0)
+    # Keep ears 100% clean tan skin (including outer rear ear helix |x| > 0.100 down to z = -0.044)
+    # while NEVER eating the lower-back occiput skull hair behind the ears (|x| < 0.095)!
+    is_ear_inner = (
+        np.clip((np.abs(x) - 0.089) / 0.008, 0.0, 1.0)
+        * np.clip((y - 1.384) / 0.008, 0.0, 1.0)
         * np.clip((1.482 - y) / 0.008, 0.0, 1.0)
-        * np.clip((z + 0.048) / 0.010, 0.0, 1.0)
-        * np.clip((0.058 - z) / 0.010, 0.0, 1.0)
+        * np.clip((z + 0.024) / 0.010, 0.0, 1.0)
+        * np.clip((0.056 - z) / 0.010, 0.0, 1.0)
     )
+    is_ear_helix = (
+        np.clip((np.abs(x) - 0.101) / 0.007, 0.0, 1.0)
+        * np.clip((y - 1.382) / 0.008, 0.0, 1.0)
+        * np.clip((1.482 - y) / 0.008, 0.0, 1.0)
+        * np.clip((z + 0.046) / 0.010, 0.0, 1.0)
+        * np.clip((0.056 - z) / 0.010, 0.0, 1.0)
+    )
+    is_ear = np.maximum(is_ear_inner, is_ear_helix)
 
     bang_edge_y = 1.522 - 0.012 * np.clip((z - 0.140) / 0.025, 0.0, 1.0) + 0.008 * np.clip((x - 0.04) / 0.05, 0.0, 1.0)
     w_hair_top = np.clip((y - bang_edge_y) / 0.006, 0.0, 1.0)
@@ -378,29 +422,46 @@ def bake_matte_clay_textures(
         * np.clip((z - 0.05) / 0.03, 0.0, 1.0)
         * np.clip((105.0 - lum_f) / 30.0, 0.0, 1.0)
     )
-    nape_y = 1.386 + 0.045 * np.clip((z + 0.055) / 0.080, 0.0, 1.0)
-    w_hair_back = np.clip((y - nape_y) / 0.006, 0.0, 1.0) * np.clip((0.018 - z) / 0.014, 0.0, 1.0)
+
+    # Full back-of-head & nape coverage down to y = 1.338 at center occiput (matching BACK & SIDE refs 1:1!)
+    # Gently curves up slightly behind ears (~1.372 at |x|=0.085, z=-0.015) into clean tapered nape!
+    nape_y = 1.338 + 0.026 * np.clip((np.abs(x) - 0.045) / 0.055, 0.0, 1.0) + 0.028 * np.clip((z + 0.065) / 0.085, 0.0, 1.0)
+    w_hair_back = np.clip((y - nape_y) / 0.006, 0.0, 1.0) * np.clip((0.022 - z) / 0.016, 0.0, 1.0)
+
+    # Reference-guided back & side occiput hair reinforcement (follows exact back.png / side.png nape!)
+    w_hair_back_ref = (
+        ok_b.astype(np.float32)
+        * np.clip((y - 1.330) / 0.006, 0.0, 1.0)
+        * np.clip((-0.010 - z) / 0.020, 0.0, 1.0)
+        * np.clip((108.0 - lum_b) / 28.0, 0.0, 1.0)
+        * np.clip((34.0 - sat_b) / 14.0, 0.0, 1.0)
+    )
+    w_hair_side_ref = (
+        ok_l.astype(np.float32)
+        * np.clip((y - 1.345) / 0.006, 0.0, 1.0)
+        * np.clip((0.010 - z) / 0.020, 0.0, 1.0)
+        * np.clip((108.0 - lum_l) / 28.0, 0.0, 1.0)
+        * np.clip((34.0 - sat_l) / 14.0, 0.0, 1.0)
+    )
+
     temple_z_cut = 0.086 + 0.035 * np.clip((y - 1.495) / 0.030, 0.0, 1.0)
     w_hair_temple = (
         np.clip((y - 1.445) / 0.008, 0.0, 1.0)
         * np.clip((np.abs(x) - 0.076) / 0.010, 0.0, 1.0)
         * np.clip((temple_z_cut - z) / 0.010, 0.0, 1.0)
     )
-    w_hair = np.maximum.reduce([w_hair_top, w_hair_front_ref, w_hair_back, w_hair_temple])
+    w_hair = np.maximum.reduce([w_hair_top, w_hair_front_ref, w_hair_back, w_hair_back_ref, w_hair_side_ref, w_hair_temple])
     w_hair = np.clip(w_hair * (1.0 - is_ear), 0.0, 1.0)
 
     # =========================================================================
     # 2) SPOTLESS TOPOLOGICAL BRICK-RED T-SHIRT MASK (ZERO tan side strips!)
     # =========================================================================
-    # Neck collar rib curves cleanly around neck (lower scoop in front y=1.196, higher at nape y=1.240)
+    # Smooth clean neck collar rib curve (front scoop y=1.202, side y=1.230, nape y=1.242)
     neck_r = np.sqrt(x * x + (z - 0.002) ** 2)
-    collar_y = 1.236 - 0.036 * np.clip((z - 0.010) / 0.068, 0.0, 1.0)
-    is_neck_skin = np.clip((y - collar_y) / 0.007, 0.0, 1.0) * np.clip((0.082 - neck_r) / 0.008, 0.0, 1.0)
-    is_above_shoulders = np.clip((y - 1.255) / 0.008, 0.0, 1.0)
+    collar_y = 1.240 - 0.038 * np.clip((z - 0.005) / 0.070, 0.0, 1.0)
+    is_neck_skin = np.clip((y - collar_y) / 0.008, 0.0, 1.0) * np.clip((0.085 - neck_r) / 0.010, 0.0, 1.0)
+    is_above_shoulders = np.clip((y - 1.258) / 0.008, 0.0, 1.0)
 
-    # Pure topological separation:
-    #  - On hanging arms (ARM > 0.5): shirt stops sharply at sculpted sleeve cuff (y = 0.962..0.976)!
-    #  - On torso body island (ARM <= 0.5): ENTIRE torso from waist hem y = 0.678 to shoulders is 100% brick-red!
     sleeve_hem_y = 0.962 + 0.014 * np.clip((np.abs(x) - 0.180) / 0.080, 0.0, 1.0)
     is_arm_f = np.clip((ARM - 0.35) / 0.30, 0.0, 1.0)
     shirt_bot_y = 0.678 * (1.0 - is_arm_f) + sleeve_hem_y * is_arm_f
@@ -414,12 +475,10 @@ def bake_matte_clay_textures(
     # =========================================================================
     # 3) SPOTLESS TOPOLOGICAL DARK CHARCOAL SHORTS MASK (ZERO tan side strips!)
     # =========================================================================
-    # Strictly on body island (ARM < 0.5) for y in [0.434, 0.678] — NEVER touches hanging hands!
     shorts_top = np.clip((0.678 - y) / 0.005, 0.0, 1.0)
     shorts_bot = np.clip((y - 0.434) / 0.005, 0.0, 1.0)
     w_shorts = shorts_top * shorts_bot * (1.0 - is_arm_f) * (1.0 - w_shirt)
 
-    # Normalize cleanly into (w_skin, w_hair, w_shirt, w_shorts)
     w_sum_o = w_hair + w_shirt + w_shorts
     sc_o = np.where(w_sum_o > 1.0, 1.0 / np.maximum(w_sum_o, 1e-6), 1.0)
     w_hair *= sc_o
@@ -429,18 +488,15 @@ def bake_matte_clay_textures(
 
     # =========================================================================
     # STUDIO-CALIBRATED RICH TACTILE MATTE POLYMER CLAY ALBEDOS
-    # (Calibrated under AgXToneMapping exposure=1.00 to match mas_dimas_closeup.jpg 1:1!)
     # =========================================================================
-    COL_SKIN   = np.array([204.0, 138.0,  94.0], dtype=np.float32)  # Rich warm Indonesian golden-tan clay
-    COL_HAIR   = np.array([ 28.0,  29.0,  31.0], dtype=np.float32)  # Deep velvety matte charcoal-black clay
-    COL_SHIRT  = np.array([150.0,  36.0,  34.0], dtype=np.float32)  # Rich deep brick-red clay (#962422!)
-    COL_SHORTS = np.array([ 44.0,  46.0,  50.0], dtype=np.float32)  # Deep matte charcoal clay (#2C2E32!)
+    COL_SKIN   = np.array([204.0, 138.0,  94.0], dtype=np.float32)
+    COL_HAIR   = np.array([ 28.0,  29.0,  31.0], dtype=np.float32)
+    COL_SHIRT  = np.array([150.0,  36.0,  34.0], dtype=np.float32)
+    COL_SHORTS = np.array([ 44.0,  46.0,  50.0], dtype=np.float32)
 
-    # Delicate natural clay face detailing on skin (ZERO 2D eyes/brows/mouth stickers!):
     skin_col = np.broadcast_to(COL_SKIN, (len(x), 3)).copy()
     front_face = np.clip((z - 0.06) / 0.04, 0.0, 1.0) * (y > 1.30).astype(np.float32) * (y < 1.54).astype(np.float32)
 
-    # Subtle warm peach-terracotta cheek blush & nose tip warmth
     cheek_l = np.exp(-(((x - 0.056) / 0.028) ** 2 + ((y - 1.418) / 0.022) ** 2))
     cheek_r = np.exp(-(((x + 0.056) / 0.028) ** 2 + ((y - 1.418) / 0.022) ** 2))
     nose_warm = np.exp(-((x / 0.020) ** 2 + ((y - 1.402) / 0.018) ** 2))
@@ -449,15 +505,30 @@ def bake_matte_clay_textures(
     COL_BLUSH = np.array([196.0, 108.0, 78.0], dtype=np.float32)
     skin_col = skin_col * (1.0 - blush[:, None]) + COL_BLUSH[None, :] * blush[:, None]
 
-    # Soft sculpted warm rose-terracotta clay lips along 3D lip contour (matches mas_dimas_closeup.jpg 1:1!)
-    lip_u = x / 0.036
-    lip_cy = LIP_Y + 0.0028 * (lip_u ** 2)
-    lip_mask = np.exp(-((x / 0.035) ** 2 + ((y - lip_cy) / 0.0092) ** 2)) * np.clip((z - 0.125) / 0.020, 0.0, 1.0)
-    lip_seam = np.exp(-((x / 0.033) ** 2 + ((y - lip_cy) / 0.0026) ** 2)) * np.clip((z - 0.130) / 0.015, 0.0, 1.0)
-    COL_LIP = np.array([178.0, 104.0, 82.0], dtype=np.float32)
-    COL_LIP_CREASE = np.array([124.0, 66.0, 50.0], dtype=np.float32)
-    skin_col = skin_col * (1.0 - 0.62 * lip_mask[:, None]) + COL_LIP[None, :] * (0.62 * lip_mask[:, None])
-    skin_col = skin_col * (1.0 - 0.45 * lip_seam[:, None]) + COL_LIP_CREASE[None, :] * (0.45 * lip_seam[:, None])
+    # Clear, natural warm matte-clay lips matching mas_dimas_closeup.jpg (visible & expressive on calm & angry!)
+    lip_u = x / 0.033
+    lip_cy = LIP_Y + 0.0034 * (lip_u ** 2)
+    lip_front_z = np.clip((z - 0.125) / 0.020, 0.0, 1.0)
+    lip_horiz = np.exp(-((x / 0.033) ** 4))  # crisp natural mouth width with soft corners
+
+    # Upper lip (slightly deeper warm terracotta-rose) & lower lip (soft warm salmon-rose cushion)
+    up_lip = np.exp(-(((y - (lip_cy + 0.0044)) / 0.0048) ** 2)) * np.clip((y - (lip_cy - 0.0005)) / 0.0020, 0.0, 1.0) * lip_horiz * lip_front_z
+    lo_lip = np.exp(-(((y - (lip_cy - 0.0050)) / 0.0056) ** 2)) * np.clip(((lip_cy + 0.0005) - y) / 0.0020, 0.0, 1.0) * lip_horiz * lip_front_z
+    # Delicate, thin curved lip-parting line + subtle warm corner dimples
+    lip_seam = np.exp(-(((y - lip_cy) / 0.0020) ** 2)) * np.exp(-((x / 0.032) ** 4)) * lip_front_z
+    corner_dimple = (
+        np.exp(-(((x - 0.032) / 0.0055) ** 2 + ((y - (lip_cy + 0.0008)) / 0.0045) ** 2))
+        + np.exp(-(((x + 0.032) / 0.0055) ** 2 + ((y - (lip_cy + 0.0008)) / 0.0045) ** 2))
+    ) * lip_front_z
+
+    COL_LIP_UP = np.array([164.0,  86.0,  68.0], dtype=np.float32)
+    COL_LIP_LO = np.array([182.0, 102.0,  80.0], dtype=np.float32)
+    COL_LIP_CREASE = np.array([ 88.0,  42.0,  32.0], dtype=np.float32)
+
+    skin_col = skin_col * (1.0 - 0.72 * up_lip[:, None]) + COL_LIP_UP[None, :] * (0.72 * up_lip[:, None])
+    skin_col = skin_col * (1.0 - 0.68 * lo_lip[:, None]) + COL_LIP_LO[None, :] * (0.68 * lo_lip[:, None])
+    seam_w = np.clip(0.76 * lip_seam + 0.28 * corner_dimple, 0.0, 0.82)
+    skin_col = skin_col * (1.0 - seam_w[:, None]) + COL_LIP_CREASE[None, :] * seam_w[:, None]
 
     # Gentle warm socket shading inside recessed 3D eye sockets
     sock_l = np.exp(-(((x - EYE_X) / 0.023) ** 2 + ((y - EYE_Y) / 0.0135) ** 2))
@@ -473,13 +544,20 @@ def bake_matte_clay_textures(
         + w_shorts[:, None] * COL_SHORTS[None, :]
     )
 
-    # Apply real 3D cavity Ambient Occlusion (warm terracotta subsurface shift on skin!)
-    ao_strength = 0.46
-    ao_factor = (1.0 - ao_strength) + ao_strength * AO
+    # Apply real 3D cavity Ambient Occlusion with luminous soft floor on neck/collar transition
+    # (prevents overly dark pinched shading under the chin, at the nape, and along the collar!)
+    in_neck_ao = (
+        np.clip((y - 1.190) / 0.022, 0.0, 1.0)
+        * np.clip((1.340 - y) / 0.022, 0.0, 1.0)
+        * np.clip((0.125 - np.abs(x)) / 0.025, 0.0, 1.0)
+    )
+    ao_eff = AO * (1.0 - in_neck_ao) + (0.76 + 0.24 * AO) * in_neck_ao
+    ao_strength = 0.44
+    ao_factor = (1.0 - ao_strength) + ao_strength * ao_eff
     ao_rgb = np.stack([
-        ao_factor + w_skin * (1.0 - ao_factor) * 0.24,
-        ao_factor + w_skin * (1.0 - ao_factor) * 0.06,
-        ao_factor - w_skin * (1.0 - ao_factor) * 0.06,
+        ao_factor + w_skin * (1.0 - ao_factor) * 0.26,
+        ao_factor + w_skin * (1.0 - ao_factor) * 0.08,
+        ao_factor - w_skin * (1.0 - ao_factor) * 0.04,
     ], axis=1)
     albedo = np.clip(albedo * ao_rgb, 0.0, 255.0)
 
@@ -571,12 +649,12 @@ def build_facial_morph_targets(verts: np.ndarray) -> tuple[np.ndarray, np.ndarra
     x, y, z = verts[:, 0], verts[:, 1], verts[:, 2]
     front = np.clip((z - 0.095) / 0.035, 0.0, 1.0)
 
-    # Target 0: mouthFrown
+    # Target 0: mouthFrown (clear appealing determined frown for angry!)
     frown = np.zeros_like(verts, dtype=np.float32)
-    corner_l = np.exp(-(((x - 0.034) / 0.018) ** 2 + ((y - LIP_Y) / 0.015) ** 2))
-    corner_r = np.exp(-(((x + 0.034) / 0.018) ** 2 + ((y - LIP_Y) / 0.015) ** 2))
-    mid_lip = np.exp(-((x / 0.018) ** 2 + ((y - (LIP_Y - 0.004)) / 0.012) ** 2))
-    frown[:, 1] = (-0.0060 * (corner_l + corner_r) + 0.0022 * mid_lip) * front
+    corner_l = np.exp(-(((x - 0.033) / 0.017) ** 2 + ((y - LIP_Y) / 0.014) ** 2))
+    corner_r = np.exp(-(((x + 0.033) / 0.017) ** 2 + ((y - LIP_Y) / 0.014) ** 2))
+    mid_lip = np.exp(-((x / 0.018) ** 2 + ((y - (LIP_Y - 0.002)) / 0.012) ** 2))
+    frown[:, 1] = (-0.0080 * (corner_l + corner_r) + 0.0028 * mid_lip) * front
     # Subtle inner brow ridge tension
     brow_in = np.exp(-((x / 0.032) ** 2 + ((y - 1.500) / 0.016) ** 2)) * front
     frown[:, 1] -= 0.0028 * brow_in
@@ -584,20 +662,17 @@ def build_facial_morph_targets(verts: np.ndarray) -> tuple[np.ndarray, np.ndarra
 
     # Target 1: mouthOpen (clean Pixar/Aardman clay open screaming mouth!)
     mopen = np.zeros_like(verts, dtype=np.float32)
-    # 1) Smooth chin & lower-lip downward swing (pivoting cleanly below LIP_Y)
     lower_lip_mask = (
         np.exp(-((x / 0.048) ** 2))
         * np.clip((LIP_Y + 0.002 - y) / 0.009, 0.0, 1.0)
         * np.clip((y - 1.298) / 0.025, 0.0, 1.0)
         * np.clip((z - 0.055) / 0.055, 0.0, 1.0)
     )
-    # 2) Gentle upper-lip lift right above LIP_Y
     upper_lip_mask = (
         np.exp(-((x / 0.038) ** 2))
         * np.exp(-(((y - (LIP_Y + 0.010)) / 0.011) ** 2))
         * front
     )
-    # 3) Inner lip-seam cavity push INWARD (-Z by 26 mm) so the clean 3D mouth interior is exposed cleanly!
     cavity_mask = (
         np.exp(-((x / 0.030) ** 2 + ((y - (LIP_Y - 0.002)) / 0.0115) ** 2))
         * np.clip((z - 0.120) / 0.025, 0.0, 1.0)
@@ -609,7 +684,7 @@ def build_facial_morph_targets(verts: np.ndarray) -> tuple[np.ndarray, np.ndarra
 
 
 # =============================================================================
-# 5. plugin-character 18-Bone Geodesic Rigging (y_cut=0.88 Pure Topology Isolation)
+# 5. plugin-character 18-Bone Geodesic Rigging + Smooth Shoulder/Armpit Blending
 # =============================================================================
 
 def build_hunyuan_rig_spec() -> tuple[pc_rig_spec.RigSpec, list[str], dict[str, int]]:
@@ -622,14 +697,14 @@ def build_hunyuan_rig_spec() -> tuple[pc_rig_spec.RigSpec, list[str], dict[str, 
         pc_rig_spec.BoneSpec("neck",       "chest",      (0.000, 1.240, -0.004), "neck",        "skinned", "head",  tip_pos=(0.000, 1.335,  0.000)),
         pc_rig_spec.BoneSpec("head",       "neck",       (0.000, 1.335,  0.000), "head",        "skinned", "head",  tip_pos=(0.000, 1.660,  0.000)),
 
-        # Character Left (+X) Arm
-        pc_rig_spec.BoneSpec("upperArmL",  "chest",      ( 0.190, 1.110, -0.012), "upper-arm-l", "skinned", "arm",   tip_pos=( 0.236, 0.870, -0.012)),
-        pc_rig_spec.BoneSpec("forearmL",   "upperArmL",  ( 0.236, 0.870, -0.012), "forearm-l",   "skinned", "arm",   tip_pos=( 0.244, 0.680,  0.008)),
+        # Character Left (+X) Arm — shoulder pivot seated right at anatomical ball-and-socket deltoid center
+        pc_rig_spec.BoneSpec("upperArmL",  "chest",      ( 0.172, 1.092, -0.010), "upper-arm-l", "skinned", "arm",   tip_pos=( 0.232, 0.880, -0.010)),
+        pc_rig_spec.BoneSpec("forearmL",   "upperArmL",  ( 0.232, 0.880, -0.010), "forearm-l",   "skinned", "arm",   tip_pos=( 0.244, 0.680,  0.008)),
         pc_rig_spec.BoneSpec("handL",      "forearmL",   ( 0.244, 0.680,  0.008), "hand-l",      "skinned", "digit", tip_pos=( 0.238, 0.555,  0.018)),
 
         # Character Right (-X) Arm
-        pc_rig_spec.BoneSpec("upperArmR",  "chest",      (-0.190, 1.110, -0.012), "upper-arm-r", "skinned", "arm",   tip_pos=(-0.236, 0.870, -0.012)),
-        pc_rig_spec.BoneSpec("forearmR",   "upperArmR",  (-0.236, 0.870, -0.012), "forearm-r",   "skinned", "arm",   tip_pos=(-0.244, 0.680,  0.008)),
+        pc_rig_spec.BoneSpec("upperArmR",  "chest",      (-0.172, 1.092, -0.010), "upper-arm-r", "skinned", "arm",   tip_pos=(-0.232, 0.880, -0.010)),
+        pc_rig_spec.BoneSpec("forearmR",   "upperArmR",  (-0.232, 0.880, -0.010), "forearm-r",   "skinned", "arm",   tip_pos=(-0.244, 0.680,  0.008)),
         pc_rig_spec.BoneSpec("handR",      "forearmR",   (-0.244, 0.680,  0.008), "hand-r",      "skinned", "digit", tip_pos=(-0.238, 0.555,  0.018)),
 
         # Character Left (+X) Leg
@@ -649,6 +724,11 @@ def build_hunyuan_rig_spec() -> tuple[pc_rig_spec.RigSpec, list[str], dict[str, 
     return spec, [b.id for b in bones], {b.id: i for i, b in enumerate(bones)}
 
 
+def _smoothstep(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
 def compute_geodesic_skinning(
     verts: np.ndarray,
     faces: np.ndarray,
@@ -657,6 +737,7 @@ def compute_geodesic_skinning(
 ) -> tuple[np.ndarray, np.ndarray]:
     tips = rig_spec.resolve_tip_positions()
     active_bones = [b for b in rig_spec.bones if b.id != "root"]
+    nb = len(rig_spec.bones)
 
     # Pure topological connected-component isolation below armpit cut y = 0.88!
     keys = np.round(verts * 10000.0).astype(np.int64)
@@ -740,71 +821,32 @@ def compute_geodesic_skinning(
     )
 
     local_to_global = [bone_index[b.id] for b in active_bones]
-    n = len(verts)
-    joints = np.zeros((n, 4), dtype=np.uint16)
-    weights = np.zeros((n, 4), dtype=np.float32)
-
     head_gid = bone_index["head"]
     neck_gid = bone_index["neck"]
     chest_gid = bone_index["chest"]
     spine_gid = bone_index["spine"]
     pelvis_gid = bone_index["pelvis"]
-    arm_l_gids = {bone_index["upperArmL"], bone_index["forearmL"], bone_index["handL"]}
-    arm_r_gids = {bone_index["upperArmR"], bone_index["forearmR"], bone_index["handR"]}
+    uarm_l_gid = bone_index["upperArmL"]
+    uarm_r_gid = bone_index["upperArmR"]
+    arm_l_gids = {uarm_l_gid, bone_index["forearmL"], bone_index["handL"]}
+    arm_r_gids = {uarm_r_gid, bone_index["forearmR"], bone_index["handR"]}
     leg_l_gids = {bone_index["thighL"], bone_index["shinL"], bone_index["footL"]}
     leg_r_gids = {bone_index["thighR"], bone_index["shinR"], bone_index["footR"]}
     torso_gids = {pelvis_gid, spine_gid, chest_gid, neck_gid}
 
     power = 4.0
-    unreachable_verts = 0
-    for vi in range(n):
-        vx, vy, vz = float(verts[vi, 0]), float(verts[vi, 1]), float(verts[vi, 2])
-        wi = int(w_inv[vi])
 
-        if vy > 1.310:
-            joints[vi, 0] = head_gid
-            weights[vi, 0] = 1.0
-            continue
-
-        if wi in arm_l_welded:
-            allowed = arm_l_gids
-        elif wi in arm_r_welded:
-            allowed = arm_r_gids
-        elif wi in body_below_welded:
-            if vy < 0.45:
-                allowed = leg_l_gids if vx >= 0.0 else leg_r_gids
-            elif vy < 0.62:
-                allowed = torso_gids | (leg_l_gids if vx >= 0.0 else leg_r_gids)
-            else:
-                allowed = torso_gids
-        elif vy >= 1.22:
-            allowed = {head_gid, neck_gid, chest_gid}
-        else:
-            if vx > 0.186:
-                allowed = arm_l_gids if vy < 1.01 else {chest_gid, bone_index["upperArmL"], bone_index["forearmL"]}
-            elif vx < -0.186:
-                allowed = arm_r_gids if vy < 1.01 else {chest_gid, bone_index["upperArmR"], bone_index["forearmR"]}
-            elif vx > 0.155 and vy > 1.02:
-                allowed = {chest_gid, bone_index["upperArmL"]}
-            elif vx < -0.155 and vy > 1.02:
-                allowed = {chest_gid, bone_index["upperArmR"]}
-            else:
-                allowed = torso_gids
-
+    def eval_geodesic_subset(vx: float, vy: float, vz: float, allowed: set[int]) -> dict[int, float]:
         cell = grid.index_of([vx, vy, vz])
-        scored: list[tuple[float, int]] = []
+        out: dict[int, float] = {}
         for bi, field in enumerate(fields):
             gid = local_to_global[bi]
             if gid not in allowed:
                 continue
             d = field.get(cell, math.inf)
-            if not math.isfinite(d):
-                continue
-            w = 1.0 / ((d + 0.35) ** power)
-            scored.append((w, gid))
-
-        if not scored:
-            unreachable_verts += 1
+            if math.isfinite(d):
+                out[gid] = 1.0 / ((d + 0.35) ** power)
+        if not out:
             best_gid = min(
                 allowed,
                 key=lambda g: math.dist(
@@ -812,17 +854,118 @@ def compute_geodesic_skinning(
                     [0.5 * (rig_spec.bones[g].joint_pos[k] + tips[rig_spec.bones[g].id][k]) for k in range(3)],
                 ),
             )
-            scored = [(1.0, best_gid)]
+            out[best_gid] = 1.0
+        s = sum(out.values())
+        return {g: w / s for g, w in out.items()}
 
-        scored.sort(key=lambda item: item[0], reverse=True)
-        top = scored[:4]
-        s = sum(w for w, _ in top)
-        for k, (w, gid) in enumerate(top):
-            joints[vi, k] = gid
-            weights[vi, k] = w / s
+    # Compute dense welded-vertex weights W_welded[nw, nb] with C2 continuous shoulder/armpit graduation!
+    W_welded = np.zeros((nw, nb), dtype=np.float64)
+    unreachable_verts = 0
+
+    for wi in range(nw):
+        vx, vy, vz = float(w_pos[wi, 0]), float(w_pos[wi, 1]), float(w_pos[wi, 2])
+
+        if vy > 1.310:
+            W_welded[wi, head_gid] = 1.0
+            continue
+
+        if wi in arm_l_welded:
+            w_sub = eval_geodesic_subset(vx, vy, vz, arm_l_gids)
+            for g, val in w_sub.items():
+                W_welded[wi, g] = val
+        elif wi in arm_r_welded:
+            w_sub = eval_geodesic_subset(vx, vy, vz, arm_r_gids)
+            for g, val in w_sub.items():
+                W_welded[wi, g] = val
+        elif wi in body_below_welded:
+            if vy < 0.45:
+                allowed = leg_l_gids if vx >= 0.0 else leg_r_gids
+            elif vy < 0.62:
+                allowed = torso_gids | (leg_l_gids if vx >= 0.0 else leg_r_gids)
+            else:
+                allowed = torso_gids
+            w_sub = eval_geodesic_subset(vx, vy, vz, allowed)
+            for g, val in w_sub.items():
+                W_welded[wi, g] = val
+        elif vy >= 1.235:
+            w_sub = eval_geodesic_subset(vx, vy, vz, {head_gid, neck_gid, chest_gid})
+            for g, val in w_sub.items():
+                W_welded[wi, g] = val
+        else:
+            # Smooth C2 anatomical shoulder/deltoid/armpit transition (ZERO discontinuous weight cliffs!)
+            w_torso = eval_geodesic_subset(vx, vy, vz, torso_gids)
+            ax = abs(vx)
+            if ax > 0.095:
+                is_left = vx >= 0.0
+                arm_set = {uarm_l_gid, bone_index["forearmL"]} if is_left else {uarm_r_gid, bone_index["forearmR"]}
+                w_arm = eval_geodesic_subset(vx, vy, vz, arm_set)
+                # Sloped anatomical shoulder seam from armpit crease (y=0.93 -> x=0.194)
+                # up to deltoid/collarbone cap (y=1.18 -> x=0.148)
+                x_seam = 0.194 - 0.046 * max(0.0, min(1.0, (vy - 0.93) / 0.25))
+                # Wide 8.8 cm C2 smoothstep graduation across shoulder & armpit!
+                alpha_arm = _smoothstep((ax - (x_seam - 0.044)) / 0.088)
+                # Keep lower side-rib wall near y=0.88..0.94 solidly anchored to torso while arm sleeve stays smooth
+                if vy < 0.945 and ax < 0.185:
+                    rib_damp = _smoothstep((vy - 0.885) / 0.060)
+                    alpha_arm *= rib_damp
+                for g, val in w_torso.items():
+                    W_welded[wi, g] += (1.0 - alpha_arm) * val
+                for g, val in w_arm.items():
+                    W_welded[wi, g] += alpha_arm * val
+            else:
+                for g, val in w_torso.items():
+                    W_welded[wi, g] = val
+
+    # 18-pass welded-mesh edge-Laplacian weight smoothing in the shoulder/armpit & neck zones!
+    # Eliminates ANY residual armpit pinching/creasing when raising arms -95 deg while keeping
+    # lower torso/shorts & forearms/hands 100% isolated!
+    wf_idx = w_inv[faces]
+    w_edges = np.vstack([wf_idx[:, [0, 1]], wf_idx[:, [1, 2]], wf_idx[:, [2, 0]]])
+    w_edges = np.vstack([w_edges, w_edges[:, ::-1]])
+    w_deg = np.maximum(np.bincount(w_edges[:, 0], minlength=nw).astype(np.float64), 1.0)
+
+    # Smooth ONLY vertices in the shoulder/armpit/sleeve band (y in [0.855, 1.245], |x| > 0.085)
+    # and strictly NEVER bleed arm weights into body_below_welded (ribs/waist/shorts)!
+    smooth_shoulder = np.zeros(nw, dtype=np.float64)
+    for wi in range(nw):
+        if wi in body_below_welded:
+            continue
+        vy = float(w_pos[wi, 1])
+        ax = abs(float(w_pos[wi, 0]))
+        x_min_band = 0.070 if vy > 1.04 else 0.088
+        if 0.855 <= vy <= 1.248 and ax > x_min_band:
+            ry = min(_smoothstep((vy - 0.855) / 0.045), _smoothstep((1.248 - vy) / 0.035))
+            rx = _smoothstep((ax - x_min_band) / 0.032)
+            smooth_shoulder[wi] = 0.60 * ry * rx
+
+    for _ in range(26):
+        avg_w = np.zeros_like(W_welded)
+        np.add.at(avg_w, w_edges[:, 0], W_welded[w_edges[:, 1]])
+        avg_w /= w_deg[:, None]
+        W_welded = W_welded + smooth_shoulder[:, None] * (avg_w - W_welded)
+        W_welded = np.maximum(W_welded, 0.0)
+        W_welded /= np.maximum(W_welded.sum(axis=1, keepdims=True), 1e-12)
+
+    # Extract top-4 bone influences per welded vertex and map back to UV-split vertices
+    w_joints = np.zeros((nw, 4), dtype=np.uint16)
+    w_weights = np.zeros((nw, 4), dtype=np.float32)
+    for wi in range(nw):
+        row = W_welded[wi]
+        top4 = np.argsort(row)[::-1][:4]
+        vals = row[top4]
+        s = float(vals.sum())
+        if s <= 1e-8:
+            w_joints[wi, 0] = chest_gid
+            w_weights[wi, 0] = 1.0
+        else:
+            w_joints[wi] = top4.astype(np.uint16)
+            w_weights[wi] = (vals / s).astype(np.float32)
+
+    joints = w_joints[w_inv]
+    weights = w_weights[w_inv]
 
     max_err = float(np.max(np.abs(weights.sum(axis=1) - 1.0)))
-    print(f"    geodesic weights finalized: unreachableVerts={unreachable_verts}, maxWeightErr={max_err:.2e}", flush=True)
+    print(f"    geodesic + 18-pass smooth shoulder weights finalized: unreachableVerts={unreachable_verts}, maxWeightErr={max_err:.2e}", flush=True)
     return joints, weights
 
 

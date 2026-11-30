@@ -1,20 +1,59 @@
 {
-  "source": "tencent/Hunyuan3D-2mv (multi-view 384^3 sculpt) + xatlas 2K matte polymer-clay bake + 3D articulated facial rig + plugin-character 18-bone geodesic rig",
+  "source": "02_assets/models_3d/mas_dimas_ready.blend (MPFB2 v3.0, zero glasses, brick-red JADI APA + charcoal shorts, barefoot)",
   "glb_path": "/home/antigravity/ruangcermat/channel-micro-pov/03_pipeline/threejs_studio/assets/mas_dimas/mas_dimas.glb",
-  "bytes": 3637480,
-  "meshes": 1,
-  "bones": 18,
-  "morph_targets": [
-    "mouthFrown",
-    "mouthOpen"
-  ],
-  "total_verts": 28465,
-  "total_tris": 46000,
-  "facial_landmarks_world_m": {
-    "head_bone_y": 1.335,
-    "eye_x": 0.055,
-    "eye_y": 1.466,
-    "lip_y": 1.363,
-    "nose_y": 1.402
+  "bytes": 5467096,
+  "size_mb": 5.21,
+  "bones": 163,
+  "arkit_morph_targets": 52,
+  "total_verts": 13289,
+  "total_tris": 23379,
+  "native_height_m": 1.3026,
+  "max_texture_px": 1024,
+  "meshes": {
+    "Human.eyebrow001": {
+      "verts": 124,
+      "tris": 192,
+      "shape_keys": 52
+    },
+    "Human.eyelashes01.001": {
+      "verts": 250,
+      "tris": 368,
+      "shape_keys": 52
+    },
+    "Human.high-poly.001": {
+      "verts": 552,
+      "tris": 1060,
+      "shape_keys": 0
+    },
+    "Human.male_casualsuit06": {
+      "verts": 1864,
+      "tris": 3494,
+      "shape_keys": 0
+    },
+    "Human.short01": {
+      "verts": 2124,
+      "tris": 2133,
+      "shape_keys": 0
+    },
+    "Human.teeth_base.001": {
+      "verts": 584,
+      "tris": 854,
+      "shape_keys": 0
+    },
+    "Human.tongue01.001": {
+      "verts": 226,
+      "tris": 448,
+      "shape_keys": 0
+    },
+    "Kid_body": {
+      "verts": 4466,
+      "tris": 8824,
+      "shape_keys": 52
+    },
+    "Kid_limbs": {
+      "verts": 3099,
+      "tris": 6006,
+      "shape_keys": 0
+    }
   }
 }

@@ -1,159 +1,115 @@
 {
-  "catalog_version": "2.0",
-  "instructions_for_agent": "Katalog aset otomatis (Zero-Manual Workflow). Selalu cek cache di Google Drive (/content/drive/MyDrive/channel-micro-pov/02_assets/) terlebih dahulu. Diperbarui otomatis oleh fetch_assets.py, procedural_props.py, dan prepare_audio.py.",
-  "models_3d": [
+  "catalog_version": "5.1-lightweight-asset-first-threejs",
+  "updated_at": "2026-11-29",
+  "architecture": "Lightweight Asset-First Three.js r186 + Playwright Headless Chromium + FFmpeg (100% Cloud Sandbox, Zero Blender Render, Zero AI Video)",
+  "instructions_for_agent": "Selalu utamakan reusable studio assets & multi-source CC0 assets (Poly Haven API, Kenney.nl, Quaternius, OpenGameArt, Wikimedia, MPFB2) yang sudah di-cache di repo & Google Drive 02_assets/. Semua properti wajib disatukan materialnya via core/material_unifier.js (Stylized Semi-Matte roughness 0.55-0.75) dan di-ground via Box3 (`fitAndGroundProp`).",
+  "reusable_studio_modules": [
     {
-      "id": "kitchen_tile_floor",
-      "category": "environment",
-      "source": "procedural_blender_with_polyhaven_pbr",
-      "license": "CC0",
-      "file": "02_assets/models_3d/kitchen_tile_floor.glb",
-      "procedural_fallback": "Lantai keramik dapur 30x30cm dengan nat nyata dan tekstur PBR Poly Haven interior_tiles",
-      "scale_hint": "1 unit = 1 meter",
-      "cached": false
+      "id": "mas_dimas_glb",
+      "category": "hero_character",
+      "source": "MPFB2 v3.0 (mas_dimas_ready.blend -> export_mas_dimas_blend_to_glb.py)",
+      "license": "CC0 / Studio Original",
+      "file": "03_pipeline/threejs_studio/assets/mas_dimas/mas_dimas.glb",
+      "controller": "03_pipeline/threejs_studio/core/mas_dimas_glb.js",
+      "drive_backup": "02_assets/models_3d/mas_dimas.glb",
+      "tris": 23379,
+      "size_mb": 5.21,
+      "bones": 163,
+      "morph_targets": 52,
+      "notes": "No glasses, matte voluminous hair (roughness 0.85), crisp JADI APA + yellow bar t-shirt, charcoal shorts, barefoot grounded y=0.0, palmar hand_socket_R/L via attachSandalToRightHand(). Backlog minor: polesan detail rambut pasca-EP001."
     },
     {
-      "id": "indomie_bowl_spill",
+      "id": "kitchen_kosan_set",
+      "category": "reusable_set",
+      "source": "Multi-Source CC0 (Poly Haven + Kenney.nl + Quaternius) + Procedural Hero Sink/Wall",
+      "license": "CC0 / Studio Original",
+      "module": "03_pipeline/threejs_studio/core/sets/kitchen_kosan.js",
+      "notes": "1 HDRI + 1 Key + 1 Rim + Soft Face Bounce + AgXToneMapping. Stainless sink basin + instant noodle bowl, white grouted ceramic wall with glossy yellow oil splatter + hanging metal dish rack (2.4cm crevice), kosan ceramic floor, closed wooden door + Broco switch + 02:00 clock + low sandal rack."
+    },
+    {
+      "id": "kecoak_clay",
+      "category": "hero_creature",
+      "source": "Procedural Three.js (no rigged CC0 cockroach GLB available without login)",
+      "license": "Studio Original",
+      "module": "03_pipeline/threejs_studio/core/characters.js:buildKecoakClay"
+    },
+    {
+      "id": "sandal_ijo",
+      "category": "hero_prop",
+      "source": "Procedural Three.js (Indonesian green Y-strap flip-flop with white outsole)",
+      "license": "Studio Original",
+      "module": "03_pipeline/threejs_studio/core/characters.js:buildSandalHijau"
+    },
+    {
+      "id": "gelas_kosong",
       "category": "prop",
-      "source": "procedural_blender",
-      "license": "CC0",
-      "file": "02_assets/models_3d/indomie_bowl_spill.glb",
-      "procedural_fallback": "Genangan kuah kuning berminyak reflektif + potongan mi keriting low-poly + serpihan cabai/daun bawang",
-      "scale_hint": "diameter genangan ~0.18m",
-      "cached": false
+      "source": "Procedural Three.js",
+      "license": "Studio Original",
+      "module": "03_pipeline/threejs_studio/core/characters.js:buildGelasKosong"
     },
     {
-      "id": "sandal_jepit_swallow",
-      "category": "prop",
-      "source": "procedural_blender",
-      "license": "CC0",
-      "file": "02_assets/models_3d/sandal_jepit_swallow.glb",
-      "procedural_fallback": "Sandal jepit hijau-putih khas Indonesia: sol berkontur putih-hijau + tali V hijau dengan toe-post",
-      "scale_hint": "panjang ~0.27m (terlihat raksasa dari POV kecoak)",
-      "cached": false
+      "id": "asset_fetcher",
+      "category": "studio_tool",
+      "module": "03_pipeline/threejs_studio/core/asset_fetcher.py",
+      "notes": "Automated multi-source CC0 downloader (Poly Haven API, Kenney.nl, Quaternius) + texture downscaler (<=512px props, <=1024px surfaces)."
     },
     {
-      "id": "fridge_under_gap",
-      "category": "environment",
-      "source": "procedural_blender",
-      "license": "CC0",
-      "file": "02_assets/models_3d/fridge_under_gap.glb",
-      "procedural_fallback": "Kulkas dapur kosan stylized dengan 4 kaki karet menyisakan celah kolong gelap 5.5cm",
-      "scale_hint": "lebar 0.60m, tinggi 1.45m, celah kolong 0.055m",
-      "cached": false
+      "id": "material_unifier",
+      "category": "studio_tool",
+      "module": "03_pipeline/threejs_studio/core/material_unifier.js",
+      "notes": "Harmonizes heterogeneous CC0 assets to Stylized Semi-Matte (roughness 0.55-0.75) + fitAndGroundProp() Box3 anti-clipping grounding."
     },
     {
-      "id": "kitchen_cabinet_gap",
-      "category": "environment",
-      "source": "polyhaven_api",
-      "license": "CC0",
-      "file": "02_assets/models_3d/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf",
-      "procedural_fallback": "Bawah lemari dapur kayu dengan celah gelap setinggi 5cm",
-      "scale_hint": "1 unit = 1 meter",
-      "cached": false
-    },
-    {
-      "id": "human_silhouette_giant",
-      "category": "character_rig",
-      "source": "mpfb2_zack_blender_pack",
-      "license": "CC0",
-      "file": "02_assets/models_3d/family_ready.blend",
-      "module": "03_pipeline/scripts/mpfb_human.py:load_mpfb2_human_base",
-      "scale_hint": "MPFB2 adult rig (~1.68m) dengan ENHANCED_SSS, Displace 0.006, 31 ARKit face keys, Leg IK & wrist-anchored sandal",
-      "cached": false
-    },
-    {
-      "id": "cockroach_antennae_rig",
-      "category": "pov_foreground",
-      "source": "procedural_blender",
-      "license": "CC0",
-      "file": "02_assets/models_3d/cockroach_antennae_rig.glb",
-      "procedural_fallback": "Dua antena segmented melengkung + dua sayap transparan kecokelatan parented ke kamera POV",
-      "scale_hint": "skala foreground kamera (0.04m - 0.12m di depan lensa)",
-      "cached": false
+      "id": "sfx_library",
+      "category": "studio_tool",
+      "module": "03_pipeline/threejs_studio/core/sfx_library.py",
+      "notes": "Hybrid CC0 organic SFX downloader (OpenGameArt/Wikimedia) + Python physical-model synth + -14 LUFS two-pass mix pipeline."
     }
   ],
-  "textures": [],
-  "hdri": [],
-  "sfx": [
-    {
-      "id": "light_switch_click",
-      "file": "02_assets/sfx/light_switch_click.wav",
-      "desc": "Bunyi cetek saklar lampu dapur",
-      "license": "Public Domain / Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "fluorescent_hum",
-      "file": "02_assets/sfx/fluorescent_hum.wav",
-      "desc": "Dengung lampu neon menyala (50Hz)",
-      "license": "Public Domain / Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "dramatic_boom",
-      "file": "02_assets/sfx/dramatic_boom.wav",
-      "desc": "Dentuman tegang sub-bass saat bahaya muncul",
-      "license": "Public Domain / Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "skitter_fast",
-      "file": "02_assets/sfx/skitter_fast.wav",
-      "desc": "Suara kaki serangga berlari cepat di keramik",
-      "license": "Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "wind_whoosh_heavy",
-      "file": "02_assets/sfx/wind_whoosh_heavy.wav",
-      "desc": "Hembusan angin raksasa dari ayunan sandal",
-      "license": "Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "sandal_slam_thud",
-      "file": "02_assets/sfx/sandal_slam_thud.wav",
-      "desc": "Gebukan keras sandal jepit ke lantai",
-      "license": "Public Domain / Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "wings_buzz_loud",
-      "file": "02_assets/sfx/wings_buzz_loud.wav",
-      "desc": "Suara sayap kecoak mendengung keras",
-      "license": "Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "record_scratch",
-      "file": "02_assets/sfx/record_scratch.wav",
-      "desc": "Stop mendadak untuk momen komedi",
-      "license": "Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "human_scream_cut",
-      "file": "02_assets/sfx/human_scream_cut.wav",
-      "desc": "Teriakan kaget terpotong cepat (perfectly cut scream)",
-      "license": "CC0",
-      "cached": false
-    }
+  "cc0_models_3d": [
+    { "id": "electric_stove", "source": "Poly Haven API", "license": "CC0", "tris": 13914, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/electric_stove/electric_stove_1k.gltf" },
+    { "id": "brass_pan_01", "source": "Poly Haven API", "license": "CC0", "tris": 4340, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/brass_pan_01/brass_pan_01_1k.gltf" },
+    { "id": "pot_enamel_01", "source": "Poly Haven API", "license": "CC0", "tris": 11416, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/pot_enamel_01/pot_enamel_01_1k.gltf" },
+    { "id": "vintage_electric_kettle", "source": "Poly Haven API", "license": "CC0", "tris": 14838, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/vintage_electric_kettle/vintage_electric_kettle_1k.gltf" },
+    { "id": "wooden_bowl_01", "source": "Poly Haven API", "license": "CC0", "tris": 14122, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/wooden_bowl_01/wooden_bowl_01_1k.gltf" },
+    { "id": "carved_wooden_plate", "source": "Poly Haven API", "license": "CC0", "tris": 2112, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/carved_wooden_plate/carved_wooden_plate_1k.gltf" },
+    { "id": "tea_set_01", "source": "Poly Haven API", "license": "CC0", "tris": 40296, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/tea_set_01/tea_set_01_1k.gltf" },
+    { "id": "wine_bottles_01", "source": "Poly Haven API", "license": "CC0", "tris": 28848, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/wine_bottles_01/wine_bottles_01_1k.gltf" },
+    { "id": "small_oil_can_01", "source": "Poly Haven API", "license": "CC0", "tris": 16746, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/small_oil_can_01/small_oil_can_01_1k.gltf" },
+    { "id": "all_purpose_cleaner", "source": "Poly Haven API", "license": "CC0", "tris": 4624, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/all_purpose_cleaner/all_purpose_cleaner_1k.gltf" },
+    { "id": "bleach_bottle", "source": "Poly Haven API", "license": "CC0", "tris": 4052, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/bleach_bottle/bleach_bottle_1k.gltf" },
+    { "id": "wooden_cutting_board", "source": "Poly Haven API", "license": "CC0", "tris": 3520, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/wooden_cutting_board/wooden_cutting_board_1k.gltf" },
+    { "id": "wooden_spoon", "source": "Poly Haven API", "license": "CC0", "tris": 6576, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/wooden_spoon/wooden_spoon_1k.gltf" },
+    { "id": "cardboard_box_01", "source": "Poly Haven API", "license": "CC0", "tris": 16952, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/cardboard_box_01/cardboard_box_01_1k.gltf" },
+    { "id": "plastic_bottle_gallon", "source": "Poly Haven API", "license": "CC0", "tris": 13728, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf" },
+    { "id": "wall_clock", "source": "Poly Haven API", "license": "CC0", "tris": 3658, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/wall_clock/wall_clock_1k.gltf" },
+    { "id": "metal_trash_can", "source": "Poly Haven API", "license": "CC0", "tris": 13960, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/metal_trash_can/metal_trash_can_1k.gltf" },
+    { "id": "plastic_monobloc_chair_01", "source": "Poly Haven API", "license": "CC0", "tris": 3356, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf" },
+    { "id": "kenney_kitchenSink", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 318, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/kitchenSink.glb" },
+    { "id": "kenney_kitchenCabinet", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 114, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/kitchenCabinet.glb" },
+    { "id": "kenney_kitchenCabinetDrawer", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 508, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/kitchenCabinetDrawer.glb" },
+    { "id": "kenney_kitchenCabinetUpper", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 80, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/kitchenCabinetUpper.glb" },
+    { "id": "kenney_kitchenFridge", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 250, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/kitchenFridge.glb" },
+    { "id": "kenney_lampSquareCeiling", "source": "Kenney.nl (Furniture Kit)", "license": "CC0", "tris": 60, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/kenney/lampSquareCeiling.glb" },
+    { "id": "quaternius_Door1", "source": "Quaternius (Furniture Pack)", "license": "CC0", "tris": 2216, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/quaternius/Door1.glb" },
+    { "id": "quaternius_Bookcase", "source": "Quaternius (Furniture Pack)", "license": "CC0", "tris": 2928, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/quaternius/Bookcase.glb" },
+    { "id": "quaternius_Stool", "source": "Quaternius (Furniture Pack)", "license": "CC0", "tris": 524, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/quaternius/Stool.glb" },
+    { "id": "quaternius_Table", "source": "Quaternius (Furniture Pack)", "license": "CC0", "tris": 1108, "path": "03_pipeline/threejs_studio/assets/ep001_props/models/quaternius/Table.glb" }
   ],
-  "bgm": [
-    {
-      "id": "sneaky_night_loop",
-      "file": "02_assets/bgm/sneaky_night_loop.mp3",
-      "mood": "tenang, mengendap-endap",
-      "license": "Procedural CC0",
-      "cached": false
-    },
-    {
-      "id": "intense_chase_synth",
-      "file": "02_assets/bgm/intense_chase_synth.mp3",
-      "mood": "tegang, aksi cepat",
-      "license": "Procedural CC0",
-      "cached": false
-    }
+  "cc0_textures_and_hdri": [
+    { "id": "blue_floor_tiles_01", "type": "pbr_texture", "source": "Poly Haven API", "license": "CC0", "max_px": 1024, "path": "03_pipeline/threejs_studio/assets/ep001_props/textures/blue_floor_tiles_01" },
+    { "id": "clay_plaster", "type": "pbr_texture", "source": "Poly Haven API", "license": "CC0", "max_px": 1024, "path": "03_pipeline/threejs_studio/assets/ep001_props/textures/clay_plaster" },
+    { "id": "brown_planks_04", "type": "pbr_texture", "source": "Poly Haven API", "license": "CC0", "max_px": 1024, "path": "03_pipeline/threejs_studio/assets/ep001_props/textures/brown_planks_04" },
+    { "id": "small_empty_room_3", "type": "hdri_1k", "source": "Poly Haven API", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/ep001_props/hdri/small_empty_room_3_1k.hdr" }
+  ],
+  "sfx_and_bgm": [
+    { "id": "light_switch", "mode": "organic_cc0", "source": "OpenGameArt.org", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/light_switch.wav" },
+    { "id": "sandal_slap", "mode": "organic_cc0", "source": "OpenGameArt.org (Thwack Sounds)", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/sandal_slap.wav" },
+    { "id": "wing_buzz", "mode": "organic_cc0", "source": "Wikimedia Commons (pitch-shaped)", "license": "CC0 / CC-BY-SA", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/wing_buzz.wav" },
+    { "id": "gasp_terror", "mode": "python_procedural_cc0", "source": "core/sfx_library.py", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/gasp_terror.wav" },
+    { "id": "room_tone_night", "mode": "python_procedural_cc0", "source": "core/sfx_library.py", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/room_tone_night.wav" },
+    { "id": "sandal_whoosh", "mode": "python_procedural_cc0", "source": "core/sfx_library.py", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/sandal_whoosh.wav" },
+    { "id": "scurry_ticks", "mode": "python_procedural_cc0", "source": "core/sfx_library.py", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/scurry_ticks.wav" },
+    { "id": "bgm_night_sneaky", "mode": "python_procedural_cc0", "source": "core/sfx_library.py (-22 dB bed)", "license": "CC0", "path": "03_pipeline/threejs_studio/assets/sfx_cc0/bgm_night_sneaky.wav" }
   ]
 }

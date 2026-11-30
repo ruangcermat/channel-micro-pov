@@ -1,384 +1,303 @@
 /**
  * core/mas_dimas_glb.js
- * Three.js r186 loader & animation/expression controller for the
- * `tencent/Hunyuan3D-2mv` (multi-view 384^3 sculpt) + `plugin-character`
- * (18-bone geodesic rig) Tactile Matte Polymer Clay Mas Dimas GLB asset.
+ * Lightweight Asset-First Three.js r186 controller for Mas Dimas exported directly from
+ * `mas_dimas_ready.blend` (MPFB2 v3.0: no glasses, brick-red "JADI APA" + yellow bar, barefoot).
  *
- * Anti-Slop / Anti-Horror 3D Facial Architecture:
- *  - ZERO 2D painted white-circle eyes or flat 2D cartoon mouths on the texture!
- *  - Real 3D glossy spherical eyeballs (rich warm dark-brown iris + dual Pixar catchlights)
- *    nested flush inside sculpted 3D eye sockets, attached to `bones.head`.
- *  - Real 3D matte-clay upper & lower eyelids with subtle dark upper lash-rims that
- *    glide smoothly over the eyeballs for `calm`, `angry`, `shock`, `terror`, and blinking.
- *  - Real 3D sculpted tapered matte-charcoal clay eyebrows following the brow ridge.
- *  - Smooth 3D facial morph targets (`mouthFrown`, `mouthOpen`) paired with a clean
- *    recessed 3D inner mouth cavity (warm maroon interior, smooth rounded upper teeth bar,
- *    and sculpted clay tongue) revealed ONLY when the 3D lips open (`shock` / `terror`).
- *  - Exposes real bone-attached hand sockets (`rightHandSocket`, `leftHandSocket`) and
- *    `setMasDimasGLBPose()` / `setMasDimasGLBExpression()`.
+ * Features:
+ *  - Loads lightweight `assets/mas_dimas/mas_dimas.glb` (~24.6K tris, <=1024px textures,
+ *    163-bone MPFB2 skeleton, 52 standard ARKit shape keys on `Kid_body`).
+ *  - Harmonizes materials via `unifyMaterial()` (Stylized Semi-Matte 0.55-0.75, glossy eyes).
+ *  - Drives authentic expressions (`calm`, `shock`, `angry`, `terror`) via real ARKit
+ *    `morphTargetInfluences` + synced MPFB2 facial bones (`jaw`, `oculi`, `orbicularis`, `eye`)
+ *    — ZERO 2D painted stickers!
+ *  - Exposes `hand_socket_R` / `hand_socket_L` (plus legacy aliases `rightHandSocket` /
+ *    `leftHandSocket`) parented directly to `wrist.R` / `wrist.L` for zero-clipping prop grip,
+ *    with automatic finger curl (`gripRight` / `gripLeft`).
+ *  - Distributed shoulder posing (`clavicle` + `shoulder01` + `upperarm01`) using character-space
+ *    quaternion deltas so raising arms high NEVER pinches or glitches the armpit!
+ *  - Grounded strictly at `y = 0.0` via `Box3` check and normalized cleanly to `targetHeight` (default 1.65 m).
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { unifyMaterial } from './material_unifier.js';
 
 const BASE_ASSET_URL = '/03_pipeline/threejs_studio/assets/mas_dimas';
 
-// Head bone world rest Y = 1.335 m; all facial offsets below are in head-local meters
-const HEAD_BONE_Y = 1.335;
-const EYE_X = 0.0535;
-const EYE_Y_LOCAL = 1.466 - HEAD_BONE_Y; // +0.131 m
-const EYE_Z_LOCAL = 0.1215;
-const EYE_RADIUS = 0.0226;
+// Canonical ARKit 52 blendshape presets + companion MPFB2 facial bone offsets (radians / meters)
+const ARKIT_EXPRESSION_PRESETS = {
+  calm: {
+    morphs: {
+      mouthSmileLeft: 0.24,
+      mouthSmileRight: 0.24,
+      cheekSquintLeft: 0.08,
+      cheekSquintRight: 0.08,
+    },
+    jawPitch: 0.0,
+    browLift: 0.0,
+    browFurrow: 0.0,
+    lidOpen: 0.0,
+    eyePitch: 0.0,
+  },
+  shock: {
+    morphs: {
+      jawOpen: 0.44,
+      eyeWideLeft: 0.78,
+      eyeWideRight: 0.78,
+      browInnerUp: 0.76,
+      browOuterUpLeft: 0.56,
+      browOuterUpRight: 0.56,
+      mouthStretchLeft: 0.34,
+      mouthStretchRight: 0.34,
+      mouthLowerDownLeft: 0.22,
+      mouthLowerDownRight: 0.22,
+      mouthFunnel: 0.08,
+    },
+    jawPitch: 0.16,
+    eyePitch: -0.02,
+    tongueRetract: 0.65,
+  },
+  angry: {
+    morphs: {
+      browDownLeft: 0.90,
+      browDownRight: 0.90,
+      noseSneerLeft: 0.36,
+      noseSneerRight: 0.36,
+      eyeSquintLeft: 0.42,
+      eyeSquintRight: 0.42,
+      mouthFrownLeft: 0.72,
+      mouthFrownRight: 0.72,
+      mouthPressLeft: 0.42,
+      mouthPressRight: 0.42,
+      mouthRollLower: 0.20,
+      jawForward: 0.18,
+    },
+    jawPitch: 0.0,
+    eyePitch: 0.02,
+    tongueRetract: 0.0,
+  },
+  terror: {
+    morphs: {
+      jawOpen: 0.78,
+      eyeWideLeft: 0.96,
+      eyeWideRight: 0.96,
+      browInnerUp: 1.0,
+      browOuterUpLeft: 0.36,
+      browOuterUpRight: 0.36,
+      mouthStretchLeft: 1.0,
+      mouthStretchRight: 1.0,
+      mouthLowerDownLeft: 0.70,
+      mouthLowerDownRight: 0.70,
+      mouthUpperUpLeft: 0.32,
+      mouthUpperUpRight: 0.32,
+      mouthFunnel: 0.0, // Zero small "O" pucker!
+      mouthFrownLeft: 0.74,
+      mouthFrownRight: 0.74,
+    },
+    jawPitch: 0.30,
+    eyePitch: -0.02,
+    tongueRetract: 1.0, // Retract tongue cleanly inside throat cavity!
+  },
+};
+
+const _tmpQParent = new THREE.Quaternion();
+const _tmpQParentInv = new THREE.Quaternion();
+const _tmpQDelta = new THREE.Quaternion();
+const _tmpEuler = new THREE.Euler();
 
 /**
- * Generate a crisp 512x256 equirectangular Pixar-clay eyeball texture facing +Z.
- * In Three.js SphereGeometry, u=0.50 sits on +X; rotating eyeball by -Math.PI/2 around Y
- * maps +X straight onto +Z (forward)!
+ * Rotate a bone by a character-space Euler delta `(dx, dy, dz)` relative to its bind rest quaternion.
+ * Works identically regardless of MPFB2's local bone roll/rest orientation!
  */
-function createGlossyEyeTexture() {
-  const W = 512;
-  const H = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  // Warm natural ivory sclera (never harsh neon white!)
-  ctx.fillStyle = '#efe8de';
-  ctx.fillRect(0, 0, W, H);
-
-  const cx = W * 0.5;
-  const cy = H * 0.5;
-  const sclGrad = ctx.createRadialGradient(cx, cy, 26, cx, cy, 130);
-  sclGrad.addColorStop(0.0, '#faf7f2');
-  sclGrad.addColorStop(0.55, '#f0e9df');
-  sclGrad.addColorStop(1.0, '#d8cbbe');
-  ctx.fillStyle = sclGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Warm, generous, appealing Pixar/Aardman clay iris (~34 deg half-angle, matches mas_dimas_closeup.jpg 1:1!)
-  const irisR = 52;
-
-  // Soft outer limbal ring
-  const limbGrad = ctx.createRadialGradient(cx, cy, irisR * 0.80, cx, cy, irisR * 1.10);
-  limbGrad.addColorStop(0.0, 'rgba(24, 12, 5, 0.96)');
-  limbGrad.addColorStop(0.75, 'rgba(24, 12, 5, 0.65)');
-  limbGrad.addColorStop(1.0, 'rgba(24, 12, 5, 0.0)');
-  ctx.fillStyle = limbGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, irisR * 1.10, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Rich warm dark espresso-brown iris
-  const irisGrad = ctx.createRadialGradient(cx, cy + 8, 5, cx, cy, irisR);
-  irisGrad.addColorStop(0.0, '#62381c');
-  irisGrad.addColorStop(0.55, '#3e1f0e');
-  irisGrad.addColorStop(0.86, '#241006');
-  irisGrad.addColorStop(1.0, '#180a04');
-  ctx.fillStyle = irisGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, irisR, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Subtle warm amber-chestnut lower iris bounce glow
-  const bounceGrad = ctx.createRadialGradient(cx + 2, cy + 19, 3, cx + 2, cy + 19, 28);
-  bounceGrad.addColorStop(0.0, 'rgba(150, 92, 46, 0.56)');
-  bounceGrad.addColorStop(1.0, 'rgba(150, 92, 46, 0.0)');
-  ctx.fillStyle = bounceGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, irisR * 0.92, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Deep velvety pupil (warm friendly proportion matching mas_dimas_closeup.jpg!)
-  const pupilR = 26;
-  const pupGrad = ctx.createRadialGradient(cx, cy, pupilR * 0.65, cx, cy, pupilR * 1.12);
-  pupGrad.addColorStop(0.0, '#0a0502');
-  pupGrad.addColorStop(0.82, '#0f0704');
-  pupGrad.addColorStop(1.0, 'rgba(15, 7, 4, 0.0)');
-  ctx.fillStyle = pupGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, pupilR * 1.12, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Crisp primary upper-left catchlight + subtle secondary lower-right catchlight
-  ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
-  ctx.beginPath();
-  ctx.ellipse(cx - 16, cy - 15, 9.2, 7.6, -0.35, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(255, 250, 242, 0.55)';
-  ctx.beginPath();
-  ctx.arc(cx + 15, cy + 14, 3.6, 0, Math.PI * 2);
-  ctx.fill();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Create one complete 3D eye assembly (eyeball + upper clay eyelid w/ lash rim + lower clay eyelid)
- * positioned in head-local space.
- */
-function buildSingleEyeRig(sign, eyeTex, claySkinMat, lashMat) {
-  const socket = new THREE.Group();
-  socket.name = sign > 0 ? 'eyeSocketL' : 'eyeSocketR';
-  socket.position.set(sign * EYE_X, EYE_Y_LOCAL, EYE_Z_LOCAL);
-
-  const ballGeo = new THREE.SphereGeometry(EYE_RADIUS, 32, 24);
-  const ballMat = new THREE.MeshPhysicalMaterial({
-    map: eyeTex,
-    roughness: 0.06,
-    metalness: 0.0,
-    clearcoat: 0.90,
-    clearcoatRoughness: 0.05,
-  });
-  const eyeball = new THREE.Mesh(ballGeo, ballMat);
-  eyeball.rotation.y = -Math.PI * 0.5;
-  eyeball.castShadow = false;
-  eyeball.receiveShadow = true;
-  const eyeGaze = new THREE.Group();
-  eyeGaze.add(eyeball);
-  socket.add(eyeGaze);
-
-  // Sculpted 3D Clay Upper Eyelid hugging eyeball tightly (+0.9mm) with crisp dark upper lashline
-  const lidR = EYE_RADIUS + 0.0009;
-  const upperLidPivot = new THREE.Group();
-  const upperCapGeo = new THREE.SphereGeometry(lidR, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.50);
-  const upperCap = new THREE.Mesh(upperCapGeo, claySkinMat);
-  upperCap.castShadow = false;
-  upperCap.receiveShadow = true;
-  upperLidPivot.add(upperCap);
-
-  const lashGeo = new THREE.TorusGeometry(lidR + 0.0004, 0.00175, 10, 28, Math.PI * 0.86);
-  const lashRim = new THREE.Mesh(lashGeo, lashMat);
-  lashRim.rotation.x = Math.PI * 0.5;
-  lashRim.rotation.z = Math.PI * 0.07;
-  upperLidPivot.add(lashRim);
-
-  upperLidPivot.rotation.y = -sign * 0.12;
-  socket.add(upperLidPivot);
-
-  // Subtle tucked 3D Clay Lower Eyelid (sits flush inside socket rim, no clunky ridge!)
-  const lowerLidPivot = new THREE.Group();
-  const lowerCapGeo = new THREE.SphereGeometry(lidR - 0.0002, 28, 14, 0, Math.PI * 2, Math.PI * 0.54, Math.PI * 0.46);
-  const lowerCap = new THREE.Mesh(lowerCapGeo, claySkinMat);
-  lowerCap.castShadow = false;
-  lowerCap.receiveShadow = true;
-  lowerLidPivot.add(lowerCap);
-  lowerLidPivot.rotation.y = -sign * 0.12;
-  socket.add(lowerLidPivot);
-
-  return { socket, eyeGaze, upperLidPivot, lowerLidPivot };
-}
-
-/**
- * Create a clean, full tapered 3D sculpted matte-charcoal clay eyebrow matching mas_dimas_closeup.jpg.
- */
-function buildSculptedBrow(sign, browMat) {
-  const pivot = new THREE.Group();
-  pivot.name = sign > 0 ? 'browL' : 'browR';
-  pivot.position.set(sign * 0.054, 1.499 - HEAD_BONE_Y, 0.1485);
-
-  const pts = [
-    new THREE.Vector3(-sign * 0.028, -0.0020,  0.0005),
-    new THREE.Vector3(-sign * 0.006,  0.0022,  0.0030),
-    new THREE.Vector3( sign * 0.016,  0.0016, -0.0002),
-    new THREE.Vector3( sign * 0.032, -0.0040, -0.0098),
-  ];
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const segs = 20;
-  const radSegs = 12;
-  const geo = new THREE.TubeGeometry(curve, segs, 0.0066, radSegs, false);
-
-  const pos = geo.attributes.position;
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const center = curve.getPointAt(t);
-    const taper = 1.06 - 0.42 * (t * t);
-    for (let j = 0; j <= radSegs; j++) {
-      const idx = i * (radSegs + 1) + j;
-      const dx = (pos.getX(idx) - center.x) * taper;
-      const dy = (pos.getY(idx) - center.y) * taper * 0.88;
-      const dz = (pos.getZ(idx) - center.z) * taper * 0.58;
-      pos.setXYZ(idx, center.x + dx, center.y + dy, center.z + dz);
-    }
+function applyCharacterSpaceDelta(bone, restQuat, rootWorldQuatInv, dx = 0, dy = 0, dz = 0) {
+  if (!bone || !restQuat) return;
+  if (Math.abs(dx) < 1e-5 && Math.abs(dy) < 1e-5 && Math.abs(dz) < 1e-5) {
+    bone.quaternion.copy(restQuat);
+    return;
   }
-  geo.computeVertexNormals();
+  bone.parent.updateWorldMatrix(true, false);
+  bone.parent.getWorldQuaternion(_tmpQParent);
+  // Convert parent world quaternion into character-root space
+  _tmpQParent.premultiply(rootWorldQuatInv);
+  _tmpQParentInv.copy(_tmpQParent).invert();
 
-  const mesh = new THREE.Mesh(geo, browMat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  pivot.add(mesh);
+  _tmpEuler.set(dx, dy, dz, 'XYZ');
+  _tmpQDelta.setFromEuler(_tmpEuler);
 
-  const capInner = new THREE.Mesh(new THREE.SphereGeometry(0.0060, 12, 10), browMat);
-  capInner.scale.set(1.0, 0.9, 0.60);
-  capInner.position.copy(pts[0]);
-  pivot.add(capInner);
-
-  const capOuter = new THREE.Mesh(new THREE.SphereGeometry(0.0040, 10, 8), browMat);
-  capOuter.scale.set(1.0, 0.85, 0.58);
-  capOuter.position.copy(pts[pts.length - 1]);
-  pivot.add(capOuter);
-
-  return pivot;
+  // localDelta = parent^-1 * charDelta * parent
+  bone.quaternion.copy(_tmpQParentInv).multiply(_tmpQDelta).multiply(_tmpQParent).multiply(restQuat);
 }
 
 /**
- * Create a clean recessed 3D inner mouth cavity (dark maroon dome + smooth rounded clay
- * upper teeth bar + cute coral-pink clay tongue) tucked strictly behind the sculpted lips.
+ * Helper to look up a bone tolerating Three.js GLTFLoader dot-sanitization (`wrist.R` vs `wristR`).
  */
-function buildInnerMouthRig() {
-  const group = new THREE.Group();
-  group.name = 'innerMouthRig';
-  group.position.set(0.0, 1.357 - HEAD_BONE_Y, 0.133);
-  group.visible = false;
-
-  const cavityMat = new THREE.MeshStandardMaterial({
-    color: '#42141c',
-    roughness: 0.92,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
-  const cavity = new THREE.Mesh(new THREE.SphereGeometry(0.024, 24, 18), cavityMat);
-  cavity.scale.set(1.18, 0.78, 0.72);
-  group.add(cavity);
-
-  const teethMat = new THREE.MeshStandardMaterial({
-    color: '#f3eee4',
-    roughness: 0.36,
-    metalness: 0.0,
-  });
-  const teethGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.0075, 20, 1, false, -Math.PI * 0.36, Math.PI * 0.72);
-  const teeth = new THREE.Mesh(teethGeo, teethMat);
-  teeth.position.set(0.0, 0.0075, -0.001);
-  group.add(teeth);
-
-  const tongueMat = new THREE.MeshStandardMaterial({
-    color: '#cb5b65',
-    roughness: 0.58,
-    metalness: 0.0,
-  });
-  const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 18, 14), tongueMat);
-  tongue.scale.set(1.15, 0.48, 0.95);
-  tongue.position.set(0.0, -0.0095, 0.004);
-  group.add(tongue);
-
-  return group;
+function findBone(bones, name) {
+  return bones[name] || bones[name.replace(/\./g, '')] || bones[name.replace(/\./g, '_')] || null;
 }
 
-export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
+export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL, { targetHeight = 1.65 } = {}) {
   const gltfLoader = new GLTFLoader();
   const gltf = await gltfLoader.loadAsync(`${baseUrl}/mas_dimas.glb`);
 
   const root = new THREE.Group();
   root.name = 'MasDimasGLB';
-  root.add(gltf.scene);
+  const model = gltf.scene;
+  root.add(model);
+
+  // Unify all MPFB2 materials into Stylized Semi-Matte (preserving glossy eyes & crisp alpha hair/brows!)
+  const stats = unifyMaterial(model, {
+    minRoughness: 0.56,
+    maxRoughness: 0.74,
+    maxMetalness: 0.10,
+    envMapIntensity: 0.35,
+    preserveSkinAndEyes: true,
+  });
 
   const bones = {};
   const meshes = {};
-  let mainMesh = null;
+  const morphMeshes = [];
+  let headMesh = null;
 
-  gltf.scene.traverse((obj) => {
+  model.traverse((obj) => {
     if (obj.isBone) {
       bones[obj.name] = obj;
     }
     if (obj.isMesh || obj.isSkinnedMesh) {
       meshes[obj.name] = obj;
-      if (!mainMesh) mainMesh = obj;
+      obj.frustumCulled = false;
       obj.castShadow = true;
       obj.receiveShadow = true;
-      obj.frustumCulled = false;
 
-      if (obj.material) {
-        obj.material.metalness = 0.0;
-        obj.material.roughness = 1.0;
-        if (obj.material.map) {
-          obj.material.map.colorSpace = THREE.SRGBColorSpace;
-          obj.material.map.anisotropy = 4;
-          obj.material.map.needsUpdate = true;
+      // Identify all meshes carrying the 52 ARKit morph targets (`Kid_body`, `Human.eyebrow01`, `Human.eyelashes01.001`)
+      if (obj.morphTargetDictionary && Object.keys(obj.morphTargetDictionary).length > 0) {
+        morphMeshes.push(obj);
+        if (!headMesh || obj.name.toLowerCase().includes('body') || obj.name.toLowerCase().includes('base')) {
+          headMesh = obj;
         }
-        obj.material.needsUpdate = true;
+      }
+
+      // Clean alpha handling for hair, eyebrows, and eyelashes so there are zero dark sorting fringes
+      const n = obj.name.toLowerCase();
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (n.includes('short01')) {
+            m.transparent = false;
+            m.alphaTest = 0.32;
+            m.side = THREE.DoubleSide;
+            m.depthWrite = true;
+            // Strict tactile matte hair (zero plastic sheen!)
+            m.roughness = 0.85;
+            m.metalness = 0.0;
+            m.envMapIntensity = 0.10;
+          } else if (n.includes('eyelash')) {
+            m.transparent = false;
+            m.alphaTest = 0.32;
+            m.side = THREE.DoubleSide;
+            m.depthWrite = true;
+            m.roughness = 0.78;
+          } else if (n.includes('eyebrow')) {
+            m.transparent = true;
+            m.alphaTest = 0.08;
+            m.side = THREE.DoubleSide;
+            m.depthWrite = false;
+            m.roughness = 0.82;
+            obj.renderOrder = 2;
+          } else if (n.includes('high-poly') || n.includes('eye')) {
+            m.roughness = 0.08;
+            m.metalness = 0.0;
+            m.transparent = false;
+          } else if (n.includes('casualsuit')) {
+            m.side = THREE.DoubleSide;
+            m.roughness = 0.72;
+            if (m.map) {
+              m.map.anisotropy = 8;
+              m.map.needsUpdate = true;
+            }
+            if (m.normalScale && m.normalMap) {
+              m.normalScale.set(0.22, 0.22); // Keep "JADI APA" + yellow bar crisp!
+            }
+          }
+          m.needsUpdate = true;
+        }
       }
     }
   });
 
-  const eyeTex = createGlossyEyeTexture();
-  const claySkinMat = new THREE.MeshStandardMaterial({
-    color: '#c9885c',
-    roughness: 0.68,
-    metalness: 0.0,
-  });
-  const lashMat = new THREE.MeshStandardMaterial({
-    color: '#201611',
-    roughness: 0.58,
-    metalness: 0.0,
-  });
-  const browMat = new THREE.MeshStandardMaterial({
-    color: '#1c1d20',
-    roughness: 0.56,
-    metalness: 0.0,
-  });
+  // Scale uniformly to real-world targetHeight (1.65 m) and ground soles strictly at y = 0.0 via Box3
+  root.updateMatrixWorld(true);
+  const rawBox = new THREE.Box3().setFromObject(model);
+  const rawSize = new THREE.Vector3();
+  const rawCenter = new THREE.Vector3();
+  rawBox.getSize(rawSize);
+  rawBox.getCenter(rawCenter);
 
-  const faceRigGroup = new THREE.Group();
-  faceRigGroup.name = 'MasDimas3DFaceRig';
-  const eyeL = buildSingleEyeRig(+1, eyeTex, claySkinMat, lashMat);
-  const eyeR = buildSingleEyeRig(-1, eyeTex, claySkinMat, lashMat);
-  const browL = buildSculptedBrow(+1, browMat);
-  const browR = buildSculptedBrow(-1, browMat);
-  const innerMouth = buildInnerMouthRig();
+  if (targetHeight && rawSize.y > 0.1) {
+    const sc = targetHeight / rawSize.y;
+    model.scale.setScalar(sc);
+  }
+  root.updateMatrixWorld(true);
+  const scaledBox = new THREE.Box3().setFromObject(model);
+  const scCenter = new THREE.Vector3();
+  scaledBox.getCenter(scCenter);
+  model.position.x -= scCenter.x;
+  model.position.z -= scCenter.z;
+  model.position.y -= scaledBox.min.y;
+  root.updateMatrixWorld(true);
 
-  faceRigGroup.add(eyeL.socket, eyeR.socket, browL, browR, innerMouth);
-  if (bones.head) {
-    bones.head.add(faceRigGroup);
-  } else {
-    faceRigGroup.position.set(0, HEAD_BONE_Y, 0);
-    root.add(faceRigGroup);
+  // Capture exact bind rest quaternions & positions for every bone
+  const restQuat = {};
+  const restPos = {};
+  for (const [name, b] of Object.entries(bones)) {
+    restQuat[name] = b.quaternion.clone();
+    restPos[name] = b.position.clone();
   }
 
-  const restRot = {};
-  for (const [name, bone] of Object.entries(bones)) {
-    restRot[name] = bone.rotation.clone();
-  }
+  // Create real bone-parented prop grip sockets (`hand_socket_R` / `hand_socket_L`)
+  // Verified from MPFB2 wrist.R bone-local axes:
+  //   -X = palmar (inner palm side where thumb & fingers curl!)
+  //   +Y = along palm from wrist (0.0) toward fingers (0.13)
+  //   +Z = thumb/radial side, -Z = pinky/ulnar side
+  const wristR = findBone(bones, 'wrist.R');
+  const wristL = findBone(bones, 'wrist.L');
 
-  const rightHandSocket = new THREE.Group();
-  rightHandSocket.name = 'rightHandSocket';
-  rightHandSocket.position.set(0.015, -0.085, 0.028);
-  if (bones.handR) bones.handR.add(rightHandSocket);
+  const hand_socket_R = new THREE.Group();
+  hand_socket_R.name = 'hand_socket_R';
+  hand_socket_R.position.set(-0.031, 0.068, 0.004);
+  if (wristR) wristR.add(hand_socket_R);
 
-  const leftHandSocket = new THREE.Group();
-  leftHandSocket.name = 'leftHandSocket';
-  leftHandSocket.position.set(-0.015, -0.085, 0.028);
-  if (bones.handL) bones.handL.add(leftHandSocket);
+  const hand_socket_L = new THREE.Group();
+  hand_socket_L.name = 'hand_socket_L';
+  hand_socket_L.position.set(0.031, 0.068, 0.004);
+  if (wristL) wristL.add(hand_socket_L);
 
-  const faceRig = {
-    group: faceRigGroup,
-    eyeL,
-    eyeR,
-    browL,
-    browR,
-    innerMouth,
-    browBaseY: 1.499 - HEAD_BONE_Y,
-  };
+  const morphNames = headMesh?.morphTargetDictionary ? Object.keys(headMesh.morphTargetDictionary) : [];
 
   const char = {
     root,
+    model,
     scene: gltf.scene,
     bones,
     meshes,
-    mainMesh,
-    headMesh: mainMesh,
-    faceRig,
-    restRot,
-    rightHandSocket,
-    leftHandSocket,
+    mainMesh: headMesh,
+    headMesh,
+    morphMeshes,
+    morphNames,
+    restQuat,
+    restPos,
+    hand_socket_R,
+    hand_socket_L,
+    rightHandSocket: hand_socket_R,
+    leftHandSocket: hand_socket_L,
+    stats,
     currentExpr: 'calm',
     setExpression(expr = 'calm') {
       return setMasDimasGLBExpression(char, expr);
     },
     setPose(pose = {}) {
       return setMasDimasGLBPose(char, pose);
+    },
+    getBone(name) {
+      return findBone(bones, name);
     },
   };
 
@@ -388,134 +307,184 @@ export async function loadMasDimasGLB(baseUrl = BASE_ASSET_URL) {
 }
 
 /**
- * Natural, appealing Pixar/Aardman 3D clay expression presets — ZERO 2D horror stickers!
- * Morph targets: [0] = mouthFrown, [1] = mouthOpen
+ * Attach `SandalHijau` cleanly inside Mas Dimas's RIGHT PALM (`hand_socket_R`):
+ *   - Heel/neck sits strictly inside the curled palm (`-X` side of wrist.R), ZERO back-of-hand flip, ZERO fingertip poke-through!
+ *   - Curled fingers wrap around the heel edge; white slapping sole (`-Z` in sandal space) faces
+ *     forward-downward (`-X` out of palm) ready to swat, with green top & Y-strap clearly angled and visible!
  */
-const EXPRESSION_PRESETS = {
-  calm: {
-    upperLidX: -0.44, // warm gentle upper eyelid hugging top edge of rich brown iris (1:1 reference!)
-    upperLidZ:  0.00,
-    lowerLidX:  0.48, // tucked smoothly into sculpted cheek socket
-    gazeX:      0.00,
-    gazeY:      0.00,
-    browDY:     0.000,
-    browRZ:    -0.03,
-    mouthFrown: 0.0,
-    mouthOpen:  0.0,
-    mouthScaleY: 0.0,
-  },
-  angry: {
-    upperLidX: -0.26, // determined brow-lowered gaze
-    upperLidZ:  0.19, // crisp inward V-slant on upper eyelids
-    lowerLidX:  0.30, // subtle determined lower-lid tense lift
-    gazeX:      0.03,
-    gazeY:      0.00,
-    browDY:    -0.0065,
-    browRZ:     0.25,
-    mouthFrown: 1.0,
-    mouthOpen:  0.0,
-    mouthScaleY: 0.0,
-  },
-  shock: {
-    upperLidX: -0.68,
-    upperLidZ: -0.05,
-    lowerLidX:  0.54,
-    gazeX:     -0.02,
-    gazeY:      0.00,
-    browDY:     0.0085,
-    browRZ:    -0.12,
-    mouthFrown: 0.0,
-    mouthOpen:  0.65,
-    mouthScaleY: 0.65,
-  },
-  terror: {
-    upperLidX: -0.76, // appealing wide startled eyes (warm large dark-brown iris + catchlights!)
-    upperLidZ: -0.10,
-    lowerLidX:  0.58,
-    gazeX:     -0.04,
-    gazeY:      0.00,
-    browDY:     0.0105,
-    browRZ:    -0.26,
-    mouthFrown: 0.0,
-    mouthOpen:  1.0,
-    mouthScaleY: 1.0,
-  },
-};
+export function attachSandalToRightHand(char, sandalObj) {
+  const invModelScale = 1.0 / (char.model?.scale?.x || 1.28);
+  const holder = new THREE.Group();
+  holder.name = 'SandalPalmGripHolder';
+  holder.scale.setScalar(invModelScale * 0.90);
 
-export function setMasDimasGLBExpression(char, expr = 'calm') {
-  const key = EXPRESSION_PRESETS[expr] ? expr : 'calm';
-  const p = EXPRESSION_PRESETS[key];
-  char.currentExpr = key;
+  // Shift sandal +Y by +0.092 so the heel sits snugly inside the curled fingers & palm
+  sandalObj.position.set(0, 0.092, 0.0);
+  sandalObj.rotation.set(0, 0, 0);
 
-  const targetMesh = char.mainMesh || char.headMesh;
-  if (targetMesh && targetMesh.morphTargetInfluences) {
-    if (targetMesh.morphTargetInfluences.length >= 1) {
-      targetMesh.morphTargetInfluences[0] = p.mouthFrown;
-    }
-    if (targetMesh.morphTargetInfluences.length >= 2) {
-      targetMesh.morphTargetInfluences[1] = p.mouthOpen;
-    }
-  }
-
-  const fr = char.faceRig;
-  if (fr) {
-    // 3D Eyelids & Eyeballs
-    fr.eyeL.upperLidPivot.rotation.set(p.upperLidX, -0.14,  p.upperLidZ);
-    fr.eyeR.upperLidPivot.rotation.set(p.upperLidX,  0.14, -p.upperLidZ);
-    fr.eyeL.lowerLidPivot.rotation.set(p.lowerLidX, -0.14,  0.0);
-    fr.eyeR.lowerLidPivot.rotation.set(p.lowerLidX,  0.14,  0.0);
-    fr.eyeL.eyeGaze.rotation.set(p.gazeX, p.gazeY, 0);
-    fr.eyeR.eyeGaze.rotation.set(p.gazeX, p.gazeY, 0);
-
-    // 3D Sculpted Clay Eyebrows (+sign = L (+X), so positive browRZ tilts inner (+X side closer to 0) DOWN!)
-    // Wait: on L (+X), inner is -X, outer is +X. Rotating +Z moves +X UP and -X DOWN -> V-furrow (angry)!
-    fr.browL.position.y = fr.browBaseY + p.browDY;
-    fr.browR.position.y = fr.browBaseY + p.browDY;
-    fr.browL.rotation.z =  p.browRZ;
-    fr.browR.rotation.z = -p.browRZ;
-
-    // 3D Recessed Inner Mouth Cavity (only visible when lips smoothly open!)
-    const showMouth = p.mouthOpen > 0.12;
-    fr.innerMouth.visible = showMouth;
-    if (showMouth) {
-      const sy = 0.55 + 0.50 * p.mouthScaleY;
-      const sx = key === 'shock' ? 0.78 : 1.02;
-      fr.innerMouth.scale.set(sx, sy, 1.0);
-      fr.innerMouth.position.y = (1.356 - HEAD_BONE_Y) - 0.004 * p.mouthOpen;
-    }
-  }
+  holder.position.set(-0.006, 0.008, 0.002);
+  // Rotate +80° around Y: white slapping outsole faces forward-downward out of palm while green footbed edge shows cleanly!
+  holder.rotation.set(0.22, Math.PI * 0.44, -0.14);
+  holder.add(sandalObj);
+  char.hand_socket_R.add(holder);
+  return holder;
 }
 
-export function setMasDimasGLBPose(char, pose = {}) {
-  const { bones, restRot } = char;
-  for (const [name, bone] of Object.entries(bones)) {
-    bone.rotation.copy(restRot[name]);
+/**
+ * Drive Mas Dimas's facial expression purely via native 52 ARKit morphTargetInfluences
+ * across `Kid_body`, `Human.eyebrow001`, and `Human.eyelashes01.001` + synced `jaw`, `tongue`, & `eye` bones — ZERO 2D stickers!
+ */
+export function setMasDimasGLBExpression(char, expr = 'calm') {
+  const key = ARKIT_EXPRESSION_PRESETS[expr] ? expr : 'calm';
+  const preset = ARKIT_EXPRESSION_PRESETS[key];
+  char.currentExpr = key;
+
+  const targets = char.morphMeshes && char.morphMeshes.length ? char.morphMeshes : (char.headMesh ? [char.headMesh] : []);
+  for (const hm of targets) {
+    if (hm && hm.morphTargetDictionary && hm.morphTargetInfluences) {
+      hm.morphTargetInfluences.fill(0.0);
+      for (const [mName, val] of Object.entries(preset.morphs)) {
+        const idx = hm.morphTargetDictionary[mName];
+        if (idx !== undefined) {
+          hm.morphTargetInfluences[idx] = val;
+        }
+      }
+    }
   }
 
-  const apply = (boneName, rx = 0, ry = 0, rz = 0) => {
-    const b = bones[boneName];
+  // Sync MPFB2 jaw, tongue & eye bones so lower teeth, retracted tongue, and eye gaze move cleanly with ARKit morphs!
+  const { bones, restQuat, restPos } = char;
+  const rootWorldQuatInv = new THREE.Quaternion();
+  char.root.updateMatrixWorld(true);
+  char.root.getWorldQuaternion(rootWorldQuatInv).invert();
+
+  const jaw = findBone(bones, 'jaw');
+  if (jaw) {
+    applyCharacterSpaceDelta(jaw, restQuat[jaw.name], rootWorldQuatInv, preset.jawPitch || 0, 0, 0);
+  }
+
+  // Retract tongue cleanly INWARD inside mouth cavity during wide-open `terror`/`shock` expressions!
+  const tRetract = preset.tongueRetract || 0.0;
+  const tongue00 = findBone(bones, 'tongue00');
+  if (tongue00 && restPos[tongue00.name]) {
+    tongue00.position.copy(restPos[tongue00.name]);
+    if (tRetract > 0.01) {
+      tongue00.position.z += 0.022 * tRetract;
+      tongue00.position.y -= 0.014 * tRetract;
+      tongue00.scale.set(0.70, 0.45, 0.70);
+    } else {
+      tongue00.scale.set(1, 1, 1);
+    }
+    applyCharacterSpaceDelta(tongue00, restQuat[tongue00.name], rootWorldQuatInv, -0.30 * tRetract, 0, 0);
+  }
+  for (const tbName of ['tongue01', 'tongue02', 'tongue03']) {
+    const tb = findBone(bones, tbName);
+    if (tb) {
+      applyCharacterSpaceDelta(tb, restQuat[tb.name], rootWorldQuatInv, -0.18 * tRetract, 0, 0);
+    }
+  }
+
+  for (const side of ['L', 'R']) {
+    const eye = findBone(bones, `eye.${side}`);
+    if (eye) {
+      applyCharacterSpaceDelta(eye, restQuat[eye.name], rootWorldQuatInv, preset.eyePitch || 0, 0, 0);
+    }
+  }
+
+  char.root.updateMatrixWorld(true);
+}
+
+/**
+ * Pose Mas Dimas's 163-bone MPFB2 skeleton cleanly in character-space coordinates.
+ * Distributes shoulder lift across `clavicle` (16%) + `shoulder01` (24%) + `upperarm01` (60%)
+ * so raising the arm high NEVER pinches or tears the armpit!
+ * Also supports natural 5-finger hand grip (`gripRight` / `gripLeft` in [0..1]) around `hand_socket_R/L`.
+ */
+export function setMasDimasGLBPose(char, pose = {}) {
+  const { bones, restQuat } = char;
+
+  // Reset all body/limb bones (preserve facial expression bones!)
+  const facialPrefixes = ['jaw', 'oculi', 'orbicularis', 'eye.', 'eyeL', 'eyeR', 'oris', 'tongue', 'levator', 'risorius', 'special', 'temporalis'];
+  for (const [name, b] of Object.entries(bones)) {
+    if (facialPrefixes.some((p) => name.startsWith(p))) continue;
+    b.quaternion.copy(restQuat[name]);
+  }
+
+  char.root.updateMatrixWorld(true);
+  const rootWorldQuatInv = new THREE.Quaternion();
+  char.root.getWorldQuaternion(rootWorldQuatInv).invert();
+
+  const rot = (bName, dx = 0, dy = 0, dz = 0) => {
+    const b = findBone(bones, bName);
     if (!b) return;
-    b.rotation.set(rx, ry, rz);
+    applyCharacterSpaceDelta(b, restQuat[b.name], rootWorldQuatInv, dx, dy, dz);
+    b.updateMatrixWorld(true);
   };
 
-  apply('pelvis', pose.pelvisX || 0, pose.pelvisY || 0, pose.pelvisZ || 0);
-  apply('spine', pose.torsoX || 0, pose.torsoY || 0, pose.torsoZ || 0);
-  apply('chest', (pose.torsoX || 0) * 0.5, (pose.torsoY || 0) * 0.5, (pose.torsoZ || 0) * 0.5);
-  apply('neck', (pose.headX || 0) * 0.35, (pose.headY || 0) * 0.35, (pose.headZ || 0) * 0.35);
-  apply('head', (pose.headX || 0) * 0.65, (pose.headY || 0) * 0.65, (pose.headZ || 0) * 0.65);
+  // Spine & torso chain (smooth distribution across spine03 -> spine02 -> spine01)
+  const tx = pose.torsoX || 0, ty = pose.torsoY || 0, tz = pose.torsoZ || 0;
+  rot('root', pose.pelvisX || 0, pose.pelvisY || 0, pose.pelvisZ || 0);
+  rot('spine03', tx * 0.35, ty * 0.35, tz * 0.35);
+  rot('spine02', tx * 0.35, ty * 0.35, tz * 0.35);
+  rot('spine01', tx * 0.30, ty * 0.30, tz * 0.30);
 
-  apply('upperArmL', pose.lShoulderX || 0, pose.lShoulderY || 0, pose.lShoulderZ || 0);
-  apply('forearmL', pose.lElbowX || 0, pose.lElbowY || 0, pose.lElbowZ || 0);
-  apply('handL', pose.lWristX || 0, pose.lWristY || 0, pose.lWristZ || 0);
+  // Neck & head
+  const hx = pose.headX || 0, hy = pose.headY || 0, hz = pose.headZ || 0;
+  rot('neck01', hx * 0.35, hy * 0.35, hz * 0.35);
+  rot('head', hx * 0.65, hy * 0.65, hz * 0.65);
 
-  apply('upperArmR', pose.rShoulderX || 0, pose.rShoulderY || 0, pose.rShoulderZ || 0);
-  apply('forearmR', pose.rElbowX || 0, pose.rElbowY || 0, pose.rElbowZ || 0);
-  apply('handR', pose.rWristX || 0, pose.rWristY || 0, pose.rWristZ || 0);
+  // Left (+X) Arm — natural anatomical clavicle + shoulder + upperarm distribution (ZERO armpit glitch!)
+  const lRelaxZ = pose.lShoulderZ !== undefined ? pose.lShoulderZ : -0.45;
+  const lSX = pose.lShoulderX || 0;
+  const lSY = pose.lShoulderY || 0;
+  rot('clavicle.L', lSX * 0.16, lSY * 0.16, lRelaxZ * 0.20);
+  rot('shoulder01.L', lSX * 0.24, lSY * 0.24, lRelaxZ * 0.25);
+  rot('upperarm01.L', lSX * 0.60, lSY * 0.60, lRelaxZ * 0.55);
+  rot('lowerarm01.L', pose.lElbowX || 0, pose.lElbowY || 0, pose.lElbowZ || 0);
+  rot('wrist.L', pose.lWristX || 0, pose.lWristY || 0, pose.lWristZ || 0);
 
-  apply('thighL', pose.lHipX || 0, pose.lHipY || 0, pose.lHipZ || 0);
-  apply('shinL', pose.lKneeX || 0, 0, 0);
-  apply('thighR', pose.rHipX || 0, pose.rHipY || 0, pose.rHipZ || 0);
-  apply('shinR', pose.rKneeX || 0, 0, 0);
+  // Right (-X) Arm — natural anatomical clavicle + shoulder + upperarm distribution (ZERO armpit glitch!)
+  const rRelaxZ = pose.rShoulderZ !== undefined ? pose.rShoulderZ : 0.45;
+  const rSX = pose.rShoulderX || 0;
+  const rSY = pose.rShoulderY || 0;
+  rot('clavicle.R', rSX * 0.16, rSY * 0.16, rRelaxZ * 0.20);
+  rot('shoulder01.R', rSX * 0.24, rSY * 0.24, rRelaxZ * 0.25);
+  rot('upperarm01.R', rSX * 0.60, rSY * 0.60, rRelaxZ * 0.55);
+  rot('lowerarm01.R', pose.rElbowX || 0, pose.rElbowY || 0, pose.rElbowZ || 0);
+  rot('wrist.R', pose.rWristX || 0, pose.rWristY || 0, pose.rWristZ || 0);
+
+  // 5-Finger grip curl around hand_socket_R / hand_socket_L
+  const applyGrip = (side, amt) => {
+    if (!amt || amt <= 0.01) return;
+    const curl = amt * 0.92;
+    for (let f = 2; f <= 5; f++) {
+      for (let s = 1; s <= 3; s++) {
+        const fb = findBone(bones, `finger${f}-${s}.${side}`);
+        if (fb) {
+          const qCurl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), curl * (s === 1 ? 0.90 : 0.78));
+          fb.quaternion.copy(restQuat[fb.name]).multiply(qCurl);
+        }
+      }
+    }
+    const thumb = findBone(bones, `finger1-2.${side}`);
+    if (thumb) {
+      const sgn = side === 'R' ? -1 : 1;
+      const qThumb = new THREE.Quaternion().setFromEuler(new THREE.Euler(curl * 0.48, 0, sgn * curl * 0.58));
+      thumb.quaternion.copy(restQuat[thumb.name]).multiply(qThumb);
+    }
+  };
+  applyGrip('R', pose.gripRight || 0);
+  applyGrip('L', pose.gripLeft || 0);
+
+  // Legs (gently bring A-pose legs slightly inward to natural shoulder-width stance unless overridden)
+  const lHipZ = pose.lHipZ !== undefined ? pose.lHipZ : -0.06;
+  const rHipZ = pose.rHipZ !== undefined ? pose.rHipZ : 0.06;
+  rot('upperleg01.L', pose.lHipX || 0, pose.lHipY || 0, lHipZ);
+  rot('lowerleg01.L', pose.lKneeX || 0, 0, 0);
+  rot('foot.L', 0, 0, -lHipZ * 0.85);
+  rot('upperleg01.R', pose.rHipX || 0, pose.rHipY || 0, rHipZ);
+  rot('lowerleg01.R', pose.rKneeX || 0, 0, 0);
+  rot('foot.R', 0, 0, -rHipZ * 0.85);
 
   char.root.updateMatrixWorld(true);
 }

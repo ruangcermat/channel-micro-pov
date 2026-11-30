@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>EP001 — Story-Accurate Kosan Kitchen Checks (Wide + Sink POV)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0E1320; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/03_pipeline/threejs_studio/node_modules/three/build/three.module.js",
+      "three/addons/": "/03_pipeline/threejs_studio/node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="preview-canvas"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { buildEp001KitchenSet } from '/03_pipeline/threejs_studio/core/ep001_kitchen_set.js';
+    import { loadMasDimasGLB, attachSandalToRightHand } from '/03_pipeline/threejs_studio/core/mas_dimas_glb.js';
+    import { buildSandalHijau, buildKecoakClay, updateKecoakClay, buildCockroachPovRig, updateCockroachPovRig } from '/03_pipeline/threejs_studio/core/characters.js';
+    import { unifyMaterial, fitAndGroundProp } from '/03_pipeline/threejs_studio/core/material_unifier.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const W = Number(params.get('w')) || 540;
+    const H = Number(params.get('h')) || 960;
+
+    const canvas = document.getElementById('preview-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(W, H, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(58, W / H, 0.015, 30);
+    scene.add(camera);
+
+    // 1. Build EP001 story-accurate lived-in kosan kitchen
+    const kitchen = await buildEp001KitchenSet(scene, renderer);
+
+    // 2. Load Mas Dimas (23.4K tris, 163 bones, 52 ARKit morphs, matte crown hair, palmar sandal grip!)
+    const masDimas = await loadMasDimasGLB('/03_pipeline/threejs_studio/assets/mas_dimas', { targetHeight: 1.65 });
+    scene.add(masDimas.root);
+
+    // Attach green SandalIjo strictly inside Mas Dimas's RIGHT PALM (`hand_socket_R`)!
+    const sandalHeld = buildSandalHijau();
+    unifyMaterial(sandalHeld, { minRoughness: 0.58, maxRoughness: 0.72, maxMetalness: 0.05 });
+    const sandalHolder = attachSandalToRightHand(masDimas, sandalHeld);
+
+    // 3. Place KecoakClay INSIDE the instant noodle bowl inside the stainless steel sink (NOT on the floor!)
+    const kecoak = buildKecoakClay();
+    unifyMaterial(kecoak.root, { minRoughness: 0.52, maxRoughness: 0.68, maxMetalness: 0.08 });
+    updateKecoakClay(kecoak, { t: 0.6, alert: 0.90, wingSpread: 0.0 });
+    const { wrapper: kecoakWrap } = fitAndGroundProp(kecoak.root, { targetMaxDim: 0.12, targetY: 0.0, rotY: 0.95 });
+    // Perched right on top of the wavy noodles / rim inside the bowl in the stainless sink!
+    kecoakWrap.position.set(kitchen.bowlPos.x + 0.012, kitchen.bowlPos.y + 0.068, kitchen.bowlPos.z + 0.015);
+    kecoakWrap.rotation.x = -0.15;
+    scene.add(kecoakWrap);
+
+    // 4. Subtle FPV cockroach antennae rig attached to camera for Shot 01 Sink POV check!
+    const povRig = buildCockroachPovRig();
+    povRig.rig.visible = false;
+    camera.add(povRig.rig);
+
+    function setupMode(mode) {
+      if (mode === 'pov_sink') {
+        // SHOT 01 TRUE MICRO-POV CHECK:
+        kecoakWrap.visible = false;
+        updateCockroachPovRig(povRig, { visible: true, t: 1.8, antennaStiff: 0.85, wingSpread: 0.0 });
+
+        masDimas.root.position.set(0.94, 0.0, 0.14);
+        masDimas.root.rotation.y = -2.35; // Turning toward sink (3/4 front facing camera inside bowl!)
+        masDimas.setExpression('shock');
+        masDimas.setPose({
+          torsoX: 0.04,
+          torsoY: -0.12,
+          headX: 0.10,
+          headY: -0.15,
+          rShoulderX: -0.42,
+          rShoulderZ: 0.12,
+          rElbowX: -0.64,
+          gripRight: 0.0,
+          lShoulderX: -0.32,
+          lShoulderZ: -0.26,
+          lElbowX: -0.52,
+        });
+        sandalHolder.visible = false;
+
+        kitchen.faceBounce.position.set(0.55, 1.32, -0.55);
+        kitchen.faceBounce.intensity = 2.15;
+
+        camera.fov = 68;
+        camera.updateProjectionMatrix();
+        // Inside the noodle bowl looking toward Mas Dimas + FULL 02:00 clock + Broco switch + closed wooden door!
+        camera.position.set(kitchen.bowlPos.x - 0.02, kitchen.bowlPos.y + 0.118, kitchen.bowlPos.z - 0.02);
+        camera.lookAt(1.22, 1.35, -0.14);
+      } else {
+        // WIDE KITCHEN SET CHECK (`kitchen_set_wide.png`):
+        kecoakWrap.visible = true;
+        updateCockroachPovRig(povRig, { visible: false });
+
+        masDimas.root.position.set(0.28, 0.0, 0.42);
+        masDimas.root.rotation.y = -0.58; // Turned 3/4 so face, JADI APA, palm sandal grip, AND right wall door/switch/clock/sandal rack are ALL cleanly visible!
+        masDimas.setExpression('angry');
+        masDimas.setPose({
+          torsoX: 0.05,
+          torsoY: -0.06,
+          headX: 0.14,
+          headY: -0.10,
+          rShoulderX: -1.35,
+          rShoulderZ: -0.18,
+          rElbowX: -0.78,
+          rWristZ: -0.14,
+          gripRight: 0.95,
+          lShoulderX: -0.20,
+          lShoulderZ: -0.32,
+          lElbowX: -0.40,
+        });
+        sandalHolder.visible = true;
+
+        kitchen.faceBounce.position.set(-0.25, 1.28, 1.25);
+        kitchen.faceBounce.intensity = 2.0;
+
+        camera.fov = 68;
+        camera.updateProjectionMatrix();
+        // Elevated diagonal left-front corner view looking down into sink & across to right wall (closed door + Broco switch + 02:00 clock + low sandal rack + flat sandals)!
+        camera.position.set(-1.32, 1.72, 2.12);
+        camera.lookAt(0.68, 0.94, -0.22);
+      }
+      scene.updateMatrixWorld(true);
+    }
+
+    function countSceneStats() {
+      let totalTris = 0;
+      let totalMeshes = 0;
+      scene.traverse((o) => {
+        if (o.isMesh || o.isSkinnedMesh) {
+          totalMeshes++;
+          if (o.geometry) {
+            const idx = o.geometry.index;
+            totalTris += idx ? idx.count / 3 : (o.geometry.attributes.position?.count || 0) / 3;
+          }
+        }
+      });
+      return {
+        totalTris: Math.round(totalTris),
+        totalMeshes,
+        cc0PropsCount: kitchen.loadedProps.length,
+        cc0Props: kitchen.loadedProps,
+        masDimasMinY: Number(new THREE.Box3().setFromObject(masDimas.root).min.y.toFixed(4)),
+        kecoakInSinkY: Number(new THREE.Box3().setFromObject(kecoakWrap).min.y.toFixed(4)),
+      };
+    }
+
+    window.getSceneStats = countSceneStats;
+    window.renderMode = (mode = 'wide') => {
+      setupMode(mode);
+      // Warm up 1 frame, then measure 3 steady-state frames
+      renderer.render(scene, camera);
+      const times = [];
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        renderer.render(scene, camera);
+        times.push(performance.now() - t0);
+      }
+      const avgMs = times.reduce((a, b) => a + b, 0) / times.length;
+      return { avgMs, times, png: canvas.toDataURL('image/png').replace(/^data:image\/png;base64,/, '') };
+    };
+
+    window.READY = true;
+  </script>
+</body>
+</html>

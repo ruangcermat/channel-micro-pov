@@ -1,30 +1,26 @@
-# LEARNINGS — KITAB PELAJARAN & ATURAN PERMANEN JADI APA (v5.0)
+# LEARNINGS — KITAB PELAJARAN & ATURAN PERMANEN JADI APA (v5.1)
 
-File ini menyimpan aturan permanen hasil pelajaran produksi dan diperbarui setiap selesai audit 5 episode berdasarkan data di `PERFORMANCE_LOG.csv`. Setiap aturan di sini **WAJIB dipatuhi** pada semua episode **Pipeline v5.0 — Code-First 3D Studio** (`EP001–EP100+`).
+File ini menyimpan aturan permanen hasil pelajaran produksi dan diperbarui setiap selesai audit 5 episode berdasarkan data di `PERFORMANCE_LOG.csv`. Setiap aturan di sini **WAJIB dipatuhi** pada semua episode **Pipeline v5.1 — Lightweight Asset-First Three.js Studio** (`EP001–EP100+`).
 
 ---
 
-## A. Pelajaran Permanen Migrasi Arsitektur ke Pipeline v5.0 (Code-First Three.js Studio)
+## A. Pelajaran Permanen Arsitektur Pipeline v5.1 (Lightweight Asset-First Three.js Studio)
 
-1. **(a) AI Video Generator (Google Flow / Veo) Rawan *Style Drift* & Duplikasi Ruang:**
-   - Generasi video berbasis AI (*image-to-video / text-to-video*) secara struktural rawan mengalami *style drift* dari *matte clay* melenceng ke fotorealistis, menduplikasi properti/ruangan (pintu ganda, wastafel berubah lokasi), merusak tulisan kecil (`"JADI APA"` sering meleset/terbalik), serta gagal mempertahankan kontinuitas 3D nyata pada gerakan ekstrem seperti manjat dinding vertikal 90° dan menukik 180°.
-   - **Keputusan Permanen:** Hentikan penggunaan Google Flow sebagai mesin produksi visual utama.
+1. **(a) AI Video Generator (Google Flow / Veo) & Image-to-3D AI (TRELLIS/Hunyuan3D) Rawan Slop / Artefak Wajah:**
+   - AI video generator rawan *style drift* & duplikasi ruang; Image-to-3D (TRELLIS/Hunyuan3D) menghasilkan topologi wajah berat/buram tanpa rig ekspresi bersih.
+   - **Keputusan Permanen:** Karakter manusia utama memakai **MPFB2 v3.0 ringan (`.glb` ~18K–25K tris, 163 bones, 52 ARKit `morphTargets`, tekstur `≤1024px`)** yang diekspor 1× dari Blender lalu dirender 100% di Three.js r186. Untuk properti ruangan, WAJIB **Asset-First Multi-Sumber CC0** (Poly Haven, Kenney.nl, Quaternius, OpenGameArt, Wikimedia) disatukan lewat `core/material_unifier.js` (`roughness 0.55–0.75`).
 
-2. **(b) Blender di Colab / Kaggle Terlalu Lambat & Pindah-Pindah Alat:**
-   - Pipeline Blender via notebook Colab/Kaggle membutuhkan waktu setup/caching berat, rawan putus sesi/timeout, membebani sinkronisasi file `.blend`/PNG lintas Drive, serta memaksa alur kerja terpecah antar banyak platform.
-   - **Keputusan Permanen:** Hentikan ketergantungan pada Blender Colab/Kaggle.
+2. **(b) Blender di Colab / Kaggle Terlalu Lambat — Blender Hanya Untuk Konversi Offline 1×:**
+   - Render video penuh di Blender terlalu lambat dan memecah alur kerja. Render frame 100% dijalankan di **Three.js r186 + Playwright Headless Chromium + FFmpeg** langsung di cloud sandbox.
 
-3. **(c) Three.js r186 + Playwright Headless Chromium Mengunci Geometri, Ekspresi, Teks & Kamera 100% Deterministik:**
-   - Menjalankan **Three.js r186** (`AgXToneMapping`, `SRGBColorSpace`, `Timer`, `HDRLoader`, `EffectComposer`, `CanvasTexture`) di dalam **Playwright Headless Chromium** langsung di cloud sandbox Antigravity Remote mengunci 100% deterministik:
-     * **1 denah ruangan 3D nyata** yang konsisten dari detik `0.00s` sampai akhir episode;
-     * **Swap ekspresi wajah `CanvasTexture`** (`calm`, `shock`, `angry`, `terror` + kedipan mata) dan **teks `"JADI APA"` + garis kuning** selalu tajam terbaca;
-     * **Kamera Micro-POV presisi matematis** (vertikal 90°, *bullet-time*, *whip-tilt*, *Dutch tilt*, *bird's-eye nosedive*) tersinkron milidetik ke `vo_timing_manifest.json`;
-     * **Piping langsung ke FFmpeg** (`--final`) tanpa tumpukan ribuan PNG di disk.
+3. **(c) Three.js r186 + MPFB2 ARKit + Palmar Hand Socket Mengunci Kontinuitas & Anti-Clipping:**
+   - `mas_dimas.glb` (23.4K tris, 52 ARKit morphTargets pada wajah + alis + bulu mata) menghilangkan 100% stiker 2D kasar dan mengunci teks `"JADI APA"` tajam.
+   - Semua benda pegangan WAJIB di-*parent* ke sisi dalam telapak tangan (`hand_socket_R` `-X` lokal `wrist.R`, mis. `attachSandalToRightHand()`), seluruh furniture & kaki di-ground via `Box3`, dan wajah diberi *soft face bounce light* agar tetap terbaca jelas di bawah lampu plafon.
+   - **Aturan Mixamo Reminder:** Gerakan dasar memakai animasi tulang kode; jika episode membutuhkan gerak manusia kompleks (lari, jatuh, terpeleset, menari), agen WAJIB menuliskan `MIXAMO REMINDER` di laporan storyboard.
 
-4. **(d) Adaptive Multi-Keyframe Studio Storyboard Gate (Low-Res) WAJIB Permanen di Setiap Episode (`EP001–EP100+`):**
-   - Sebelum render video final 30fps, setiap episode WAJIB melewati **Hard Gate 1: Adaptive Multi-Keyframe Studio Storyboard (`--storyboard`)** pada resolusi cepat **`270×480` per panel** (dikelompokkan maks. 9 panel `3×3` per lembar: `storyboard_sheet_1.png`, `storyboard_sheet_2.png`, dst.) + **1 `style_frame_<ep>.png` resolusi penuh (`1080×1920`)**.
-   - **Tanpa batas kaku jumlah panel/lembar:** Render sebanyak yang dibutuhkan agar setiap beat gerak, perubahan cahaya, ekspresi, pengambilan properti, dan zona subtitle ending bisa diaudit cepat tanpa pernah merender video preview panjang.
-   - **Larangan Keras:** DILARANG menjalankan `--final` sebelum lulus **Automated Visual & Geometry Audit** dan mendapat persetujuan eksplisit user: **`ACC STORYBOARD`**.
+4. **(d) Adaptive Pro Low-Res Storyboard Gate (Hard Gate 1) WAJIB Permanen di Setiap Episode:**
+   - Sebelum render video final 1080p, setiap episode WAJIB melewati **Hard Gate 1: Adaptive Pro Low-Res Storyboard** (`270×480` per panel, 6–8 panel per lembar, jumlah panel adaptif tanpa batas kaku) lengkap dengan **Kartu Info Produksi** (`PANEL/SCENE/TIME`, `VO`, `ACTION & POSE`, `CAMERA`, `AUDIO`) dan simulasi kotak subtitle (`MarginV=380`) pada dialog penting & klimaks ending.
+   - **Larangan Keras:** DILARANG menjalankan render video final 1080p sebelum lulus self-audit dan mendapat persetujuan eksplisit user: **`ACC STORYBOARD`**.
 
 ---
 

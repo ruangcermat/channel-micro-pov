@@ -1,0 +1,79 @@
+{
+  "sample_rate": 48000,
+  "mix_standard": {
+    "vo_target_lufs": -14.0,
+    "bgm_bed_db": -22.0,
+    "room_tone_db": -28.0,
+    "sfx_peak_db": -6.0,
+    "two_pass_loudnorm": true
+  },
+  "files": [
+    {
+      "id": "light_switch",
+      "mode": "organic_cc0",
+      "source": "OpenGameArt.org (Light Switch Turn On And Off SFX)",
+      "license": "CC0",
+      "url": "https://opengameart.org/sites/default/files/audio_preview/light_switch_turn_on_0.mp3.ogg",
+      "path": "assets/sfx_cc0/light_switch.wav",
+      "bytes": 29774
+    },
+    {
+      "id": "sandal_slap",
+      "mode": "organic_cc0",
+      "source": "OpenGameArt.org (Thwack Sounds)",
+      "license": "CC0",
+      "url": "https://opengameart.org/sites/default/files/preview_22.ogg",
+      "path": "assets/sfx_cc0/sandal_slap.wav",
+      "bytes": 62478
+    },
+    {
+      "id": "wing_buzz",
+      "mode": "organic_cc0",
+      "source": "Wikimedia Commons (Buzzing bees.ogg \u2014 pitch-shaped for cockroach wing buzz)",
+      "license": "CC0 / CC-BY-SA",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Buzzing_bees.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "path": "assets/sfx_cc0/wing_buzz.wav",
+      "bytes": 336078
+    },
+    {
+      "id": "gasp_terror",
+      "mode": "python_procedural_cc0",
+      "source": "core/sfx_library.py (Physical-Model Python Synth)",
+      "license": "CC0",
+      "path": "assets/sfx_cc0/gasp_terror.wav",
+      "bytes": 55722
+    },
+    {
+      "id": "room_tone_night",
+      "mode": "python_procedural_cc0",
+      "source": "core/sfx_library.py (Physical-Model Python Synth)",
+      "license": "CC0",
+      "path": "assets/sfx_cc0/room_tone_night.wav",
+      "bytes": 2880044
+    },
+    {
+      "id": "sandal_whoosh",
+      "mode": "python_procedural_cc0",
+      "source": "core/sfx_library.py (Physical-Model Python Synth)",
+      "license": "CC0",
+      "path": "assets/sfx_cc0/sandal_whoosh.wav",
+      "bytes": 69164
+    },
+    {
+      "id": "scurry_ticks",
+      "mode": "python_procedural_cc0",
+      "source": "core/sfx_library.py (Physical-Model Python Synth)",
+      "license": "CC0",
+      "path": "assets/sfx_cc0/scurry_ticks.wav",
+      "bytes": 192044
+    },
+    {
+      "id": "bgm_night_sneaky",
+      "mode": "python_procedural_cc0",
+      "source": "core/sfx_library.py (Physical-Model Python Synth)",
+      "license": "CC0",
+      "path": "assets/sfx_cc0/bgm_night_sneaky.wav",
+      "bytes": 2880044
+    }
+  ]
+}

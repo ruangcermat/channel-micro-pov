@@ -1,0 +1,306 @@
+{
+  "episode": "ep001",
+  "assets": [
+    {
+      "id": "electric_stove",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/electric_stove/electric_stove_1k.gltf",
+      "tris": 13914,
+      "bytes": 621016
+    },
+    {
+      "id": "brass_pan_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/brass_pan_01/brass_pan_01_1k.gltf",
+      "tris": 4340,
+      "bytes": 220192
+    },
+    {
+      "id": "pot_enamel_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/pot_enamel_01/pot_enamel_01_1k.gltf",
+      "tris": 11416,
+      "bytes": 364937
+    },
+    {
+      "id": "vintage_electric_kettle",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
+      "tris": 14838,
+      "bytes": 583393
+    },
+    {
+      "id": "wooden_bowl_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/wooden_bowl_01/wooden_bowl_01_1k.gltf",
+      "tris": 14122,
+      "bytes": 424809
+    },
+    {
+      "id": "carved_wooden_plate",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/carved_wooden_plate/carved_wooden_plate_1k.gltf",
+      "tris": 2112,
+      "bytes": 154227
+    },
+    {
+      "id": "tea_set_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/tea_set_01/tea_set_01_1k.gltf",
+      "tris": 40296,
+      "bytes": 1058198
+    },
+    {
+      "id": "wine_bottles_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/wine_bottles_01/wine_bottles_01_1k.gltf",
+      "tris": 28848,
+      "bytes": 969054
+    },
+    {
+      "id": "small_oil_can_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/small_oil_can_01/small_oil_can_01_1k.gltf",
+      "tris": 16746,
+      "bytes": 593683
+    },
+    {
+      "id": "all_purpose_cleaner",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/all_purpose_cleaner/all_purpose_cleaner_1k.gltf",
+      "tris": 4624,
+      "bytes": 194319
+    },
+    {
+      "id": "bleach_bottle",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/bleach_bottle/bleach_bottle_1k.gltf",
+      "tris": 4052,
+      "bytes": 184538
+    },
+    {
+      "id": "wooden_cutting_board",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+      "tris": 3520,
+      "bytes": 201716
+    },
+    {
+      "id": "wooden_spoon",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/wooden_spoon/wooden_spoon_1k.gltf",
+      "tris": 6576,
+      "bytes": 266954
+    },
+    {
+      "id": "cardboard_box_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/cardboard_box_01/cardboard_box_01_1k.gltf",
+      "tris": 16952,
+      "bytes": 513507
+    },
+    {
+      "id": "plastic_bottle_gallon",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf",
+      "tris": 13728,
+      "bytes": 378756
+    },
+    {
+      "id": "wall_clock",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/wall_clock/wall_clock_1k.gltf",
+      "tris": 3658,
+      "bytes": 262705
+    },
+    {
+      "id": "metal_trash_can",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/metal_trash_can/metal_trash_can_1k.gltf",
+      "tris": 13960,
+      "bytes": 746804
+    },
+    {
+      "id": "plastic_monobloc_chair_01",
+      "type": "model_gltf",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf",
+      "tris": 3356,
+      "bytes": 285443
+    },
+    {
+      "id": "blue_floor_tiles_01",
+      "type": "pbr_texture",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/textures/blue_floor_tiles_01",
+      "bytes": 1511727,
+      "max_px": 1024
+    },
+    {
+      "id": "clay_plaster",
+      "type": "pbr_texture",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/textures/clay_plaster",
+      "bytes": 1484839,
+      "max_px": 1024
+    },
+    {
+      "id": "brown_planks_04",
+      "type": "pbr_texture",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/textures/brown_planks_04",
+      "bytes": 500731,
+      "max_px": 1024
+    },
+    {
+      "id": "small_empty_room_3",
+      "type": "hdri",
+      "source": "Poly Haven API",
+      "license": "CC0",
+      "path": "assets/ep001_props/hdri/small_empty_room_3_1k.hdr",
+      "bytes": 1533412
+    },
+    {
+      "id": "kenney_kitchenSink",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/kitchenSink.glb",
+      "tris": 318,
+      "bytes": 29416
+    },
+    {
+      "id": "kenney_kitchenCabinet",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/kitchenCabinet.glb",
+      "tris": 114,
+      "bytes": 13788
+    },
+    {
+      "id": "kenney_kitchenCabinetDrawer",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/kitchenCabinetDrawer.glb",
+      "tris": 508,
+      "bytes": 41944
+    },
+    {
+      "id": "kenney_kitchenCabinetUpper",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/kitchenCabinetUpper.glb",
+      "tris": 80,
+      "bytes": 10732
+    },
+    {
+      "id": "kenney_kitchenFridge",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/kitchenFridge.glb",
+      "tris": 250,
+      "bytes": 24464
+    },
+    {
+      "id": "kenney_lampSquareCeiling",
+      "type": "model_glb",
+      "source": "Kenney.nl (Furniture Kit)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/kenney/lampSquareCeiling.glb",
+      "tris": 60,
+      "bytes": 6948
+    },
+    {
+      "id": "quaternius_Door1",
+      "type": "model_glb",
+      "source": "Quaternius (Furniture Pack)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/quaternius/Door1.glb",
+      "tris": 2216,
+      "bytes": 84332
+    },
+    {
+      "id": "quaternius_Bookcase",
+      "type": "model_glb",
+      "source": "Quaternius (Furniture Pack)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/quaternius/Bookcase.glb",
+      "tris": 2928,
+      "bytes": 136032
+    },
+    {
+      "id": "quaternius_Stool",
+      "type": "model_glb",
+      "source": "Quaternius (Furniture Pack)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/quaternius/Stool.glb",
+      "tris": 524,
+      "bytes": 27052
+    },
+    {
+      "id": "quaternius_Table",
+      "type": "model_glb",
+      "source": "Quaternius (Furniture Pack)",
+      "license": "CC0",
+      "path": "assets/ep001_props/models/quaternius/Table.glb",
+      "tris": 1108,
+      "bytes": 44380
+    }
+  ],
+  "procedural_fallbacks": [
+    {
+      "id": "kecoak_clay",
+      "reason": "No rigged CC0 cockroach GLB found across Poly Haven / Kenney.nl / Quaternius / OpenGameArt; using stylized segmented procedural KecoakClay with animated legs, antennae, cerci & POV translucent veined wings."
+    },
+    {
+      "id": "sandal_ijo",
+      "reason": "OpenGameArt CC0 Slipper 3 is a closed house slipper, not an Indonesian green Y-strap flip-flop (sandal jepit hijau); using precision stylized procedural SandalIjo parented cleanly to hand_socket_R."
+    },
+    {
+      "id": "oil_stain_noodle_broth_sponge_switch",
+      "reason": "Episode-specific micro-POV props (bercak minyak goreng, mangkuk kuah mi instan, spons cuci piring, saklar lampu animasi) built cleanly in Three.js."
+    }
+  ]
+}

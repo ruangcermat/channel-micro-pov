@@ -52,19 +52,15 @@ Playwright Chromium diluncurkan dengan flag WebGL software ANGLE SwiftShader yan
 ```
 Server HTTP lokal di `core/render_frames.mjs` melayani langsung `node_modules/three/` dan seluruh folder repo agar 100% bebas CDN eksternal dan anti-flaky.
 
-## 4. Dua Mode Render (`core/render_frames.mjs`)
-1. **`--storyboard` (Hard Gate 1 — Cepat & Low-Res):**
-   - Render `style_frame_<ep>.png` pada `1080×1920` (1 frame hero).
-   - Render seluruh daftar `storyboardKeyframes` pada `270×480` per panel.
-   - Rakit maksimal **9 panel (`3×3`) per lembar** (`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, ...) dengan header `Shot | Timecode | Beat/Action` dan overlay simulasi kotak subtitle pada panel bertanda `subtitleSim`.
-   - Jalankan **Automated Visual & Geometry Audit**:
-     * Mean luminance & dark-frame check (tolak frame hitam tak disengaja `< 12/255`).
-     * Color vibrancy / saturation check (hindari gambar pucat/tercuci).
-     * Geometry audit via `window.auditFrame(t)`: clearance kamera dari dinding/mangkok, jarak tangan-properti (`< 0.08m` saat digenggam, nol penetrasi torso), koordinat proyeksi layar wajah `MasDimas` berada dalam Golden Hero Zone `y: 260–1250px` dan di atas subtitle `MarginV=380`.
+## 4. Dua Mode Render (`core/render_pro_storyboard.mjs` & `core/render_frames.mjs`)
+1. **Hard Gate 1 — Adaptive Pro Low-Res Storyboard (`core/render_pro_storyboard.mjs`):**
+   - Render seluruh daftar `storyboardKeyframes` (adaptif tanpa batas kaku, mis. 20–30+ panel) pada **`270×480`** per panel.
+   - Rakit **6–8 panel per lembar** (`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, ...) dengan **Kartu Info Produksi Profesional** di setiap panel (`PANEL #XX | SCENE XX | 00:XX.Xs`, `VO`, `ACTION & POSE`, `CAMERA`, `AUDIO`) dan overlay simulasi **Subtitle Safe-Zone (`MarginV=380`)** pada dialog penting & klimaks ending.
+   - Jalankan **Self-Audit Anti-Clipping, Black-Frame Check & Mixamo Reminder**: cek mean luminance (`>= 12/255` kecuali cut-to-black), jarak tangan-properti (`hand_socket_R`), grounding `Box3`, dan posisi wajah di Golden Hero Zone (`y: 260–1250px`).
 2. **`--final` (Hanya Pasca `ACC STORYBOARD`):**
    - Viewport `1080×1920`, loop deterministik `frame = 0 .. Math.round(duration * 30) - 1`, `t = frame / 30`.
-   - Tangkap screenshot JPEG kualitas tinggi (`quality: 95`) dan pipe langsung ke `ffmpeg -f image2pipe -framerate 30 -c:v mjpeg -i - -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p video_only.mp4` — **0 file PNG menumpuk di disk**.
+   - Pipe langsung ke `ffmpeg -f image2pipe -framerate 30 -c:v mjpeg -i - -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p video_only.mp4` — **0 file PNG menumpuk di disk**.
 
-## 5. Audio Mastering & Burn-In Subtitle (`core/sfx_synth.py` + `core/mux.sh`)
-- **`core/sfx_synth.py`**: Sintesis prosedural 48 kHz stereo (saklar klik, dengung neon, kaki kecoak, ayunan sandal, angin *cerci*, cipratan mi, selip minyak, kepakan sayap, nosedive rush, sandal jatuh).
-- **`core/mux.sh`**: Mix VO (`-6 dB`) + SFX (`-10 dB`) + BGM CC0 (`-22 dB`, *sidechain ducking*), normalisasi **two-pass `loudnorm -14 LUFS`** (`TP -1.2 dBTP`), dan burn-in **`subtitles.ass`** (`MarginV=380`) menjadi `final_<ep>.mp4`.
+## 5. Hybrid Audio Mastering & Burn-In Subtitle (`core/sfx_library.py` + `core/mux.sh`)
+- **`core/sfx_library.py`**: Mengunduh SFX organik gratis CC0 (OpenGameArt/Wikimedia: saklar, tamparan sandal, dengung sayap) + sintesis Python physical-model (room tone malam, whoosh, scurry, gasp, BGM bed `-22 dB`).
+- **`core/mux.sh`**: Mix VO `Senandika` (`vo_master.wav`, `-6 dB`) + Hybrid SFX (`-10 dB`) + BGM CC0 (`-22 dB`, *sidechain ducking*), normalisasi **two-pass `loudnorm -14 LUFS`** (`TP -1.2 dBTP`), dan burn-in **`subtitles.ass`** (`MarginV=380`) menjadi `final_<ep>.mp4`.

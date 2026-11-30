@@ -1,12 +1,12 @@
-# CHANNEL BIBLE — JADI APA (CODE-FIRST 3D MICRO-POV STUDIO, v5.0)
+# CHANNEL BIBLE — JADI APA (LIGHTWEIGHT ASSET-FIRST THREE.JS STUDIO, v5.1)
 
-## 1. Identitas & Konsep Inti (RESMI DIKUNCI — v5.0)
+## 1. Identitas & Konsep Inti (RESMI DIKUNCI — v5.1)
 - **Nama Channel:** **Jadi Apa** (handle cadangan: **@jadiapa3d**)
-- **Pipeline Resmi Permanen:** **Pipeline v5.0 — Code-First 3D Studio (Three.js r186 + Playwright Headless Chromium + FFmpeg)** yang berjalan 100% di cloud sandbox Antigravity Remote (resmi migrasi permanen dari Google Flow & Blender).
-- **Unified Look-Dev (1 Bahasa Visual Tunggal):** **Tactile Matte Clay / Stylized Toy 3D** — estetika diorama miniatur berbahan *matte polymer clay* / *stylized vinyl toy* (`MeshStandardMaterial` roughness `0.58–0.75`), pencahayaan studio 3 titik + *rim light*, **`AgXToneMapping`** + **`SRGBColorSpace`**, *bloom* tipis terukur, warna cerah kontras terbaca di layar HP (bukan pucat/kusam), dan tekstur `CanvasTexture` prosedural tajam.
-- **Karakter Maskot Permanen (`MasDimas` di `core/characters.js`):**
-  - Pria muda anak kosan Indonesia yang ekspresif, **tanpa kacamata** agar ekspresi mata melotot, alis, dan kepanikan (`calm`, `shock`, `angry`, `terror` + kedipan mata) terbaca 100% tajam via swap `CanvasTexture`.
-  - **Ciri Visual Permanen:** Anggota badan kapsul membulat + sendi lengkap, rambut hitam pendek bervolume (*textured crop*), kulit hangat Asia Tenggara bergaya *matte polymer clay*, kaus oblong **Merah Bata / Crimson (`#A62C2B`)** bertuliskan kapital tebal putih **`JADI APA`** + **garis aksen kuning** di dada, celana pendek rumahan gelap, dan **100% nyeker (*barefoot*)** di dalam kosan.
+- **Pipeline Resmi Permanen:** **Pipeline v5.1 — Lightweight Asset-First Three.js Studio (Three.js r186 + Playwright Headless Chromium + FFmpeg)** yang berjalan 100% di cloud sandbox Antigravity Remote (nol render Blender, nol AI video generator).
+- **Asset-First Multi-Sumber & Unified Look-Dev:** Seluruh properti ruangan wajib dicari & diunduh dulu dari sumber gratis CC0 tanpa login (**Poly Haven API**, **Kenney.nl**, **Quaternius**, **OpenGameArt**, **Wikimedia**, **MPFB2**) via `core/asset_fetcher.py`, lalu disatukan ke bahasa visual **Stylized Semi-Matte** (`roughness 0.55–0.75`, mata/kaca tetap glossy) melalui `core/material_unifier.js` di bawah **1 HDRI 1K + 1 Key Light + 1 Rim Light + Soft Face Bounce + `AgXToneMapping` + `SRGBColorSpace`**.
+- **Karakter Maskot Permanen (`MasDimas` di `assets/mas_dimas/mas_dimas.glb` + `core/mas_dimas_glb.js`):**
+  - Pria muda anak kosan Indonesia berbasis **MPFB2 v3.0 ringan (`23.4K` tris, `5.21 MB`, `163` bones, tekstur `≤1024px`)**, **tanpa kacamata**, dengan **52 Apple ARKit `morphTargets`** aktif serempak di wajah, alis, dan bulu mata (`calm`, `shock`, `angry`, `terror` — 0% stiker 2D).
+  - **Ciri Visual Permanen:** Rambut hitam pendek matte bervolume (`roughness = 0.85`), kulit hangat Asia Tenggara, kaus oblong **Merah Bata (`#A62C2B`)** bertuliskan tajam **`JADI APA`** + **garis aksen kuning**, celana pendek charcoal gelap, **100% nyeker (*barefoot*)** menapak eksak di `y = 0.0`, serta grip properti anti-kliping di sisi dalam telapak tangan (`hand_socket_R`/`hand_socket_L`).
   - **Anchor Opening / Closing (Wajib Episode Non-Manusia):** Untuk episode dalam tubuh (mis. Sel Darah Putih) atau benda mati (mis. Kabel Charger), WAJIB membuka **2 detik pertama** (atau menutup di ending) dengan **`MasDimas`** sebagai jangkar semesta sebelum/sesudah kamera masuk ke dunia mikro.
 - **Format:** Faceless 3D Micro-POV Edutainment (Sudut Pandang Orang Pertama / Kedua: *"Bayangin kamu jadi..."*).
 - **Premis Utama:** Memasukkan penonton langsung ke dalam tubuh, objek, hewan, atau situasi tertentu selama **30–42 detik** (naskah padat **70–95 kata**). Penonton tidak menonton ceramah, melainkan "menjadi" tokoh utama dalam diorama 3D mini-film yang lucu, tegang, sekaligus membuka wawasan.
@@ -49,27 +49,26 @@
 
 ---
 
-## 4. Alur Produksi Baku — Pipeline v5.0 Code-First 3D Studio (100% Cloud Sandbox)
+## 4. Alur Produksi Baku — Pipeline v5.1 Lightweight Asset-First Three.js Studio (100% Cloud Sandbox)
 Seluruh produksi episode (`EP001–EP100+`) berjalan deterministik 100% via kode di Antigravity Remote:
 
 1. **Tahap 1 — Writer's Room & VO Spec (70–95 Kata | 30–42 Detik):**
    - Rancang premis, rotasi hook, rantai *Curiosity-Loop*, *Mid-Video Re-Hook*, *Mute Test*, dan hasilkan `04_episodes/<ep_id>/<ep_id>_vo_spec.json`.
 2. **Tahap 2 — Generate VO 1-Take Audio-First (ElevenLabs `Senandika` `eleven_v4` + `faster-whisper`):**
    - Hasilkan `vo_master.wav`, `vo_timing_manifest.json` (timestamp segmen & word-level), serta `subtitles.ass` (`MarginV=380`, karaoke bawah, tanpa *top badge* kuning) dan simpan permanen ke Google Drive `04_episodes/<ep_id>/`.
-3. **Tahap 3 — Code-First 3D Staging (`04_episodes/<ep_id>/scene_<ep_id>.js`):**
-   - Bangun **1 denah ruangan/dunia 3D konsisten** menggunakan modul studio reusable di `03_pipeline/threejs_studio/` (`three@0.186.0`, `core/characters.js`, `core/materials_clay.js`, `core/camera_presets.js`), patuhi `DIRECTOR.md`, `TECHNIQUE.md`, dan `STYLE.md`.
-   - Ekspos fungsi deterministik murni `window.renderFrame(t)` (tanpa ketergantungan frame sebelumnya, tanpa `Math.random()` tak ber-seed) sehingga frame mana pun dapat dirender presisi pada waktu `t`.
-4. **Tahap 4 — HARD GATE 1: Adaptive Multi-Keyframe Low-Res Studio Storyboard (`--storyboard`):**
-   - Jalankan `node 03_pipeline/threejs_studio/core/render_frames.mjs --storyboard` untuk merender:
-     * **Seluruh timestamp beat kunci** pada resolusi cepat **`270×480` per panel**, dikelompokkan rapi maksimal **9 panel (3×3) per lembar** (`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, dst. **tanpa batas jumlah panel/lembar**), lengkap dengan header `Shot | Timecode | Beat/Action` dan overlay simulasi subtitle pada puncak ending.
-     * **1 `style_frame_<ep>.png` resolusi penuh (`1080×1920`)** untuk audit shader, tekstur, pencahayaan, dan warna.
-   - Lakukan **Automated Visual & Geometry Audit** (nol frame hitam, nol kamera tembus tembok/objek, tangan & properti tidak kliping/melayang, warna cerah kontras, teks `"JADI APA"` tajam terbaca, wajah ending aman di Golden Hero Zone di atas subtitle `MarginV=380`).
-   - **ATURAN KERAS:** **DILARANG** menjalankan render final `--final` sebelum user membalas secara eksplisit: **`ACC STORYBOARD`**.
-5. **Tahap 5 — Render Final Deterministik & Audio Mastering (`--final` + `sfx_synth.py` + `mux.sh`):**
+3. **Tahap 3 — Asset-First 3D Staging (`04_episodes/<ep_id>/scene_<ep_id>.js`):**
+   - Unduh aset pendukung gratis CC0 via `core/asset_fetcher.py`, satukan material lewat `core/material_unifier.js`, dan bangun **1 denah ruangan hidup (*lived-in*) konsisten** memakai modul reusable (`core/sets/kitchen_kosan.js`, `core/mas_dimas_glb.js`, `core/characters.js`, `core/camera_presets.js`).
+   - Evaluasi **Mixamo Reminder**: animasi dasar memakai tulang kode + 52 ARKit morphs; jika episode memerlukan gerak manusia kompleks (lari, jatuh, terpeleset, menari), cantumkan daftar rekomendasi klip Mixamo gratis di laporan.
+   - Ekspos fungsi deterministik murni `window.renderFrame(t)` tanpa ketergantungan frame sebelumnya.
+4. **Tahap 4 — HARD GATE 1: Adaptive Pro Low-Res Studio Storyboard (`core/render_pro_storyboard.mjs`):**
+   - Render seluruh beat perubahan aksi, ekspresi, kamera, & efek pada resolusi cepat **`270×480` per panel** (jumlah panel adaptif tanpa batas kaku, mis. 20–30+ panel), dibagi rapi **6–8 panel per lembar** (`storyboard_sheet_1.png`, `storyboard_sheet_2.png`, dst.).
+   - Setiap panel WAJIB memiliki **Kartu Info Produksi Profesional** (`PANEL #XX | SCENE XX | 00:XX.Xs`, `VO`, `ACTION & POSE`, `CAMERA`, `AUDIO`) serta kotak simulasi **Subtitle Safe-Zone (`MarginV=380`)** pada dialog penting & klimaks ending.
+   - Jalankan **Self-Audit Anti-Clipping, Black-Frame Check & Mixamo Reminder**.
+   - **ATURAN KERAS:** **DILARANG** menjalankan render final 1080p sebelum user membalas secara eksplisit: **`ACC STORYBOARD`**.
+5. **Tahap 5 — Render Final Deterministik & Hybrid Audio Mastering (`--final` + `core/sfx_library.py` + `mux.sh`):**
    - Hanya dijalankan **setelah `ACC STORYBOARD`**:
-   - `playwright-core` + Headless Chromium merender `window.renderFrame(t)` pada **`1080×1920 @ 30fps`** dan mem-pipe langsung ke **FFmpeg** (`image2pipe` -> H.264 `yuv420p`) tanpa tumpukan ribuan PNG di disk.
-   - `core/sfx_synth.py` menyintesis SFX prosedural tajam tersinkron event timeline.
-   - `core/mux.sh` mencampur **VO (`-6 dB`) + SFX (`-10 dB`) + BGM CC0 (`-22 dB`, auto-ducking)** dengan **two-pass `loudnorm -14 LUFS`** dan membakar **`subtitles.ass` (`MarginV=380`)** menjadi **`final_<ep>.mp4`** di Google Drive `04_episodes/<ep_id>/`.
+   - `playwright-core` + Headless Chromium merender `window.renderFrame(t)` pada **`1080×1920 @ 30fps`** dan mem-pipe langsung ke **FFmpeg** (`image2pipe` -> H.264 `yuv420p`).
+   - Campurkan **VO `Senandika` (`vo_master.wav`) + Hybrid SFX CC0 (`core/sfx_library.py`) + BGM CC0 (`-22 dB`)** dengan **two-pass `loudnorm -14 LUFS`** dan burn-in **`subtitles.ass` (`MarginV=380`)** menjadi **`final_<ep>.mp4`** di Google Drive `04_episodes/<ep_id>/`.
 
 ---
 

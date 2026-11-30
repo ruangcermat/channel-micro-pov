@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <title>Mas Dimas — img2threejs Studio Comparison Turntable</title>
+  <title>Mas Dimas — Lightweight MPFB2 + 52 ARKit Comparison Turntable</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #E3E3E1; }
@@ -22,11 +22,13 @@
   <script type="module">
     import * as THREE from 'three';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { loadMasDimasGLB } from '/03_pipeline/threejs_studio/core/mas_dimas_glb.js';
+    import { loadMasDimasGLB, attachSandalToRightHand } from '/03_pipeline/threejs_studio/core/mas_dimas_glb.js';
+    import { buildSandalHijau } from '/03_pipeline/threejs_studio/core/characters.js';
+    import { unifyMaterial } from '/03_pipeline/threejs_studio/core/material_unifier.js';
 
     const params = new URLSearchParams(window.location.search);
-    const W = Number(params.get('w')) || 440;
-    const H = Number(params.get('h')) || 520;
+    const W = Number(params.get('w')) || 400;
+    const H = Number(params.get('h')) || 480;
 
     const canvas = document.getElementById('turntable-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -34,7 +36,7 @@
     renderer.setSize(W, H, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -43,11 +45,10 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.20;
+    scene.environmentIntensity = 0.22;
 
     const camera = new THREE.PerspectiveCamera(32, W / H, 0.02, 20);
 
-    // Clean studio floor receiving soft contact shadow
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 12),
       new THREE.ShadowMaterial({ opacity: 0.24 })
@@ -56,10 +57,10 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Rich tactile studio 3-point polymer-clay lighting (matches mas_dimas_fullbody.jpg contrast 1:1!)
-    scene.add(new THREE.HemisphereLight('#FFFDF8', '#BEB2A4', 0.62));
+    // 1 HDRI + 1 key light + 1 rim light + soft face bounce fill
+    scene.add(new THREE.HemisphereLight('#FFFDF8', '#C6BAB0', 0.62));
 
-    const key = new THREE.DirectionalLight('#FFF7EC', 2.05);
+    const key = new THREE.DirectionalLight('#FFF7EC', 2.0);
     key.position.set(1.7, 3.1, 2.7);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -67,31 +68,53 @@
     key.shadow.normalBias = 0.015;
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight('#F3E6D8', 0.52);
-    fill.position.set(-2.3, 1.5, 2.2);
-    scene.add(fill);
-
-    const rim = new THREE.DirectionalLight('#E2EEFF', 0.85);
-    rim.position.set(-1.5, 2.5, -2.5);
+    const rim = new THREE.DirectionalLight('#DCEBFF', 0.85);
+    rim.position.set(-1.6, 2.4, -2.5);
     scene.add(rim);
 
-    const masDimas = await loadMasDimasGLB();
+    const faceBounce = new THREE.DirectionalLight('#FFF1DE', 0.55);
+    faceBounce.position.set(0.2, 1.05, 2.4);
+    scene.add(faceBounce);
+
+    const masDimas = await loadMasDimasGLB('/03_pipeline/threejs_studio/assets/mas_dimas', { targetHeight: 1.65 });
     scene.add(masDimas.root);
+
+    // Attach green sandal (`SandalIjo`) strictly inside right palm (`hand_socket_R`)!
+    const sandal = buildSandalHijau();
+    unifyMaterial(sandal, { minRoughness: 0.58, maxRoughness: 0.72, maxMetalness: 0.05 });
+    const sandalHolder = attachSandalToRightHand(masDimas, sandal);
+    sandalHolder.visible = false;
+
+    window.getStats = () => {
+      const box = new THREE.Box3().setFromObject(masDimas.root);
+      return {
+        tris: masDimas.stats.triCount,
+        meshes: masDimas.stats.meshCount,
+        bones: Object.keys(masDimas.bones).length,
+        morphTargets: masDimas.morphNames.length,
+        minY: Number(box.min.y.toFixed(4)),
+        maxY: Number(box.max.y.toFixed(4)),
+      };
+    };
 
     window.renderShot = (shot) => {
       masDimas.setExpression(shot.expr || 'calm');
       masDimas.setPose(shot.pose || {});
+      sandalHolder.visible = !!shot.holdSandal;
       masDimas.root.rotation.set(0, shot.yaw || 0, 0);
       masDimas.root.position.set(0, 0, 0);
+      masDimas.root.updateMatrixWorld(true);
 
       camera.fov = shot.fov || 32;
       camera.updateProjectionMatrix();
-      const [cx, cy, cz] = shot.camPos || [0, 0.88, 3.45];
-      const [tx, ty, tz] = shot.lookAt || [0, 0.85, 0];
+      const [cx, cy, cz] = shot.camPos || [0, 0.88, 3.35];
+      const [tx, ty, tz] = shot.lookAt || [0, 0.84, 0];
       camera.position.set(cx, cy, cz);
       camera.lookAt(tx, ty, tz);
 
+      const t0 = performance.now();
       renderer.render(scene, camera);
+      return performance.now() - t0;
     };
 
     window.READY = true;

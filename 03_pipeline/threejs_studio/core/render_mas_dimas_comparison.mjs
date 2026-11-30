@@ -79,39 +79,53 @@ try {
   await page.waitForFunction(() => window.READY === true, { timeout: 30000 });
   if (errors.length) throw new Error(errors.join('\n'));
 
+  const stats = await page.evaluate(() => window.getStats());
+  console.log('Mas Dimas GLB runtime stats:', JSON.stringify(stats));
+
   const shotDefs = {
-    front: { yaw: 0.0, expr: 'calm', camPos: [0, 0.88, 3.35], lookAt: [0, 0.84, 0], fov: 32 },
-    three_quarter: { yaw: -0.54, expr: 'calm', camPos: [0, 0.88, 3.35], lookAt: [0, 0.84, 0], fov: 32 },
-    side: { yaw: -Math.PI / 2, expr: 'calm', camPos: [0, 0.88, 3.35], lookAt: [0, 0.84, 0], fov: 32 },
-    back: { yaw: Math.PI, expr: 'calm', camPos: [0, 0.88, 3.35], lookAt: [0, 0.84, 0], fov: 32 },
-    expr_calm: { yaw: 0.0, expr: 'calm', camPos: [0, 1.38, 1.32], lookAt: [0, 1.34, 0], fov: 30 },
-    expr_angry: { yaw: -0.14, expr: 'angry', camPos: [0, 1.38, 1.32], lookAt: [0, 1.34, 0], fov: 30 },
-    expr_terror: { yaw: 0.10, expr: 'terror', camPos: [0, 1.38, 1.32], lookAt: [0, 1.34, 0], fov: 30 },
+    front: { yaw: 0.0, expr: 'calm', camPos: [0, 0.86, 3.35], lookAt: [0, 0.82, 0], fov: 32 },
+    three_quarter: { yaw: -0.54, expr: 'calm', camPos: [0, 0.86, 3.35], lookAt: [0, 0.82, 0], fov: 32 },
+    side: { yaw: -Math.PI / 2, expr: 'calm', camPos: [0, 0.86, 3.35], lookAt: [0, 0.82, 0], fov: 32 },
+    back: { yaw: Math.PI, expr: 'calm', camPos: [0, 0.86, 3.35], lookAt: [0, 0.82, 0], fov: 32 },
+    expr_calm: { yaw: 0.0, expr: 'calm', camPos: [0, 1.40, 1.12], lookAt: [0, 1.37, 0], fov: 30 },
+    expr_angry: { yaw: -0.14, expr: 'angry', camPos: [0, 1.40, 1.12], lookAt: [0, 1.37, 0], fov: 30 },
+    expr_terror: { yaw: 0.10, expr: 'terror', camPos: [0, 1.40, 1.12], lookAt: [0, 1.37, 0], fov: 30 },
     rig_pose: {
-      yaw: -0.32,
-      expr: 'terror',
-      camPos: [0, 0.96, 3.25],
+      yaw: -0.35,
+      expr: 'angry',
+      holdSandal: true,
+      camPos: [0, 0.94, 3.35],
       lookAt: [0, 0.92, 0],
       fov: 32,
       pose: {
-        torsoX: -0.12,
-        headX: -0.10,
-        headY: 0.14,
-        rShoulderX: -1.65,
-        rShoulderZ: -0.35,
-        rElbowX: -0.85,
-        lShoulderX: -1.10,
-        lShoulderZ: 0.45,
-        lElbowX: -0.95,
+        torsoX: -0.06,
+        torsoY: 0.16,
+        headX: -0.05,
+        headY: -0.10,
+        rShoulderX: -1.42,
+        rShoulderZ: -0.24,
+        rElbowX: -0.78,
+        rWristZ: -0.18,
+        gripRight: 0.95,
+        lShoulderX: -0.35,
+        lShoulderZ: -0.32,
+        lElbowX: -0.55,
       },
     },
   };
 
+  // Warm up WebGL shaders once before timing steady-state per-frame render speed
+  await page.evaluate((s) => window.renderShot(s), shotDefs.front);
+
   const renders = {};
+  const timesMs = [];
   for (const [k, def] of Object.entries(shotDefs)) {
-    await page.evaluate((s) => window.renderShot(s), def);
+    const dt = await page.evaluate((s) => window.renderShot(s), def);
+    timesMs.push(dt);
     renders[k] = 'data:image/png;base64,' + (await page.screenshot({ type: 'png' })).toString('base64');
   }
+  const avgMs = timesMs.reduce((a, b) => a + b, 0) / timesMs.length;
+  console.log(`Steady-state render times (ms): ${timesMs.map((t) => t.toFixed(1)).join(', ')} | avg=${avgMs.toFixed(1)} ms/frame`);
   await page.close();
 
   const row1 = [
@@ -124,10 +138,10 @@ try {
 
   const row2 = [
     { label: 'REFERENSI CLOSE-UP (Wajah & Kaus)', img: fileToDataUrl(REF_CLOSEUP), cropCenter: true },
-    { label: 'EKSPRESI: calm (Default)', img: renders.expr_calm },
-    { label: 'EKSPRESI: angry (Geram)', img: renders.expr_angry },
-    { label: 'EKSPRESI: terror (Panik + Jaw Morph)', img: renders.expr_terror },
-    { label: 'RIG TEST: Pose Tangan + Terror', img: renders.rig_pose },
+    { label: 'ARKIT MORPH: calm (Default)', img: renders.expr_calm },
+    { label: 'ARKIT MORPH: angry (Geram)', img: renders.expr_angry },
+    { label: 'ARKIT MORPH: terror (Panik)', img: renders.expr_terror },
+    { label: 'RIG TEST: Pegang Sandal (hand_socket_R)', img: renders.rig_pose },
   ];
 
   const pad = 16;
@@ -139,7 +153,7 @@ try {
   const sheetH = headerH + 2 * (subHdrH + capH + CELL_H + pad) + pad;
 
   const compPage = await browser.newPage({ viewport: { width: sheetW, height: sheetH } });
-  const sheetB64 = await compPage.evaluate(async ({ row1, row2, CELL_W, CELL_H, pad, headerH, subHdrH, capH, sheetW, sheetH }) => {
+  const sheetB64 = await compPage.evaluate(async ({ row1, row2, CELL_W, CELL_H, pad, headerH, subHdrH, capH, sheetW, sheetH, stats, avgMs }) => {
     const cv = document.createElement('canvas');
     cv.width = sheetW;
     cv.height = sheetH;
@@ -151,10 +165,10 @@ try {
     // Title Banner
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 25px sans-serif';
-    ctx.fillText('MAS DIMAS — tencent/Hunyuan3D-2mv + 3D Facial Rig + plugin-character COMPARISON SHEET', pad, 34);
+    ctx.fillText('MAS DIMAS — Lightweight Asset-First Three.js Studio (MPFB2 + 52 ARKit) COMPARISON SHEET', pad, 34);
     ctx.fillStyle = '#9AA7BD';
     ctx.font = '15px sans-serif';
-    ctx.fillText('Multi-View Hunyuan3D-2mv Tactile Matte Polymer Clay (46K tris) + Real 3D Eyes/Eyelids/Brows/Morphs + Crisp "JADI APA" + 18-Bone Geodesic Rig — Three.js r186', pad, 58);
+    ctx.fillText(`mas_dimas_ready.blend -> mas_dimas.glb (${(stats.tris / 1000).toFixed(1)}K tris, ${stats.bones} bones, ${stats.morphTargets} ARKit morphTargets, <=1024px tex, ${avgMs.toFixed(1)} ms/frame) — Three.js r186`, pad, 58);
 
     const loadImg = (src) => new Promise((res, rej) => {
       const i = new Image();
@@ -206,7 +220,7 @@ try {
     await drawRow(row2, 'ROW 2 — WAJAH, RAMBUT, KAUS "JADI APA", EKSPRESI (calm / angry / terror) & RIG POSE CHECK', headerH + subHdrH + capH + CELL_H + pad);
 
     return cv.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
-  }, { row1, row2, CELL_W, CELL_H, pad, headerH, subHdrH, capH, sheetW, sheetH });
+  }, { row1, row2, CELL_W, CELL_H, pad, headerH, subHdrH, capH, sheetW, sheetH, stats, avgMs });
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, Buffer.from(sheetB64, 'base64'));
